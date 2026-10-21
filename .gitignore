@@ -7,7 +7,7 @@
 __pycache__/
 *.pyc
 *.pyo
-planctl/.pytest-tmp/
+.pytest-tmp/
 .pytest_cache/
 
 # --- vendored upstream OSS checkouts used as experimental substrates ---
