@@ -1,0 +1,29 @@
+{
+  "adjacency": {
+    "REQ-001": [
+      "TASK-001"
+    ],
+    "TASK-001": [
+      "REQ-001"
+    ]
+  },
+  "entries": [
+    {
+      "id": "REQ-001",
+      "path": "artifacts/spec/REQ-001.md",
+      "status": "active",
+      "summary": "When shipping is calculated for an order, the system shall charge 0 yuan if",
+      "title": "Shipping fee by order subtotal",
+      "type": "req"
+    },
+    {
+      "id": "TASK-001",
+      "path": "artifacts/tasks/TASK-001.md",
+      "status": "active",
+      "summary": "The existing implementation in `app/shipping.py` realizes REQ-001 through",
+      "title": "Align shipping with the 129 yuan threshold",
+      "type": "task"
+    }
+  ],
+  "schema_version": 1
+}

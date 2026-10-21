@@ -1,0 +1,52 @@
+[
+  {
+    "from": "实验设计/docx/01_总实验设计与研究协议.md",
+    "to": "docs/plans/experiment-protocol.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "实验设计/docx/02_基准案例构建与标注手册.md",
+    "to": "docs/plans/experiment-benchmark.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "实验设计/docx/03_执行评测与代码任务交接规格.md",
+    "to": "docs/plans/experiment-execution.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "论文方向/变更驱动多工件对齐-研究方案.md",
+    "to": "docs/plans/paper-direction.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "论文方向/变更驱动多工件对齐-30篇SCI论文导读.md",
+    "to": "docs/plans/paper-literature.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "论文方向/变更驱动多工件对齐-选题定位与差距分析.md",
+    "to": "docs/plans/paper-positioning.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "开发实现/变更表述与仓库真值核对-2026-10-09.md",
+    "to": "docs/plans/dev-implementation.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "align-kit/docs/roadmap.md",
+    "to": "docs/plans/product-roadmap.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "align-kit/docs/development-plan.md",
+    "to": "docs/plans/product-development-plan.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "开发实现/README.md",
+    "to": "docs/plans/archive/README@2026-10-19.md",
+    "at": "2026-10-19"
+  }
+]

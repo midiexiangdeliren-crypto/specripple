@@ -1,0 +1,15 @@
+[PASS] doc:README.md:exists
+[PASS] doc:README.md:new-rules
+[PASS] doc:README.md:no-stale-rules
+[PASS] doc:docs/pricing-rules.md:exists
+[PASS] doc:docs/pricing-rules.md:new-rules
+[PASS] doc:docs/pricing-rules.md:no-stale-rules
+[PASS] doc:docs/api.md:exists
+[PASS] doc:docs/api.md:new-rules
+[PASS] doc:docs/api.md:no-stale-rules
+[PASS] doc:docs/admin-guide.md:exists
+[PASS] doc:docs/admin-guide.md:new-rules
+[PASS] doc:docs/admin-guide.md:no-stale-rules
+[PASS] doc:api.md:receipt-contract
+docs: 13/13 checks passed
+

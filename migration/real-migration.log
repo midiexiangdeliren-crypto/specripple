@@ -1,0 +1,108 @@
+=== phase 1: adopt ===
+
+$ planctl init
+initialised docs/plans in C:\Users\22143\WorkBuddy\2026-10-18-20-49-48\spec-coding-migration
+  rc=0
+
+$ planctl check
+  [WARNING E0] docs/plans: no plan documents found; nothing to govern
+planctl: 0 error(s), 1 warning(s)
+  rc=0
+
+$ planctl adopt --file 实验设计/docx/01_总实验设计与研究协议.md --topic experiment-protocol --disposition keep --updated 2026-10-14
+adopted 实验设计/docx/01_总实验设计与研究协议.md -> docs/plans/experiment-protocol.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 实验设计/docx/02_基准案例构建与标注手册.md --topic experiment-benchmark --disposition keep --updated 2026-10-14
+adopted 实验设计/docx/02_基准案例构建与标注手册.md -> docs/plans/experiment-benchmark.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 实验设计/docx/03_执行评测与代码任务交接规格.md --topic experiment-execution --disposition keep --updated 2026-10-14
+adopted 实验设计/docx/03_执行评测与代码任务交接规格.md -> docs/plans/experiment-execution.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 论文方向/变更驱动多工件对齐-研究方案.md --topic paper-direction --disposition keep --updated 2026-10-14
+adopted 论文方向/变更驱动多工件对齐-研究方案.md -> docs/plans/paper-direction.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 论文方向/变更驱动多工件对齐-30篇SCI论文导读.md --topic paper-literature --disposition keep --updated 2026-10-09
+adopted 论文方向/变更驱动多工件对齐-30篇SCI论文导读.md -> docs/plans/paper-literature.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 论文方向/变更驱动多工件对齐-选题定位与差距分析.md --topic paper-positioning --disposition keep --updated 2026-10-09
+adopted 论文方向/变更驱动多工件对齐-选题定位与差距分析.md -> docs/plans/paper-positioning.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 开发实现/变更表述与仓库真值核对-2026-10-09.md --topic dev-implementation --disposition keep --updated 2026-10-09
+adopted 开发实现/变更表述与仓库真值核对-2026-10-09.md -> docs/plans/dev-implementation.md (active topic document)
+  rc=0
+
+$ planctl adopt --file align-kit/docs/roadmap.md --topic product-roadmap --disposition keep --updated 2026-09-20
+adopted align-kit/docs/roadmap.md -> docs/plans/product-roadmap.md (active topic document)
+  rc=0
+
+$ planctl adopt --file align-kit/docs/development-plan.md --topic product-development-plan --disposition keep --updated 2026-09-20
+adopted align-kit/docs/development-plan.md -> docs/plans/product-development-plan.md (active topic document)
+  rc=0
+
+$ planctl adopt --file 开发实现/README.md --topic dev-implementation --disposition superseded --superseded-by docs/plans/dev-implementation.md --updated 2026-10-09
+archived 开发实现/README.md -> docs/plans/archive/README@2026-10-19.md (superseded by docs/plans/dev-implementation.md)
+  rc=0
+
+=== phase 2: leave existing archives alone ===
+
+$ planctl adopt --file align-kit/docs/archive/pre-skill-product/README.md --topic product-roadmap --disposition superseded --superseded-by docs/plans/product-roadmap.md
+  !! refused: align-kit/docs/archive/pre-skill-product/README.md already lives inside an archive directory; leave it there and cite it from the active topic document
+
+$ planctl adopt --file align-kit/docs/archive/pre-skill-product/specripple-实际开发价值与差距复评-2026-09-18.md --topic product-roadmap --disposition superseded --superseded-by docs/plans/product-roadmap.md
+  !! refused: align-kit/docs/archive/pre-skill-product/specripple-实际开发价值与差距复评-2026-09-18.md already lives inside an archive directory; leave it there and cite it from the active topic document
+
+$ planctl adopt --file align-kit/docs/archive/pre-skill-product/变更驱动多工件对齐-实现方式规划.md --topic product-roadmap --disposition superseded --superseded-by docs/plans/product-roadmap.md
+  !! refused: align-kit/docs/archive/pre-skill-product/变更驱动多工件对齐-实现方式规划.md already lives inside an archive directory; leave it there and cite it from the active topic document
+
+$ planctl adopt --file align-kit/docs/archive/pre-skill-product/对齐层-Agent产品集成规划.md --topic product-roadmap --disposition superseded --superseded-by docs/plans/product-roadmap.md
+  !! refused: align-kit/docs/archive/pre-skill-product/对齐层-Agent产品集成规划.md already lives inside an archive directory; leave it there and cite it from the active topic document
+
+$ planctl adopt --file align-kit/docs/archive/pre-skill-product/对齐层-开发执行计划.md --topic product-roadmap --disposition superseded --superseded-by docs/plans/product-roadmap.md
+  !! refused: align-kit/docs/archive/pre-skill-product/对齐层-开发执行计划.md already lives inside an archive directory; leave it there and cite it from the active topic document
+  5 document(s) left in place by the archive guard
+
+=== phase 3: repair references broken by the move ===
+  marked 4 historical line(s) in docs/plans/dev-implementation.md
+  rewrote align-kit/docs/archive/pre-skill-product/README.md (4 line(s))
+  rewrote align-kit/README.md (3 line(s))
+  rewrote artifacts/spec/REQ-001.md (3 line(s))
+  rewrote artifacts/spec/REQ-002.md (4 line(s))
+  rewrote artifacts/spec/REQ-003.md (2 line(s))
+  rewrote artifacts/spec/REQ-005.md (2 line(s))
+  rewrote artifacts/tasks/TASK-001.md (1 line(s))
+  rewrote artifacts/tasks/TASK-002.md (1 line(s))
+  rewrote artifacts/tasks/TASK-003.md (1 line(s))
+  rewrote artifacts/tasks/TASK-007.md (2 line(s))
+  rewrote assertions.yaml (8 line(s))
+  rewrote docs/plans/product-roadmap.md (3 line(s))
+  rewrote artifacts/spec/REQ-003.md (2 archival citation(s) marked)
+  rewrote artifacts/tasks/TASK-003.md (1 archival citation(s) marked)
+  rewrote assertions.yaml (1 archival citation(s) marked)
+  rewrote docs/plans/README.md (1 archival citation(s) marked)
+
+=== final gate ===
+
+$ planctl check
+planctl: 0 error(s), 0 warning(s)
+  rc=0
+
+$ planctl list
+archive  superseded v1   docs/plans/archive/README@2026-10-19.md
+topic    active     v1   docs/plans/dev-implementation.md
+topic    active     v1   docs/plans/experiment-benchmark.md
+topic    active     v1   docs/plans/experiment-execution.md
+topic    active     v1   docs/plans/experiment-protocol.md
+topic    active     v1   docs/plans/paper-direction.md
+topic    active     v1   docs/plans/paper-literature.md
+topic    active     v1   docs/plans/paper-positioning.md
+topic    active     v1   docs/plans/product-development-plan.md
+topic    active     v1   docs/plans/product-roadmap.md
+  rc=0
+
+final check rc=0

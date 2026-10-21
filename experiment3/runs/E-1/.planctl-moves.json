@@ -1,0 +1,17 @@
+[
+  {
+    "from": "docs/plans/compact-delta-2026-09-27.md",
+    "to": "docs/plans/compact-delta.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/compact-delta-v1.md",
+    "to": "docs/plans/archive/compact-delta-v1@2026-10-19.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/compact-delta-v2.md",
+    "to": "docs/plans/archive/compact-delta-v2@2026-10-19.md",
+    "at": "2026-10-19"
+  }
+]

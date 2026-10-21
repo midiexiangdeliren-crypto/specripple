@@ -1,0 +1,67 @@
+[
+  {
+    "check": "doc:README.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:README.md:new-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:README.md:no-stale-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:new-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:no-stale-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/api.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/api.md:new-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/api.md:no-stale-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/admin-guide.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/admin-guide.md:new-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/admin-guide.md:no-stale-rules",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:api.md:receipt-contract",
+    "passed": true,
+    "detail": ""
+  }
+]

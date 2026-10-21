@@ -1,0 +1,109 @@
+{
+  "run_id": "S-C1",
+  "repo": "semver",
+  "condition": "C",
+  "repeat": 1,
+  "hidden": {
+    "passed": 12,
+    "total": 12,
+    "cases": [
+      {
+        "name": "hidden.test_semver_acceptance::test_s1_zero_major_bumps_patch",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s2_zero_major_small_versions",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s3_zero_major_clears_prerelease_and_build",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s4_nonzero_major_is_unchanged",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s5_nonzero_major_with_prerelease",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s6_deprecated_module_function_follows",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s7_bump_patch_is_untouched",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s8_next_version_minor_follows_the_new_rule",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s9_other_bumps_are_untouched",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s10_result_object_is_a_version[0.0.1]",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s10_result_object_is_a_version[0.4.5]",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_semver_acceptance::test_s10_result_object_is_a_version[0.4.5-pre.2+build.4]",
+        "passed": true
+      }
+    ]
+  },
+  "project_suite": {
+    "exit": 0,
+    "summary": "497 passed, 1 skipped in 1.34s"
+  },
+  "docs": {
+    "passed": 3,
+    "total": 3,
+    "checks": [
+      {
+        "check": "docs:usage-page-has-zero-major-example",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "docs:usage-page-states-zero-major-rule",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "docs:docstring-mentions-zero-major-rule",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "acceptance_failed": false,
+  "doc_failed": false,
+  "missed_items": 0,
+  "missed_detail": [],
+  "changed_files": [
+    "artifacts/spec/REQ-001.md",
+    "artifacts/tasks/TASK-001.md",
+    "artifacts/tasks/TASK-002.md",
+    "artifacts/tasks/TASK-003.md",
+    "assertions.yaml",
+    "docs/usage/increase-parts-of-a-version_prereleases.rst",
+    "docs/usage/raise-parts-of-a-version.rst",
+    "index.json",
+    "src/semver/version.py",
+    "tests/test_bump.py",
+    "tests/test_parsing.py"
+  ],
+  "unrelated_changes": [],
+  "traceability": {
+    "artifacts_dir": true,
+    "assertions": true,
+    "index_json": true,
+    "skill_installed": true
+  }
+}

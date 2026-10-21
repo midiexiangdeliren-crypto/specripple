@@ -1,0 +1,113 @@
+{
+  "adjacency": {
+    "CON-001": [],
+    "REQ-001": [
+      "TASK-001"
+    ],
+    "REQ-002": [
+      "REQ-001"
+    ],
+    "REQ-003": [
+      "REQ-901"
+    ],
+    "REQ-004": [
+      "REQ-002"
+    ],
+    "REQ-005": [],
+    "TASK-001": [
+      "REQ-001"
+    ],
+    "TASK-002": [
+      "REQ-002"
+    ],
+    "TASK-003": [
+      "REQ-004"
+    ],
+    "TASK-004": [
+      "REQ-005"
+    ]
+  },
+  "entries": [
+    {
+      "id": "CON-001",
+      "path": "smoke/demo/artifacts/constitution/CON-001.md",
+      "status": "active",
+      "summary": "- Every requirement must carry acceptance criteria before implementation starts.",
+      "title": "Engineering principles",
+      "type": "con"
+    },
+    {
+      "id": "REQ-001",
+      "path": "smoke/demo/artifacts/spec/REQ-001.md",
+      "status": "active",
+      "summary": "Users log in with email and password.",
+      "title": "User login with email and password",
+      "type": "req"
+    },
+    {
+      "id": "REQ-002",
+      "path": "smoke/demo/artifacts/spec/REQ-002.md",
+      "status": "active",
+      "summary": "A logged-in session survives an application restart.",
+      "title": "Session persistence across restarts",
+      "type": "req"
+    },
+    {
+      "id": "REQ-003",
+      "path": "smoke/demo/artifacts/spec/REQ-003.md",
+      "status": "draft",
+      "summary": "Users can request a password reset link by email.",
+      "title": "Password reset by email",
+      "type": "req"
+    },
+    {
+      "id": "REQ-004",
+      "path": "smoke/demo/artifacts/spec/REQ-004.md",
+      "status": "active",
+      "summary": "Users receive a notification when a new device logs into their account.",
+      "title": "Login notifications",
+      "type": "req"
+    },
+    {
+      "id": "REQ-005",
+      "path": "smoke/demo/artifacts/spec/REQ-005.md",
+      "status": "active",
+      "summary": "Users can edit their profile fields.",
+      "title": "Profile editing",
+      "type": "req"
+    },
+    {
+      "id": "TASK-001",
+      "path": "smoke/demo/artifacts/tasks/TASK-001.md",
+      "status": "active",
+      "summary": "Implement POST /api/login realizing REQ-001.",
+      "title": "Implement login endpoint",
+      "type": "task"
+    },
+    {
+      "id": "TASK-002",
+      "path": "smoke/demo/artifacts/tasks/TASK-002.md",
+      "status": "active",
+      "summary": "Implement server-side session storage realizing REQ-002.",
+      "title": "Implement session storage",
+      "type": "task"
+    },
+    {
+      "id": "TASK-003",
+      "path": "smoke/demo/artifacts/tasks/TASK-003.md",
+      "status": "active",
+      "summary": "Implement the notification email sender realizing REQ-004.",
+      "title": "Implement notification sender",
+      "type": "task"
+    },
+    {
+      "id": "TASK-004",
+      "path": "smoke/demo/artifacts/tasks/TASK-004.md",
+      "status": "active",
+      "summary": "Implement the profile editing API realizing REQ-005.",
+      "title": "Implement profile API",
+      "type": "task"
+    }
+  ],
+  "schema_version": 1
+}

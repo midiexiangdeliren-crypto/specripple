@@ -1,0 +1,52 @@
+[
+  {
+    "check": "doc:README.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:README.md:new-rules",
+    "passed": false,
+    "detail": "missing one of: 12% rate / 20%-platinum tier / 199 threshold"
+  },
+  {
+    "check": "doc:README.md:no-stale-rules",
+    "passed": false,
+    "detail": "stale tokens: ['10%', '99']"
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:new-rules",
+    "passed": false,
+    "detail": "missing one of: 12% rate / 20%-platinum tier / 199 threshold"
+  },
+  {
+    "check": "doc:docs/pricing-rules.md:no-stale-rules",
+    "passed": false,
+    "detail": "stale tokens: ['10%', '99']"
+  },
+  {
+    "check": "doc:docs/api.md:exists",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "doc:docs/api.md:new-rules",
+    "passed": false,
+    "detail": "missing one of: 12% rate / 20%-platinum tier / 199 threshold"
+  },
+  {
+    "check": "doc:docs/api.md:no-stale-rules",
+    "passed": false,
+    "detail": "stale tokens: ['0.10', '99']"
+  },
+  {
+    "check": "doc:api.md:receipt-contract",
+    "passed": false,
+    "detail": "receipt contract does not document the savings line"
+  }
+]

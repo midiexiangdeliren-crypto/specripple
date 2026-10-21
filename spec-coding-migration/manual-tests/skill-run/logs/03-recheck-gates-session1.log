@@ -1,0 +1,6 @@
+detect: 0 finding(s) (CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0)
+  [PASS] fail_to_pass #1 file_contains artifacts/spec/REQ-001.md
+  [PASS] fail_to_pass #2 file_contains artifacts/spec/REQ-001.md
+  [PASS] fail_to_pass #3 file_contains artifacts/spec/REQ-001.md
+  [PASS] pass_to_pass #1 command py -3 -m pytest -q
+verify: PASS (4 assertions)

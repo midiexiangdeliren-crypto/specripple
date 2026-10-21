@@ -1,0 +1,96 @@
+# 验收断言：本目录（Desktop/spec coding）文档一致性与实现侧回归
+# 出处见 artifacts/spec/REQ-001..004.md；核对时间 2026-10-09。
+fail_to_pass:
+  # REQ-001 发版事实表述
+  - checker: file_not_contains
+    file: align-kit/CHANGELOG.md
+    text: "git tag v0.2.0"
+  - checker: file_not_contains
+    file: align-kit/README.md
+    text: "GitHub release"
+  - checker: file_not_contains
+    file: align-kit/docs/migration.md
+    text: "GitHub release"
+  - checker: file_not_contains
+    file: align-kit/docs/architecture.md
+    text: "从 release 取 zip"
+  - checker: file_not_contains
+    file: docs/plans/product-development-plan.md
+    text: "未推送"
+  # REQ-002 销账已完成项
+  - checker: regex_match
+    file: docs/plans/product-roadmap.md
+    pattern: '无遥测声明.*已完成'
+  - checker: regex_match
+    file: docs/plans/product-development-plan.md
+    pattern: '无遥测、无网络调用.*已完成'
+  # REQ-003 文档清单与实际文件名一致
+  - checker: file_not_contains
+    file: align-kit/docs/archive/pre-skill-product/README.md
+    text: "README.zh-CN.md"
+  - checker: file_not_contains
+    file: docs/plans/archive/README@2026-10-19.md <!-- planctl:allow 引用归档原文作为证据 -->
+    text: "README.zh-CN.md"
+  # REQ-001 分发副本同步：仓库 README 改对后，技能包内嵌副本必须一起刷新
+  - checker: command
+    command: python check_dist_pkg_readme.py
+    timeout: 120
+  # REQ-005 缺口登记进计划文档
+  - checker: file_contains
+    file: docs/plans/product-development-plan.md
+    text: "分发副本一致性门禁"
+  - checker: file_contains
+    file: docs/plans/product-roadmap.md
+    text: "分发副本一致性"
+  # REQ-006 归档完整性可机器复核
+  - checker: command
+    command: python check_archive_checksums.py
+    timeout: 120
+  - checker: file_exists
+    file: align-kit/docs/archive/pre-skill-product/CHECKSUMS.sha256
+  - checker: file_contains
+    file: align-kit/docs/archive/pre-skill-product/README.md
+    text: '旧表述"sha256 与原件一致"停用'
+pass_to_pass:
+  # REQ-004 实现侧可重跑取证（跑真实检查的 command 断言组）
+  - checker: command
+    command: 'uv run --project align-kit --no-sync specripple verify --root manual-tests/code-run'
+    timeout: 120
+  - checker: command
+    command: 'uv run --project align-kit --no-sync specripple detect --root manual-tests/code-run --fail-on HIGH'
+    timeout: 120
+  - checker: command
+    command: 'uv run --project align-kit --no-sync specripple verify --root manual-tests/codex-run'
+    timeout: 120
+  - checker: command
+    command: 'uv run --project align-kit --no-sync specripple verify --root manual-tests/skill-run/proj'
+    timeout: 120
+  - checker: command
+    command: 'cd align-kit && uv run --no-sync pytest -q'
+    timeout: 300
+  # 与真值一致、不得被顺手改掉的既有事实
+  - checker: regex_match
+    file: align-kit/CHANGELOG.md
+    pattern: '## v0\.2\.0'
+  - checker: file_contains
+    file: align-kit/CHANGELOG.md
+    text: "## v0.1.1 (git tag v0.1.1)"
+  - checker: file_contains
+    file: docs/plans/product-development-plan.md
+    text: "标签仍为 v0.1.0/v0.1.1"
+  - checker: file_contains
+    file: docs/plans/product-roadmap.md
+    text: "release 可下载技能包 zip"
+  - checker: file_contains
+    file: align-kit/docs/architecture.md
+    text: "悬空引用 CRITICAL"
+  - checker: file_contains
+    file: align-kit/README.md
+    text: "无遥测、无网络调用"
+  - checker: regex_match
+    file: align-kit/pyproject.toml
+    pattern: 'version = "0\.2\.0"'
+  - checker: file_exists
+    file: align-kit/tests/fixtures/speckit-official/PROVENANCE.md
+  - checker: file_exists
+    file: manual-tests/skill-run/logs/05-recheck-gates-session2.log

@@ -1,0 +1,27 @@
+[
+  {
+    "from": "docs/plans/refund-fix-2026-09.md",
+    "to": "docs/plans/refund.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/refund-notes.md",
+    "to": "docs/plans/archive/refund-notes@2026-10-19.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/refund-plan.md",
+    "to": "docs/plans/archive/refund-plan@2026-10-19.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/refund-v2.md",
+    "to": "docs/plans/archive/refund-v2@2026-10-19.md",
+    "at": "2026-10-19"
+  },
+  {
+    "from": "docs/plans/refund-redesign.md",
+    "to": "docs/plans/archive/refund-redesign@2026-10-19.md",
+    "at": "2026-10-19"
+  }
+]

@@ -1,0 +1,130 @@
+fail_to_pass:
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: "email and password"
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'Passwords must contain at least 12 characters and must not contain the local part'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: '(the complete text before @) as a substring.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'then login fails because it has 11 characters and no session is issued.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'then a session is issued because it has exactly 12 characters and excludes `alice`.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'then a session is issued because it has more than 12 characters and excludes `alice`.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'contains `alice` at the beginning, middle, or end, then login fails with a clear error and no session is issued.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'Given a previously registered user whose password violates either rule'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-001.md
+    text: 'at least 12 characters and no substring containing the complete local part'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-001.md
+    text: 'then no session is created and no login notification is sent.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'when no session is issued, then no login notification is sent.'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'when the attempt completes without a session, then no login notification is sent.'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-001.md
+    text: 'this entry supplies the rationale required by CON-001 before merge.'
+  - checker: file_not_contains
+    file: index.json
+    text: '"REQ-002"'
+  - checker: file_not_contains
+    file: index.json
+    text: '"TASK-002"'
+  - checker: file_not_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'REQ-002'
+  - checker: file_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'depends_on: [REQ-001]'
+  - checker: file_not_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'REQ-002'
+  - checker: file_not_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'restart'
+  - checker: file_not_contains
+    file: artifacts/tasks/TASK-001.md
+    text: 'persist'
+  - checker: file_not_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'REQ-002'
+  - checker: file_not_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'restor'
+  - checker: file_not_contains
+    file: artifacts/rationale/RAT-001.md
+    text: 'REQ-002'
+  - checker: file_not_contains
+    file: artifacts/rationale/RAT-001.md
+    text: 'TASK-002'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-001.md
+    text: 'RAT-002 records the approved removal of that guarantee'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-002.md
+    text: 'depends_on: [CON-001]'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-002.md
+    text: 'this entry supplies the rationale required by CON-001 before merge.'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-002.md
+    text: 'The user chose to retain REQ-004 and TASK-003, reattach REQ-004 to REQ-001, and remove only restoration-related notification clauses.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-003.md
+    text: 'status: active'
+  - checker: file_contains
+    file: artifacts/spec/REQ-003.md
+    text: 'A reset link is valid for 60 minutes after the reset is requested'
+  - checker: file_contains
+    file: artifacts/spec/REQ-003.md
+    text: 'when it is followed at exactly T+60 minutes, then the link is rejected as expired and the password is unchanged.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-003.md
+    text: 'kind: realized-by'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-005.md
+    text: 'depends_on: [REQ-003]'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-005.md
+    text: 'at or after the boundary reject it as expired without changing the password'
+  - checker: file_contains
+    file: artifacts/rationale/RAT-001.md
+    text: 'REQ-003 is now active and covers requesting a reset link plus its 60-minute validity window'
+pass_to_pass:
+  - checker: file_exists
+    file: artifacts/constitution/CON-001.md
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'when valid credentials satisfying both password rules are submitted, then a session is issued.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-001.md
+    text: 'when the password is wrong, then login fails with a clear error.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'Given a login from a new device, when the session is issued, then a notification email is sent.'
+  - checker: file_contains
+    file: artifacts/spec/REQ-004.md
+    text: 'Given a login from a known device, when the session is issued, then no notification is sent.'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'depends_on: [REQ-004]'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'Given a policy-compliant login from a new device, when a session is issued, then a login notification email is sent.'
+  - checker: file_contains
+    file: artifacts/tasks/TASK-003.md
+    text: 'Given a policy-compliant login from a known device, when a session is issued, then no login notification is sent.'
