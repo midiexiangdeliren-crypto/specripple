@@ -16,7 +16,7 @@ uvx --from git+https://github.com/midiexiangdeliren-crypto/specripple specripple
 
 ## 装进你的项目
 
-**路径 A：技能包（推荐）。** 获取自包含包（在仓库检出里跑 `specripple build-skill --out dist`，或从 GitHub release 下 zip），解压后把顶层 `specripple/` 目录复制到你项目的 `.agents/skills/specripple/`。首次使用时技能内的 `run.py` 会用 uv 自动建好缓存运行环境。然后把 `.agents/skills/specripple/references/onboarding.md` 交给宿主 Agent 跑首次接入（四选一：已配置 / 导入 Spec Kit / 普通项目最小条目化 / 只配验收）。
+**路径 A：技能包（推荐）。** 获取自包含包：在仓库检出里跑 `specripple build-skill --out dist`，产物为 `dist/specripple-skill-vX.Y.Z.zip`（release 页面由维护者后续才会补充，目前唯一取包路径是本地构建）。解压后把顶层 `specripple/` 目录复制到你项目的 `.agents/skills/specripple/`。首次使用时技能内的 `run.py` 会用 uv 自动建好缓存运行环境。然后把 `.agents/skills/specripple/references/onboarding.md` 交给宿主 Agent 跑首次接入（四选一：已配置 / 导入 Spec Kit / 普通项目最小条目化 / 只配验收）。
 
 **路径 B：CLI + 安装器。**
 

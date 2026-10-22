@@ -15,9 +15,8 @@ specripple init --host codex                     # 在你的项目根执行；--
 **方式二：技能包（自包含，宿主无需装 CLI）**
 
 ```bash
-# 任选其一取包：
-specripple build-skill --out dist                # 从本仓库构建 dist/specripple-skill-vX.Y.Z.zip
-# 或从 GitHub release 下载现成 zip
+# 取包（当前唯一渠道：从本仓库构建；release 页面待维护者发版后再补充）
+specripple build-skill --out dist                # 产物 dist/specripple-skill-vX.Y.Z.zip
 ```
 
 解压后把顶层 `specripple/` 整个目录复制到你项目的 `.agents/skills/specripple/`。首次使用时技能内的 `scripts/run.py` 会用 uv 从内置 runtime 自动建好运行环境（落在用户缓存目录，多项目共享；可用 `SPECRIPPLE_RUNTIME_ENV` 指定位置）。装了 CLI 的环境里宿主可以直接用 `specripple` 命令，run.py 只是无 CLI 时的自包含后备。

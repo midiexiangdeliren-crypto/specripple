@@ -13,7 +13,11 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 | 发版 | 维护者审阅本轮 Skill 产品化改造，提交、打标签、推 GitHub | release 可下载技能包 zip |
 | CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | 三平台全绿徽章 |
 | LICENSE | 选型并补文件（维护者决策） | 仓库根有 LICENSE，README 引用 |
-| 无遥测声明 | README/文档明确零网络调用（uv 装依赖除外）、零数据上传 | 文档有明确声明 |
+| 分发副本一致性 | 构建后比对技能包/wheel 内嵌 README 与源文件（测试或 CI 步骤；见 development-plan 第 2 节） | 副本与源文件不一致即失败 |
+
+## 已移入 development-plan（已完成）
+
+- 无遥测声明：`README.md` 已明确"无遥测、无网络调用（uv 安装依赖除外）"，判据满足，本项已完成并移入 `docs/development-plan.md` 的已完成清单。
 
 ## v0.2：最小变更追踪
 

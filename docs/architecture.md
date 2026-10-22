@@ -30,7 +30,7 @@ specripple（本仓库）
 
 ## 两条使用路径
 
-**路径 A：技能入口（推荐）**。构建 `specripple build-skill --out dist`（或从 release 取 zip），把包内顶层 `specripple/` 装进项目 `.agents/skills/`（或 `specripple init --host codex|claude` 自动装配）。宿主 Agent 按技能工作：优先调 `scripts/run.py`（自包含，无需安装 CLI），装了 CLI 则直接用 `specripple` 命令（获取方式见路径 B，不发布 PyPI）。run.py 定位同目录 `runtime/`，执行 `uv run --frozen --no-dev --project <runtime> specripple ...`，子进程 stdio 直通、退出码透传。专用虚拟环境落在用户缓存目录 `specripple/skill-runtime-v{版本}`（可用 `SPECRIPPLE_RUNTIME_ENV` 覆盖），不同项目共享同一缓存。run.py 自身退出码：2 = runtime 缺失，3 = uv 缺失或启动失败，其余为子命令退出码。
+**路径 A：技能入口（推荐）**。构建 `specripple build-skill --out dist`（产物 `dist/specripple-skill-vX.Y.Z.zip`；这是当前唯一取包渠道，release 页面待维护者发版后再补充），把包内顶层 `specripple/` 装进项目 `.agents/skills/`（或 `specripple init --host codex|claude` 自动装配）。宿主 Agent 按技能工作：优先调 `scripts/run.py`（自包含，无需安装 CLI），装了 CLI 则直接用 `specripple` 命令（获取方式见路径 B，不发布 PyPI）。run.py 定位同目录 `runtime/`，执行 `uv run --frozen --no-dev --project <runtime> specripple ...`，子进程 stdio 直通、退出码透传。专用虚拟环境落在用户缓存目录 `specripple/skill-runtime-v{版本}`（可用 `SPECRIPPLE_RUNTIME_ENV` 覆盖），不同项目共享同一缓存。run.py 自身退出码：2 = runtime 缺失，3 = uv 缺失或启动失败，其余为子命令退出码。
 
 **路径 B：CLI 直装**。`uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`（或 `uvx --from git+... specripple <cmd>`）。不发布 PyPI（维护者决策）；对其他项目操作时用 `--root` 指定。
 

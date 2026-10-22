@@ -9,8 +9,9 @@
 - **Skill 产品化改造（09-20）**：三技能合并为单一 `specripple` 技能（SKILL.md + run.py 自包含入口 + references + templates）；`build-skill` 构建自包含分发包（runtime 内置仓库源码与锁文件，专用缓存虚拟环境）；init 重写（内容指纹清单、旧技能迁移：未改则移除、改过则保留并报冲突）；首次接入流程（onboarding）；旧技能目录移除（原文存档 `src/specripple/legacy/`）；旧规划文档归档 `docs/archive/pre-skill-product/`。
 - **安装与文档修复（09-20 复审后）**：init 重装对照上一份清单指纹——用户改过的受管文件保留并逐个报冲突，未改的才升级（新增重装保护/指纹升级/无清单未知内容三组测试）；init 随装完整 runtime（与 `build-skill` 共用 `runtime_file_plan` 装配计划，纯 init 安装无全局 CLI 也可运行，新增端到端测试）；旧技能迁移识别覆盖全部已发版本文（e49998a/6d996a4 变体注册表，原文经 `git show` 字节级提取）；修正参考文档行为错误（`index.json` 在项目根、`command` 检查器不看空 stdout）、README×2/migration 的 zip 解压路径、architecture 的 `uvx specripple` 表述，并按修正后说明真实安装验证一次（zip 顶层 `specripple/` → 复制 → run.py detect 0 findings）。
 - **wheel 普通安装随装 runtime（09-20）**：wheel 以 `specripple/_runtime_src/` 包数据强包含 runtime 构建输入（pyproject/uv.lock/README），init 装配回退链扩为"源码检出 → 已装技能自带 runtime → wheel 载荷"，普通 `pip/uv pip install` 后 init 同样产出可独立运行的 runtime。验收走真实分发路径并有回归钉住（`tests/test_distribution.py`：构建 wheel → 全新 venv 安装 → init 临时业务项目 → 安装后 `run.py` 成功/门禁失败/配置错误退出码 0/1/2）。
-- **v0.2.0 版本检查点（09-20）**：上述全部工作以单提交形成检查点（未推送）；新增 CHANGELOG.md，版本 0.1.1 → 0.2.0。
+- **v0.2.0 版本检查点（09-20）**：上述全部工作以单提交形成检查点（提交 1dd3103，已随后续提交推送至 main，见第 1 节）；新增 CHANGELOG.md，版本 0.1.1 → 0.2.0；标签仍为 v0.1.0/v0.1.1，v0.2.0 标签与 release 由维护者执行。
 - **README 单语化收尾（09-20）**：仓库只保留中文 README——维护者删除英文版并精简中文内容（移除"不发布 PyPI"行），文件定名 `README.md`；配套修复分发链——pyproject `readme` 与 wheel force-include 指向 `README.md`，`REQUIRED_RUNTIME_FILES` 与 `tests/test_distribution.py`/`tests/test_skill_package.py` 同步，去掉失效英文链接行；`uv build` 从 hatchling readme 缺失报错恢复，150 测试全绿（含真实分发 e2e），dist 技能包重建。
+- **无遥测声明（09-20 核对销账）**：`README.md` 已明确声明无遥测、无网络调用（uv 安装依赖除外），本项已完成，从第 2 节"分发卫生"待办移入本节；CI 与 LICENSE 仍为待办。
 
 ## 下一阶段（按优先级）
 
@@ -22,7 +23,7 @@
 
 - 三平台 CI（GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵）。
 - LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。
-- README/文档中声明无遥测、无网络调用（除 uv 安装依赖）。
+- 分发副本一致性门禁：`build-skill` 注入技能包的 `runtime/README.md`（以及 wheel 的 `specripple/_runtime_src/README.md`）是构建时快照，`dist/` 又被 `.gitignore` 排除，因此源文件改对后若不重建分发包，仓库全绿仍会照发旧说明（2026-10-09 实测命中一次：旧 zip 成员内含已删除的取包路径）。需要一条构建后比对"分发副本与源文件字节一致"的测试或 CI 步骤；比对逻辑可参考外部脚本 `Desktop/spec coding/check_dist_pkg_readme.py`，下沉为 `tests/` 用例。
 
 ### 3. v0.2：最小变更追踪（核心价值补强）
 

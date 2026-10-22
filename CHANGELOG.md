@@ -3,7 +3,7 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
-## v0.2.0 (git tag v0.2.0, 2026-09-20)
+## v0.2.0 (checkpoint commit 1dd3103, 2026-09-20; tag and release pending maintainer)
 
 Skill-first product release: the three host skills merge into a single
 `specripple` skill with a self-contained bundled runtime, a
