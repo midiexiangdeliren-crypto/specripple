@@ -141,6 +141,7 @@ python planctl.py check --level l3              # CI：任一 active 条目的 a
 
 `REVIEW.md` 是人唯一需要通读的东西：第 1 段是条目级差异（不是行级），第 3 段是未验证清单，
 第 6 段是冻结变更（应为空），第 7 段是四个数字——`ΔLOC`、`blast_ratio`、`unverified_ratio`、`review_surface_ratio`。
+一份由真实运行生成的样例见 `demo/REVIEW.sample.md`（场景：冻结后把测试文件改成 `assert True`，命令没动）。
 
 **E11/E15/E16/E17/E18（越界、空 delta、回归、签名、预算）属 P3，尚未实现。** `REVIEW.md` 的第 4/5 段会显式写明
 "空 ≠ 安全，代表未检测"，不会假装检查过。注入式验证见 `inject_drift.py`（对照组 + 4 类漂移，5/5 符合预期）。
