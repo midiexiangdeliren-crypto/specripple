@@ -3,6 +3,52 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
+## v0.5.0 (unreleased, in tree)
+
+The change-set layer: a spec item no longer just says what should be true, it
+says which code is allowed to move. A turn is now allowed to change code only
+where a *changed* item's scope points, and only within a budget derived from how
+many items changed.
+
+### Added
+
+- `delta`: writes `SPEC-DELTA.md`, the task package handed to the agent. Items
+  are classified as `exec` (accept/scope/status changed), `textual` (prose
+  changed, accept did not, declared `textual: true`), or `unsupported` (prose
+  changed with no executable consequence -- an error). Includes the allowed
+  symbols, the ΔLOC budget, the protected paths, and slices of the in-scope
+  code only
+- `expand --item <id> --add <sym> --reason "…"`: requesting a wider scope,
+  recorded as a proposal; `--apply` writes it into the spec, `--list` shows what
+  is pending
+- E11 (a diff hunk outside every changed item's scope; also fires for protected
+  paths and for deletions that no file-level scope covers), E15 (code moved with
+  no exec item, or an item whose prose changed but whose acceptance did not),
+  E16 (a failing accept on an item that did not change is a regression, not a
+  mismatch; the project's own suite via `--native-tests`), E17 (a public symbol's
+  signature changed or disappeared without being claimed), E18 (ΔLOC over
+  `max(40, 40 × exec items)`, or a single file losing > 40% of its lines)
+- E14 gains a third half: a lock file that changes while its spec does not is a
+  rewrite of the frozen acceptance, not a freeze
+- `REVIEW.md` sections 4 and 5 now carry real data, and say "not evaluated"
+  rather than staying silently empty
+- `inject_scope.py`: control case + seven injected drifts, all detected
+- 28 tests in `tests/test_change.py`
+
+### Changed
+
+- Item classification is now relative to the **committed** spec, not the lock.
+  A human re-freezes after editing the accept, so a lock-based baseline reports
+  "no change" at exactly the moment the gate needs to see one. The lock is the
+  baseline for E14 ("is this the assertion we agreed to"); the commit is the
+  baseline for E11/E15 ("what did this turn ask for")
+- `check --level l2` (the hook default) now includes E11/E15/E17/E18: one diff
+  plus one AST pass, which is what a hook can afford
+- A project nested inside someone else's repository no longer reads the outer
+  `git diff`; it falls back to the lock baseline, which is weaker but not wrong
+- `parse_unified_diff` resolves the path of a deleted file from its `---` header
+  (a `+++ /dev/null` header carries no identity)
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`

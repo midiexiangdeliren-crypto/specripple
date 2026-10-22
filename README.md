@@ -6,7 +6,13 @@
 
 ## 状态
 
-v0.4.0：`planctl` 的**证据层**（P2）落地。`docs/specs/` 里的条目除了声明 scope，还能声明验收命令；
+v0.5.0：`planctl` 的**变更入口**（P3）落地。`delta` 把"人改规格"翻译成 agent 的任务包 `SPEC-DELTA.md`：
+条目的 `accept`/`scope` 变了才叫 `exec`（可以动代码），只是正文变了就是 `textual`（零代码改动），
+正文变了却没补断言是 `unsupported`（error）。钩子里跑 E11（改动越出 scope）、E15（没让它改它改了）、
+E17（公共签名被悄悄改）、E18（ΔLOC 超预算或整文件重写），全部基于一次 `git diff` 与一次 AST，毫秒级。
+scope 写窄了只能走 `expand` 申请，不能自行扩大改动面。
+
+v0.4.0：**证据层**（P2）落地。`docs/specs/` 里的条目除了声明 scope，还能声明验收命令；
 `freeze` 把这些断言与断言文件的内容摘要冻结进 `<topic>.lock.json`，`review` 真跑一遍并产出 `REVIEW.md`。
 跑绿了但没读过 scope 的条目标 `unverified`（E13），断言被改宽的报 E14——不在报告里出现，只可能因为没跑。
 

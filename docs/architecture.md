@@ -1,6 +1,6 @@
 # 架构
 
-更新日期：2026-10-22（v0.3.0，技能分发链移除）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
+更新日期：2026-10-22（v0.5.0，planctl v2 的 P1/P2/P3 全部落地）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
 
 ## 定位
 
@@ -18,9 +18,11 @@ specripple（本仓库）
 │   ├── demo.py                # 临时目录端到端示例
 │   └── legacy/                # 改造前旧技能的原文存档（历史数据，不参与运行）
 ├── planctl/                   # 生命周期门禁：单文件、零依赖、Stop 钩子触发
-│   ├── planctl.py             # 计划层 / 条目层 / 绑定层 / 证据层
-│   ├── inject_drift.py        # P2 的可证伪验证：对照组 + 4 类注入漂移
-│   └── tests/                 # 82 个用例（计划层 39 + 规格层 22 + 证据层 25，含 vendored 副本一致性）
+│   ├── planctl.py             # 计划层 / 条目层 / 绑定层 / 证据层 / 变更层
+│   ├── inject_drift.py        # P2 的可证伪验证：对照组 + 4 类断言漂移
+│   ├── inject_scope.py        # P3 的可证伪验证：对照组 + 7 类改动面漂移
+│   ├── demo/REVIEW.sample.md  # 由真实运行产出的 REVIEW 样例
+│   └── tests/                 # 115 个用例（计划 39 + 规格 22 + 证据 26 + 变更 28，含副本一致性）
 ├── tests/                     # pytest（含黄金快照与端到端子进程用例）
 └── docs/                      # 本文档 + development-plan / migration / roadmap + archive/
 ```
@@ -38,18 +40,25 @@ v0.2.0 曾把产品做成宿主技能（`build-skill` 打包 + `init --host` 装
 2. **`planctl` 的 `Stop` / `SubagentStop` 钩子** — `python planctl/planctl.py install-hooks`
    写进 `.codebuddy` / `.workbuddy` 的项目配置，agent 宣布完成时自动对齐计划与规格。
 
-## planctl 的四层（都是机械判定）
+## planctl 的五层（都是机械判定）
 
 | 层 | 管什么 | 命令 | 是否 spawn 进程 |
 | --- | --- | --- | --- |
-| 计划 | 每个主题只有一份 active 计划，旧的有 `superseded_by` 指针 | `check`（E0–E8、W1–W4） | 否（除了 W2 查 git log） |
+| 计划 | 每个主题只有一份 active 计划，旧的有 `superseded_by` 指针 | `check --level l0`（E0–E8、W1–W4） | 否（除了 W2 查 git log） |
 | 条目 | `docs/specs/` 里每个 `## REQ-NNN` 的字段、唯一性、scope 存在性 | `spec-check`（E9/E10） | 否 |
 | 绑定 | 条目 ↔ 代码符号的行区间、同一符号不得两个 active owner | `bind` → `.specmap.json` | 否 |
-| 证据 | 验收命令真跑、真读 scope、断言没被改宽 | `review` / `check --level l3`（E12/E13/E14） | **是** |
+| 变更 | 本轮 diff 是否落在**变更条目**的 scope 内、预算是否超、公共签名是否被动 | `delta` / `check --level l2`（E11/E15/E17/E18） | 否（一次 diff + 一次 AST） |
+| 证据 | 验收命令真跑、真读 scope、断言没被改宽、未变更条目是否回归 | `review` / `check --level l3`（E12/E13/E14/E16） | **是** |
 
-刻意的分工：**钩子里只跑不 spawn 进程的层**，全量验收放 CI。`check` 默认停在 `--level l2`，并在输出里
-明确打印"N active item(s) NOT verified"——"没跑过"必须读得出来，不能被当成通过。
+刻意的分工：**钩子里只跑不 spawn 进程的层**（到"变更"为止），全量验收放 CI。`check` 默认停在 `--level l2`，
+并在输出里明确打印"N active item(s) NOT verified"——"没跑过"必须读得出来，不能被当成通过。
+
+变更层的关键是分类基线：**相对上次提交的规格**，不是 `lock.json`。人先改 accept 再 `freeze`，
+拿 lock 当基线会在最需要看见变化的那一刻报"没有变化"。于是 lock 只服务 E14（"这是我们同意过的断言吗"），
+提交服务 E11/E15（"这一轮要求了什么"）。
+
 `freeze` 是人的动作：它把断言与断言文件的摘要冻结进 `docs/specs/<topic>.lock.json`，之后任何改动都要求人再冻一次。
+`expand` 也是：scope 只能申请扩大，批准后才写回文档——爆炸半径从"agent 的自由裁量"变成"一次可视的批准动作"。
 
 ## 分发
 

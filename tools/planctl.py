@@ -196,14 +196,18 @@ def write_meta(doc: Doc, updates: dict[str, str]) -> None:
 
 def check(root: Path, stale_task_days: int = 14, check_drift: bool = True,
           spec_level: str = "l2", accept_timeout: float = ACCEPT_TIMEOUT,
-          accept_jobs: int = ACCEPT_JOBS) -> Report:
+          accept_jobs: int = ACCEPT_JOBS, since: str = "HEAD",
+          loc_budget: int | None = None, check_change: bool = True,
+          native_tests: str = "") -> Report:
     report = Report()
     docs = iter_docs(root)
     active_docs = [d for d in docs if not d.is_archive]
 
     if not docs:
         report.add(WARN, "E0", PLANS, "no plan documents found; nothing to govern")
-        _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs)  # a specs-only project is still governed
+        _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs,
+                       since=since, loc_budget=loc_budget, check_change=check_change,
+                       native_tests=native_tests)  # a specs-only project is still governed
         return report
 
     # E1: one active document per topic (filename is not trusted, the topic field is)
@@ -302,23 +306,33 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True,
                     report.add(WARN, "W2", doc.rel, f"target {target} changed on {changed}, after this document was updated ({doc.updated}); review the doc")
 
     check_references(root, report)
-    _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs)
+    _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs,
+                       since=since, loc_budget=loc_budget, check_change=check_change,
+                       native_tests=native_tests)
     return report
 
 def _check_spec_levels(root: Path, report: Report, spec_level: str,
                        accept_timeout: float = ACCEPT_TIMEOUT,
-                       accept_jobs: int = ACCEPT_JOBS) -> None:
+                       accept_jobs: int = ACCEPT_JOBS,
+                       since: str = "HEAD", loc_budget: int | None = None,
+                       check_change: bool = True, native_tests: str = "") -> None:
     """L1/L2 always; L3 (which spawns processes) only when asked.
 
     The default stays at L2 on purpose: `check` runs inside a lifecycle hook,
     and a hook that shells out to a full acceptance suite is a timeout waiting
-    to happen. L3 is opt-in, which is also what keeps `spec-check` honest.
+    to happen. L2 still carries E11/E15/E17/E18, because those are one diff plus
+    one AST pass -- milliseconds, and they are the rules a hook most needs.
     """
     if spec_level == "l0":
         return
     check_specs(root, report)
+    if spec_level == "l1":
+        return
+    change_set = check_change_set(root, report, since=since, loc_budget=loc_budget) if check_change else None
     if spec_level == "l3":
-        check_evidence(root, report, execute=True, timeout=accept_timeout, jobs=accept_jobs)
+        check_evidence(root, report, execute=True, timeout=accept_timeout, jobs=accept_jobs,
+                       changed=set(change_set.exec_items) if change_set is not None else None,
+                       native_tests=native_tests)
 
 def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
     """Directories at or below root that own a docs/plans tree.
@@ -349,7 +363,8 @@ def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
 
 def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
                spec_level: str = "l2", accept_timeout: float = ACCEPT_TIMEOUT,
-               accept_jobs: int = ACCEPT_JOBS) -> Report:
+               accept_jobs: int = ACCEPT_JOBS, since: str = "HEAD",
+               loc_budget: int | None = None) -> Report:
     """Check one project, or every project below root if root has no plans.
 
     The rule is deliberately conservative: a root that owns docs/plans (or
@@ -360,7 +375,8 @@ def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
     root = root.resolve()
     if (root / PLANS).is_dir() or (root / SPECS).is_dir():
         return check(root, stale_task_days=stale_task_days, check_drift=check_drift,
-                     spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs)
+                     spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs,
+                     since=since, loc_budget=loc_budget)
 
     projects = discover_projects(root)
     if not projects:
@@ -373,7 +389,8 @@ def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
         label = project.relative_to(root).as_posix()
         # git history belongs to the repository, not to a nested project
         sub = check(project, stale_task_days=stale_task_days, check_drift=False,
-                    spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs)
+                    spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs,
+                    check_change=False)
         for finding in sub.findings:
             finding.project = label
             report.findings.append(finding)
@@ -862,7 +879,11 @@ def _split_spec_fence(chunk: list[str]) -> tuple[list[str], str]:
 
 def parse_spec_doc(doc: Doc) -> list[SpecItem]:
     """Every `## REQ-NNN title` section in one spec document is an item."""
-    lines = doc.body.splitlines()
+    return parse_spec_items_text(doc.body, doc.rel)
+
+def parse_spec_items_text(body: str, rel: str) -> list[SpecItem]:
+    """Same parser, from raw text -- needed to read the committed version too."""
+    lines = body.splitlines()
     heads = [i for i, line in enumerate(lines) if SPEC_HEAD.match(line)]
     items: list[SpecItem] = []
     for position, start in enumerate(heads):
@@ -876,7 +897,7 @@ def parse_spec_doc(doc: Doc) -> list[SpecItem]:
             SpecItem(
                 id=head.group(1),
                 title=head.group(2).strip(),
-                doc=doc.rel,
+                doc=rel,
                 line=start + 1,
                 status=str(meta.get("status", "")),
                 owner=str(meta.get("owner", "")),
@@ -1086,6 +1107,215 @@ def build_spec_map(root: Path) -> dict[str, object]:
         "active_symbols": {ref: sorted(set(ids)) for ref, ids in sorted(active_symbols.items())},
         "conflicts": conflicts,
     }
+
+
+# ---------------------------------------------------------------- change set
+#
+# E11 / E15 / E17 / E18 all read the same evidence: one `git diff`. Together
+# they answer one question -- did this turn move code, and was it the code the
+# spec asked for. Everything here is a line range or an AST string; there is no
+# semantic judgement, which is exactly what makes the answer usable as a gate.
+#
+# The load-bearing distinction is item classification. An item whose accept or
+# scope changed is an `exec` item: it is the only kind of change that can
+# justify touching code. A prose-only edit cannot, and neither can an item that
+# was never re-frozen, because in both cases nothing executable moved.
+
+# Documentation is the input to the gate, not code under it. Lock files are
+# excluded too: they are handled by E14, and a legitimate `freeze` would
+# otherwise look like an out-of-scope edit.
+CODE_SKIP_PREFIXES = ("docs/", ".planctl-hook/", ".git/", ".venv/", "node_modules/", "dist/")
+PROTECTED_FILES = {
+    "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "requirements-dev.txt",
+    "package.json", "poetry.lock", "uv.lock", "Pipfile", "Pipfile.lock",
+    "Cargo.toml", "go.mod", "go.sum", ".gitlab-ci.yml",
+}
+PROTECTED_PREFIXES = (".github/workflows/", "migrations/", "alembic/")
+LOC_FLOOR = 40          # B2: a turn that changes nothing still gets room to breathe
+LOC_PER_ITEM = 40       # B2: budget grows with the number of exec items, not with ambition
+REWRITE_RATIO = 0.40    # B3: deleting this much of a file is a rewrite, not an edit
+REWRITE_MIN_LINES = 20  # B3: below this a "rewrite" is just a small file
+MAX_HUNKS_REPORTED = 6
+
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+@dataclass
+class Hunk:
+    start: int          # first line in the new file
+    count: int          # lines the new file has in this range (0 = pure deletion)
+    added: int = 0
+    removed: int = 0
+
+    def span(self) -> tuple[int, int]:
+        """Line range in the *new* file. Pure deletions collapse to a point."""
+        if self.count <= 0:
+            anchor = max(1, self.start)
+            return anchor, anchor
+        return self.start, self.start + self.count - 1
+
+    def label(self) -> str:
+        low, high = self.span()
+        return str(low) if low == high else f"{low}-{high}"
+
+@dataclass
+class FileChange:
+    path: str
+    status: str = "modified"   # modified | added | deleted | renamed
+    added: int = 0
+    removed: int = 0
+    hunks: list[Hunk] = field(default_factory=list)
+    binary: bool = False
+    old_path: str = ""
+
+@dataclass
+class ChangeSet:
+    changes: list[FileChange] = field(default_factory=list)
+    exec_items: list[str] = field(default_factory=list)
+    textual_items: list[str] = field(default_factory=list)
+    unsupported_items: list[str] = field(default_factory=list)
+    allowed_spans: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    other_spans: dict[str, list[tuple[int, int, str]]] = field(default_factory=dict)
+    declared_by: dict[str, list[str]] = field(default_factory=dict)
+    delta_loc: int = 0
+    budget: int = LOC_FLOOR
+    git_ok: bool = True
+    frozen: bool = False
+    since: str = "HEAD"
+
+    def code_changes(self) -> list[FileChange]:
+        return [change for change in self.changes if is_code_path(change.path)]
+
+    def touched_locks(self) -> list[str]:
+        return [change.path for change in self.changes if change.path.endswith(LOCK_SUFFIX)]
+
+def is_code_path(path: str) -> bool:
+    normalized = path.replace("\\", "/").lstrip("./")
+    if not normalized:
+        return False
+    if any(normalized.startswith(prefix) for prefix in CODE_SKIP_PREFIXES):
+        return False
+    return not normalized.endswith(LOCK_SUFFIX)
+
+def protected_reason(path: str) -> str:
+    """B4: paths that are read-only unless an item claims them explicitly."""
+    normalized = path.replace("\\", "/").lstrip("./")
+    name = normalized.rsplit("/", 1)[-1]
+    if name in PROTECTED_FILES:
+        return "dependency manifest"
+    if any(normalized.startswith(prefix) for prefix in PROTECTED_PREFIXES):
+        return "CI or migration config"
+    if name == "__init__.py":
+        return "public export surface"
+    return ""
+
+def git_output(root: Path, *args: str, timeout: float = 30) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True, text=True, timeout=timeout, errors="replace",
+        )
+    except (OSError, subprocess.SubprocessError):
+        return 127, ""
+    return proc.returncode, proc.stdout or ""
+
+def parse_unified_diff(text: str) -> list[FileChange]:
+    """Parse `git diff --unified=0` into per-file hunks.
+
+    Only two things are needed downstream: which lines the new file has, and how
+    many lines moved. Both are in the hunk headers, so no diff library is needed
+    and nothing depends on git's wording for the diff body.
+    """
+    changes: list[FileChange] = []
+    current: FileChange | None = None
+    for line in text.splitlines():
+        if line.startswith("diff --git "):
+            if current is not None and current.path:
+                changes.append(current)
+            current = FileChange(path="")
+            continue
+        if current is None:
+            continue
+        if line.startswith("new file mode"):
+            current.status = "added"
+        elif line.startswith("deleted file mode"):
+            current.status = "deleted"
+        elif line.startswith("rename from "):
+            current.old_path = line[len("rename from "):].strip()
+        elif line.startswith("rename to "):
+            current.path = line[len("rename to "):].strip()
+            current.status = "renamed"
+        elif line.startswith("--- "):
+            target = line[4:].strip()
+            if target != "/dev/null":
+                current.old_path = target[2:] if target.startswith("a/") else target
+        elif line.startswith("+++ "):
+            target = line[4:].strip()
+            if target == "/dev/null":
+                # A deleted file has no new path, so the old one is the identity.
+                current.status = "deleted"
+                current.path = current.path or current.old_path
+            else:
+                current.path = target[2:] if target.startswith("b/") else target
+        elif line.startswith("@@ "):
+            match = HUNK_RE.match(line)
+            if match:
+                count = int(match.group(2)) if match.group(2) is not None else 1
+                current.hunks.append(Hunk(start=int(match.group(1)), count=count))
+        elif line.startswith("Binary files ") or line == "GIT binary patch":
+            current.binary = True
+        elif line.startswith("+") and not line.startswith("+++"):
+            current.added += 1
+            if current.hunks:
+                current.hunks[-1].added += 1
+        elif line.startswith("-") and not line.startswith("---"):
+            current.removed += 1
+            if current.hunks:
+                current.hunks[-1].removed += 1
+    if current is not None and current.path:
+        changes.append(current)
+    return changes
+
+def git_toplevel(root: Path) -> Path | None:
+    """The repository this directory belongs to, if any."""
+    code, text = git_output(root, "rev-parse", "--show-toplevel")
+    if code != 0 or not text.strip():
+        return None
+    try:
+        return Path(text.strip()).resolve()
+    except OSError:
+        return None
+
+def is_repo_root(root: Path) -> bool:
+    """True only when this directory *is* the repository root.
+
+    A project nested inside someone else's repository must not read the outer
+    `git diff`: the paths in it are relative to the outer root, `git show` would
+    look in the wrong place, and the change set would include unrelated work.
+    Nested projects fall back to the lock baseline, which is weaker but honest
+    rather than wrong.
+    """
+    top = git_toplevel(root)
+    return top is not None and top == root.resolve()
+
+def collect_changes(root: Path, since: str = "HEAD") -> tuple[list[FileChange], bool]:
+    if not is_repo_root(root):
+        return [], False
+    code, text = git_output(root, "diff", "--unified=0", "--no-color", "--no-ext-diff",
+                            "--find-renames", since)
+    if code != 0:
+        return [], False
+    return parse_unified_diff(text), True
+
+def ref_source(root: Path, ref: str, path: str) -> str | None:
+    """One file as of `ref`, or None when it is new there or git failed."""
+    if not is_repo_root(root):
+        return None
+    code, text = git_output(root, "show", f"{ref}:{path}")
+    return text if code == 0 else None
+
+def head_source(root: Path, path: str) -> str | None:
+    """The committed version of a file, or None when it is new or git failed."""
+    return ref_source(root, "HEAD", path)
 
 
 # ------------------------------------------------------------------- evidence
@@ -1591,8 +1821,52 @@ def git_delta_loc(root: Path) -> int | None:
                 total += int(value)
     return total
 
+def _check_lock_tamper(root: Path, report: Report, since: str = "HEAD") -> None:
+    """E14, third half: a lock rewritten on its own is not a freeze, it is a bypass.
+
+    Re-freezing is legitimate only *after* the spec changed. A lock that moves
+    while its spec stands still means the acceptance truth was edited in place --
+    the one move that would otherwise satisfy E14 by agreeing with itself.
+    """
+    changes, ok = collect_changes(root, since)
+    if not ok:
+        return
+    touched = {change.path for change in changes}
+    for path in sorted(touched):
+        if not path.endswith(LOCK_SUFFIX):
+            continue
+        topic = Path(path).name[: -len(LOCK_SUFFIX)]
+        spec_rel = f"{SPECS}/{topic}.md"
+        if spec_rel in touched:
+            continue
+        report.add(ERR, "E14", path,
+                   f"{path} 被直接改写，而 {spec_rel} 本轮没有任何变化；"
+                   f"冻结值只能在规格变化之后由人执行 `planctl freeze` 更新")
+
+def run_native_tests(root: Path, report: Report, cmd: str, timeout: float) -> dict[str, object]:
+    """E16, second half: the tests that existed before the task is the oracle.
+
+    They cannot be widened by the turn under review, which is precisely why they
+    are worth running. This is opt-in because planctl cannot know how a project
+    runs its own suite, and guessing would be a lie dressed as a check.
+    """
+    rc, seconds, timed_out, output = run_accept(root, cmd, timeout)
+    headline = ""
+    for line in reversed(output.strip().splitlines()):
+        if line.strip():
+            headline = line.strip()[:160]
+            break
+    ok = rc == 0 and not timed_out
+    if not ok:
+        report.add(ERR, "E16", "native tests",
+                   f"`{cmd}` 失败（{'timeout' if timed_out else f'rc={rc}'}）；"
+                   f"项目原有测试是独立 oracle，它红了就说明这次改动破坏了别处。{headline}")
+    return {"cmd": cmd, "rc": rc, "seconds": round(seconds, 1), "ok": ok, "headline": headline}
+
 def check_evidence(root: Path, report: Report, execute: bool = True,
-                   timeout: float = ACCEPT_TIMEOUT, jobs: int = ACCEPT_JOBS) -> EvidenceBundle:
+                   timeout: float = ACCEPT_TIMEOUT, jobs: int = ACCEPT_JOBS,
+                   changed: set[str] | None = None,
+                   native_tests: str = "") -> EvidenceBundle:
     """E12 / E13 / E14 over the whole docs/specs tree."""
     bundle = EvidenceBundle()
     if not (root / SPECS).is_dir():
@@ -1610,11 +1884,20 @@ def check_evidence(root: Path, report: Report, execute: bool = True,
         item = entry.item
         entry.frozen_state = states.get(item.id, "")
         if entry.state == "failed":
+            # A failure in an item that did not change this turn is a regression,
+            # not a spec/code mismatch: something else broke it. E16 is the fence
+            # that lets a human say "the rest still works" and mean it.
+            regressed = changed is not None and item.id not in changed
             for run in entry.runs:
                 if accept_ok(run):
                     continue
-                report.add(ERR, "E12", item.where(),
-                           f"{item.id}/{run.accept}: {describe_run(run)} -- {run.cmd}")
+                if regressed:
+                    report.add(ERR, "E16", item.where(),
+                               f"{item.id}/{run.accept}: 本轮没有变更这条条目，它的 accept 却失败了"
+                               f"（{describe_run(run)}）——回退，或补一条 exec 变更")
+                else:
+                    report.add(ERR, "E12", item.where(),
+                               f"{item.id}/{run.accept}: {describe_run(run)} -- {run.cmd}")
         elif entry.state == "unverified" and item.status == "active":
             if not item.accept:
                 report.add(WARN, "E13", item.where(), f"{item.id}: no accept command; item stays unverified")
@@ -1638,7 +1921,396 @@ def check_evidence(root: Path, report: Report, execute: bool = True,
         "scope_lines": lines,
         "blast_ratio": round(delta_loc / lines, 3) if (delta_loc and lines) else None,
     }
+    _check_lock_tamper(root, report)
+    if native_tests:
+        bundle.numbers["native_tests"] = run_native_tests(root, report, native_tests, timeout)
     return bundle
+
+
+# ---------------------------------------------------------------- change rules
+#
+# The classification below is the whole design in one function: only a change to
+# what an accept *decides*, or to which code an item *owns*, can ask for code to
+# move. A prose edit changes nothing executable, so it cannot justify touching
+# code -- and saying so is a machine decision, not a matter of taste.
+
+@dataclass
+class ItemState:
+    """One item reduced to the five things a change can consist of."""
+    status: str = ""
+    owner: str = ""
+    scope: list[str] = field(default_factory=list)
+    accept: list[dict] = field(default_factory=list)
+    body_digest: str = ""
+    textual: bool = False
+    item: SpecItem | None = None
+
+def _state_of_item(item: SpecItem) -> ItemState:
+    return ItemState(
+        status=item.status,
+        owner=item.owner,
+        scope=list(item.scope),
+        accept=accept_canonical(item.accept),
+        # Prose is normalised before hashing: reflowing a paragraph is not a change.
+        body_digest=sha(" ".join(item.body.split())),
+        textual=item.textual,
+        item=item,
+    )
+
+def _state_of_lock(entry: dict, item: SpecItem | None) -> ItemState:
+    accept = entry.get("accept")
+    return ItemState(
+        status=str(entry.get("status", "")),
+        owner=str(entry.get("owner", "")),
+        scope=[str(value) for value in (entry.get("scope") or [])],
+        accept=[value for value in accept if isinstance(value, dict)] if isinstance(accept, list) else [],
+        body_digest=str(entry.get("body_digest", "")),
+        textual=bool(item.textual) if item is not None else False,
+        item=item,
+    )
+
+def _compare_states(old: ItemState, new: ItemState) -> tuple[list[str], list[str], bool]:
+    labels: list[str] = []
+    details: list[str] = []
+    if canonical(old.accept) != canonical(new.accept):
+        labels.append("accept")
+        details.append(f"accept 变化（{_accept_diff(old.accept, new.accept)}）")
+    if old.scope != new.scope:
+        labels.append("scope")
+        added = [ref for ref in new.scope if ref not in old.scope]
+        dropped = [ref for ref in old.scope if ref not in new.scope]
+        detail = "scope 变化"
+        if added:
+            detail += f"：+{', '.join(added)}"
+        if dropped:
+            detail += f"：-{', '.join(dropped)}"
+        details.append(detail)
+    if old.status != new.status:
+        labels.append("status")
+        details.append(f"status {old.status or '-'} → {new.status or '-'}")
+    if old.owner != new.owner:
+        labels.append("owner")
+        details.append(f"owner {old.owner or '-'} → {new.owner or '-'}")
+    return labels, details, old.body_digest != new.body_digest
+
+def classify_items(root: Path, since: str = "HEAD") -> dict[str, dict[str, object]]:
+    """Classify every spec item against the *committed* spec.
+
+    exec        -- accept, scope or status changed; this is what justifies code
+    textual     -- prose changed, accept unchanged, declared `textual: true`
+    unsupported -- prose changed, accept unchanged, not declared: the item lost
+                   its executable meaning, which is an error, not a warning
+    inactive    -- draft or retired, i.e. not currently binding
+    unfrozen    -- nothing to compare against, so nothing can be claimed
+
+    The baseline is the commit, not the lock, and that distinction is the whole
+    point. A human re-freezes *after* editing the accept, so a lock-based
+    baseline would find "no change" at exactly the moment the gate needs to see
+    one, and the turn would look like unrequested code movement. The lock is the
+    baseline for E14 ("is this the assertion we agreed to"); the commit is the
+    baseline for E11/E15 ("what did this turn ask for").
+
+    The lock is still used as a fallback when git is unavailable, which keeps the
+    classification useful in an export without history -- just less sharp.
+    """
+    out: dict[str, dict[str, object]] = {}
+    changes, git_ok = collect_changes(root, since)
+
+    for doc in iter_spec_docs(root):
+        topic = spec_topic(doc.rel)
+        current = {item.id: item for item in parse_spec_doc(doc)}
+        current_states = {spec_id: _state_of_item(item) for spec_id, item in current.items()}
+        baseline: dict[str, ItemState] = {}
+        known = False
+
+        if git_ok:
+            source = ref_source(root, since, doc.rel)
+            known = True
+            if source is not None:
+                baseline = {item.id: _state_of_item(item)
+                            for item in parse_spec_items_text(source, doc.rel)}
+        else:
+            lock = load_lock(root, topic)
+            frozen = lock.get("items") if isinstance(lock, dict) else None
+            if isinstance(frozen, dict):
+                known = True
+                baseline = {spec_id: _state_of_lock(entry, current.get(spec_id))
+                            for spec_id, entry in frozen.items() if isinstance(entry, dict)}
+
+        def record(spec_id: str, kind: str, labels: list[str], detail: str,
+                   item: SpecItem | None) -> None:
+            out[spec_id] = {
+                "doc": doc.rel, "topic": topic, "kind": kind, "labels": labels,
+                "detail": detail, "item": item,
+                "status": item.status if item is not None else "removed",
+            }
+
+        if not known:
+            for spec_id, item in current.items():
+                kind = "unfrozen" if item.status == "active" else "draft"
+                record(spec_id, kind, ["未冻结"],
+                       f"{doc.rel} 无 git 基线也无 lock 文件，无法计算条目级 diff", item)
+            continue
+
+        for spec_id in sorted(set(baseline) | set(current)):
+            item = current.get(spec_id)
+            if item is None:
+                record(spec_id, "exec", ["删除"], f"条目已从 {doc.rel} 移除", None)
+                continue
+            if spec_id not in baseline:
+                kind = "exec" if item.status == "active" else "draft"
+                record(spec_id, kind, ["新增"], "基线里没有这条条目（新增或此前未生效）", item)
+                continue
+            labels, details, prose = _compare_states(baseline[spec_id], current_states[spec_id])
+            if labels:
+                kind = "exec" if item.status in {"active", "retired"} else "inactive"
+                record(spec_id, kind, labels, "；".join(details) + " ⇒ exec", item)
+            elif prose:
+                if item.textual:
+                    record(spec_id, "textual", ["正文"],
+                           "正文变化但 accept 未变（已标 textual），零代码改动", item)
+                else:
+                    record(spec_id, "unsupported", ["正文"],
+                           "正文变化但 accept 未变、未标 textual —— 机器无法判断代码该不该动", item)
+            else:
+                record(spec_id, "unchanged", [], "", item)
+    return out
+
+def public_symbol_table(source: str) -> dict[str, str]:
+    """Top-level exported definitions and their signatures (E17's whole input).
+
+    Underscore names are private by convention, and a nested definition is not
+    importable from outside, so neither is part of the contract this checks.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return {}
+    table: dict[str, str] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name.startswith("_"):
+                continue
+            table[node.name] = _signature_of(node) or f"def {node.name}(?)"
+        elif isinstance(node, ast.ClassDef):
+            if node.name.startswith("_"):
+                continue
+            try:
+                bases = ", ".join(ast.unparse(base) for base in node.bases)
+            except Exception:
+                bases = "?"
+            table[node.name] = f"class {node.name}({bases})"
+    return table
+
+def _signature_of(node: ast.AST) -> str:
+    try:
+        args = ast.unparse(node.args)  # type: ignore[attr-defined]
+        ret = f" -> {ast.unparse(node.returns)}" if getattr(node, "returns", None) else ""
+    except Exception:
+        return ""
+    return f"def {getattr(node, 'name', '?')}({args}){ret}"
+
+def _span_covered(span: tuple[int, int] | None, allowed: list[tuple[int, int]]) -> bool:
+    if span is None:
+        return False
+    low, high = span
+    return any(low <= end and high >= start for start, end in allowed)
+
+def check_change_set(root: Path, report: Report, since: str = "HEAD",
+                     loc_budget: int | None = None) -> ChangeSet:
+    """E11 / E15 / E17 / E18: is this change set inside what the spec asked for?"""
+    bundle = ChangeSet(since=since)
+    if not (root / SPECS).is_dir():
+        return bundle
+    items = load_spec_items(root)
+    if not any(item.status == "active" for item in items):
+        return bundle
+
+    classes = classify_items(root, since)
+    for spec_id, info in sorted(classes.items()):
+        kind = str(info.get("kind", ""))
+        if kind == "exec":
+            bundle.exec_items.append(spec_id)
+        elif kind == "textual":
+            bundle.textual_items.append(spec_id)
+        elif kind == "unsupported":
+            bundle.unsupported_items.append(spec_id)
+
+    # Which files and line ranges a *changed* item is allowed to touch. An
+    # unchanged item's scope is recorded separately: touching it is exactly the
+    # "edited something nobody reviewed" case E11 exists for.
+    for item in items:
+        for reference in item.scope:
+            path_text, symbol = spec_reference(reference)
+            if not path_text:
+                continue
+            owners = bundle.declared_by.setdefault(path_text, [])
+            if item.id not in owners:
+                owners.append(item.id)
+            if item.status != "active":
+                continue
+            if item.id not in bundle.exec_items:
+                # Kept separately: a hunk landing here is the "someone else's
+                # code" case, and the finding should name the owner.
+                if not symbol:
+                    bundle.other_spans.setdefault(path_text, []).append((1, 10 ** 9, item.id))
+                else:
+                    span = symbol_span(root / path_text, symbol)
+                    if span is not None:
+                        bundle.other_spans.setdefault(path_text, []).append((span[0], span[1], item.id))
+                continue
+            if not symbol:
+                bundle.allowed_spans.setdefault(path_text, []).append((1, 10 ** 9))
+                continue
+            span = symbol_span(root / path_text, symbol)
+            if span is not None:
+                bundle.allowed_spans.setdefault(path_text, []).append(span)
+
+    bundle.frozen = any(lock_path(root, spec_topic(doc.rel)).is_file() for doc in iter_spec_docs(root))
+
+    changes, ok = collect_changes(root, since)
+    bundle.git_ok = ok
+    bundle.changes = changes
+    code_changes = bundle.code_changes()
+    bundle.delta_loc = sum(change.added + change.removed for change in code_changes)
+    bundle.budget = loc_budget if loc_budget is not None else max(
+        LOC_FLOOR, LOC_PER_ITEM * max(1, len(bundle.exec_items)))
+
+    if not ok:
+        report.add(WARN, "E11", f"git diff {since}",
+                   "git could not produce a diff here, so E11/E15/E17/E18 were not evaluated")
+        return bundle
+
+    # E15, first half: prose changed with no executable consequence. The item is
+    # now unenforceable, which is worse than being wrong, because nothing can
+    # detect it later.
+    for spec_id in bundle.unsupported_items:
+        info = classes[spec_id]
+        report.add(ERR, "E15", str(info.get("doc")),
+                   f"{spec_id}: 正文变了但 accept 未变、也未标 `textual: true`；"
+                   f"要么补一条能判定的 accept，要么显式声明这是纯措辞")
+
+    if not bundle.frozen:
+        if code_changes or bundle.exec_items:
+            report.add(WARN, "E11", SPECS,
+                       "规格尚未冻结，无从判断本轮改动是否越界；先运行 `planctl freeze --topic <t>`，"
+                       "E11/E15/E17/E18 才会生效（此前的改动会被视为基线）")
+        return bundle
+
+    # E15, second half: code moved, but no item asked for it.
+    if code_changes and not bundle.exec_items:
+        names = ", ".join(sorted({change.path for change in code_changes})[:MAX_HUNKS_REPORTED])
+        report.add(ERR, "E15", "change set",
+                   f"{len(code_changes)} 个代码文件被改动（{names}），但没有任何条目变更它的 accept 或 scope；"
+                   f"没让它改，它改了")
+
+    _check_scope_bounds(root, bundle, report)
+    _check_exports(root, bundle, classes, report)
+    _check_budget(root, bundle, report)
+    return bundle
+
+def _check_scope_bounds(root: Path, bundle: ChangeSet, report: Report) -> None:
+    """E11: every changed hunk must fall inside a changed item's scope."""
+    for change in bundle.code_changes():
+        path = change.path
+        allowed = bundle.allowed_spans.get(path)
+        if allowed is None:
+            owners = bundle.declared_by.get(path, [])
+            guard = protected_reason(path)
+            if guard:
+                report.add(ERR, "E11", path,
+                           f"{path} 是受保护区（{guard}），且没有任何变更条目把它的 scope 显式声明出来")
+            elif owners:
+                report.add(ERR, "E11", path,
+                           f"{path} 由 {', '.join(owners)} 声明，但这些条目本轮没有 accept/scope 变更；"
+                           f"改了没人审过的代码")
+            else:
+                report.add(ERR, "E11", path, f"{path} 不在任何 active 条目的 scope 内")
+            continue
+
+        full_file = any(start == 1 and end == 10 ** 9 for start, end in allowed)
+        if change.status == "deleted":
+            if not full_file:
+                report.add(ERR, "E11", path,
+                           f"{path} 被整文件删除，但没有变更条目以文件级 scope 声明它")
+            continue
+        if change.binary:
+            if not full_file:
+                report.add(ERR, "E11", path, f"{path} 是二进制文件且只被符号级 scope 声明")
+            continue
+        if not change.hunks:
+            continue
+
+        outside = [hunk for hunk in change.hunks if not _span_covered(hunk.span(), allowed)]
+        if not outside:
+            continue
+        spots = ", ".join(hunk.label() for hunk in outside[:MAX_HUNKS_REPORTED])
+        more = "" if len(outside) <= MAX_HUNKS_REPORTED else f" 等 {len(outside)} 处"
+        # Naming the owner turns "you went out of scope" into "you edited
+        # REQ-002's symbol", which is what a human needs to decide.
+        landed: list[str] = []
+        for hunk in outside:
+            low, high = hunk.span()
+            for start, end, owner in bundle.other_spans.get(path, []):
+                if low <= end and high >= start and owner not in landed:
+                    landed.append(owner)
+        hint = f"；落在 {', '.join(landed)} 的符号上，但那条目本轮没有变更" if landed else ""
+        report.add(ERR, "E11", f"{path}:{spots}",
+                   f"{path}:{spots} 落在变更条目的 scope 之外{more}{hint}；"
+                   f"scope 写窄了请走 `planctl expand`，不要自行扩大改动面")
+
+def _check_exports(root: Path, bundle: ChangeSet, classes: dict[str, dict[str, object]],
+                   report: Report) -> None:
+    """E17: a public signature moved without any changed item claiming the symbol."""
+    for change in bundle.code_changes():
+        if not change.path.endswith(".py") or change.status in {"added", "deleted", "renamed"}:
+            continue
+        old_source = head_source(root, change.path)
+        if old_source is None:
+            continue
+        try:
+            new_source = (root / change.path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        old_table = public_symbol_table(old_source)
+        new_table = public_symbol_table(new_source)
+        allowed = bundle.allowed_spans.get(change.path, [])
+        target = root / change.path
+        for name in sorted(set(old_table) & set(new_table)):
+            if old_table[name] == new_table[name]:
+                continue
+            if _span_covered(symbol_span(target, name), allowed):
+                continue
+            report.add(ERR, "E17", f"{change.path}#{name}",
+                       f"公共符号 {name} 的签名从 `{old_table[name]}` 变成 `{new_table[name]}`，"
+                       f"但变更条目的 scope 没声明这个符号")
+        for name in sorted(set(old_table) - set(new_table)):
+            if _span_covered(symbol_span(target, name), allowed):
+                continue
+            report.add(ERR, "E17", f"{change.path}#{name}",
+                       f"公共符号 {name} 被删除或不再导出（原签名 `{old_table[name]}`）")
+
+def _check_budget(root: Path, bundle: ChangeSet, report: Report) -> None:
+    """E18: ΔLOC above B2, or a single file rewritten beyond B3."""
+    if bundle.delta_loc > bundle.budget:
+        report.add(ERR, "E18", "change set",
+                   f"ΔLOC={bundle.delta_loc} 超过预算 {bundle.budget}"
+                   f"（max({LOC_FLOOR}, {LOC_PER_ITEM} × {len(bundle.exec_items)} 个 exec 条目)）；"
+                   f"超预算说明改动规模已经不能用规格变化解释")
+    for change in bundle.code_changes():
+        if change.status != "modified" or change.removed < REWRITE_MIN_LINES:
+            continue
+        old_source = head_source(root, change.path)
+        if old_source is None:
+            continue
+        old_lines = len(old_source.splitlines())
+        if old_lines < REWRITE_MIN_LINES:
+            continue
+        ratio = change.removed / old_lines
+        if ratio > REWRITE_RATIO:
+            report.add(ERR, "E18", change.path,
+                       f"{change.path} 删除了 {change.removed}/{old_lines} 行（{ratio:.0%}），"
+                       f"属整文件重写；重构请单独立一条 scope 写全的条目")
 
 
 # -------------------------------------------------------------------- triggers
@@ -2058,7 +2730,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     report = check_tree(root, stale_task_days=args.stale_days, check_drift=not args.no_drift,
                         spec_level=args.level, accept_timeout=args.accept_timeout,
-                        accept_jobs=args.jobs)
+                        accept_jobs=args.jobs, since=args.since, loc_budget=args.loc_budget)
     if args.json:
         print(json.dumps([f.as_dict() for f in report.findings], ensure_ascii=False, indent=2))
     else:
@@ -2169,67 +2841,41 @@ def cmd_bind(args: argparse.Namespace) -> int:
         print(f"wrote {target.relative_to(root).as_posix()}")
     return 1 if conflicts else 0
 
-def item_changes(root: Path) -> list[dict[str, str]]:
+def item_changes(root: Path, since: str = "HEAD") -> list[dict[str, str]]:
     """Item-level diff against the frozen snapshot -- no git, no line numbers.
 
     This is the section a human actually reads: "which decisions changed since
     anyone last agreed to them". Lines are deliberately not part of it.
     """
     rows: list[dict[str, str]] = []
-    for doc in iter_spec_docs(root):
-        topic = spec_topic(doc.rel)
-        lock = load_lock(root, topic)
-        current = {item.id: item for item in parse_spec_doc(doc)}
-        frozen_items = lock.get("items") if isinstance(lock, dict) else None
-        if not isinstance(frozen_items, dict):
-            if current:
-                rows.append({
-                    "item": doc.rel, "change": "未冻结",
-                    "detail": f"{len(current)} 条，缺 {topic}{LOCK_SUFFIX}，无法计算条目级 diff",
-                })
+    unfrozen: dict[str, int] = {}
+    for spec_id, info in sorted(classify_items(root, since).items()):
+        kind = str(info.get("kind", ""))
+        if kind == "unfrozen":
+            doc = str(info.get("doc", ""))
+            unfrozen[doc] = unfrozen.get(doc, 0) + 1
             continue
-        for spec_id in sorted(set(frozen_items) | set(current)):
-            if spec_id not in current:
-                rows.append({"item": spec_id, "change": "删除", "detail": f"条目已从 {doc.rel} 移除"})
-                continue
-            item = current[spec_id]
-            if spec_id not in frozen_items:
-                rows.append({"item": spec_id, "change": "新增", "detail": "冻结后新增，需重新 freeze"})
-                continue
-            snap = item_snapshot(root, item)
-            old = frozen_items[spec_id]
-            if not isinstance(old, dict):
-                rows.append({"item": spec_id, "change": "新增", "detail": "冻结记录格式不可用"})
-                continue
-            labels: list[str] = []
-            details: list[str] = []
-            if str(old.get("accept_digest", "")) != snap["accept_digest"]:
-                labels.append("accept")
-                details.append(f"accept 变化（{_accept_diff(old.get('accept', []), snap['accept'])}）⇒ exec")
-            if list(old.get("scope", [])) != snap["scope"]:
-                labels.append("scope")
-                details.append("scope 变化 ⇒ exec")
-            if str(old.get("status", "")) != snap["status"]:
-                labels.append("status")
-                details.append(f"status {old.get('status')} → {snap['status']}")
-            if str(old.get("owner", "")) != snap["owner"]:
-                labels.append("owner")
-                details.append(f"owner {old.get('owner')} → {snap['owner']}")
-            if str(old.get("body_digest", "")) != snap["body_digest"]:
-                labels.append("正文")
-                details.append("正文变化但 accept 未变" + ("（已标 textual）" if item.textual else "（未标 textual）"))
-            if old.get("signatures", {}) != snap["signatures"]:
-                labels.append("签名")
-                details.append("符号签名变化（E17，属 P3）")
-            if labels:
-                rows.append({"item": spec_id, "change": " / ".join(labels), "detail": "；".join(details)})
-    return rows
+        labels = [str(label) for label in (info.get("labels") or [])]
+        if not labels:
+            continue
+        rows.append({
+            "item": spec_id,
+            "change": " / ".join(labels),
+            "detail": str(info.get("detail", "")),
+        })
+    head = [
+        {"item": doc, "change": "未冻结",
+         "detail": f"{count} 条，缺 lock 文件，无法计算条目级 diff"}
+        for doc, count in sorted(unfrozen.items())
+    ]
+    return head + rows
 
 def _fmt_ratio(value: object) -> str:
     return "n/a" if value is None else f"{value:g}" if isinstance(value, float) else str(value)
 
 def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, str]],
-                  report: Report, title: str) -> str:
+                  report: Report, title: str,
+                  change_set: ChangeSet | None = None) -> str:
     numbers = bundle.numbers
     lines: list[str] = [
         f"# REVIEW — {title}",
@@ -2237,7 +2883,7 @@ def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, st
         f"生成时间 {dt.datetime.now().isoformat(timespec='seconds')}，由 `planctl review` 生成。",
         "人只需要读这一份 + 条目级规格 diff；下面每一段都对应一类可机械判定的失效。",
         "",
-        "## 1 规格变化（条目级，相对 lock.json）",
+        "## 1 规格变化（条目级，相对上次提交的规格）",
         "",
     ]
     if changes:
@@ -2276,24 +2922,59 @@ def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, st
         lines.append("无：所有 active 条目都有触碰 scope 的 green accept。")
 
     lines += ["", "## 4 越界与超预算（E11/E15/E18）", ""]
-    lines.append("本段属 P3（变更入口），当前版本尚未实现，故为空。**空即不代表安全，代表未检测。**")
+    bounds = [finding for finding in report.findings if finding.code in {"E11", "E15", "E18"}]
+    if bounds:
+        for finding in bounds:
+            lines.append(f"- **[`{finding.code}`]** {finding_location(finding)}：{finding.message}")
+    else:
+        evaluated = change_set is not None and change_set.git_ok
+        if not evaluated:
+            lines.append("未评估：本次没有运行变更集检查，或 git 无法给出 diff。**空不等于安全。**")
+        elif not change_set.frozen:
+            lines.append("未评估：规格尚未冻结，没有「本轮应该改什么」的基线。**先运行 `planctl freeze`。**")
+        else:
+            lines.append(f"无：{len(change_set.code_changes())} 个代码文件、ΔLOC={change_set.delta_loc}"
+                         f"（预算 {change_set.budget}），全部落在 {len(change_set.exec_items)} 个 exec 条目的 scope 内。")
+    if change_set is not None and change_set.exec_items:
+        lines.append("")
+        lines.append("exec 条目：" + "、".join(sorted(change_set.exec_items)))
 
     lines += ["", "## 5 回归栅栏（E16/E17）", ""]
-    lines.append("本段属 P3，当前版本尚未实现；未变更条目的 accept 结果见第 2 段。")
+    fence = [finding for finding in report.findings if finding.code in {"E16", "E17"}]
+    if fence:
+        for finding in fence:
+            lines.append(f"- **[`{finding.code}`]** {finding_location(finding)}：{finding.message}")
+    else:
+        lines.append("E16（未变更条目的 accept 回归）与 E17（公共签名变化）：无 finding。")
+    native = (bundle.numbers.get("native_tests") if isinstance(bundle.numbers, dict) else None)
+    if isinstance(native, dict):
+        mark = "PASS" if native.get("ok") else "FAIL"
+        lines.append(f"- 原生测试 `{native.get('cmd')}` → {mark}"
+                     f"（rc={native.get('rc')}, {native.get('seconds')}s）")
+    else:
+        lines.append("- 原生测试**未运行**：planctl 不能替你猜项目怎么跑测试，"
+                     "`--native-tests \"<cmd>\"` 可开启。这一半是未验证的。")
 
     lines += ["", "## 6 冻结变更（E14，应为空）", ""]
     freeze_errors = [finding for finding in report.findings if finding.code == "E14" and finding.level == ERR]
-    accept_changes = [row for row in changes if "accept" in row["change"]]
-    if freeze_errors or accept_changes:
+    if freeze_errors:
         for finding in freeze_errors:
             lines.append(f"- {finding.message}")
-        for row in accept_changes:
-            if not any(row["item"] in finding.message for finding in freeze_errors):
-                lines.append(f"- {row['item']}：{row['detail']}")
         lines.append("")
         lines.append("冻结值变了、且不是人执行的 `freeze`，就是一次未经批准的断言放宽。")
     else:
-        lines.append("无：不存在未经冻结的 accept 变更，也没有断言文件漂移。")
+        # An accept that changed *and* was re-frozen is not a finding: it is the
+        # intended flow. Saying so explicitly beats leaving the section empty
+        # while section 1 shows an accept change, which reads like a contradiction.
+        changed_accepts = [row for row in changes if "accept" in row["change"]]
+        if changed_accepts:
+            lines.append("冻结值未被篡改（没有断言文件漂移）。以下 accept 变化已经过人重新 `freeze`：")
+            for row in changed_accepts:
+                lines.append(f"- {row['item']}：{row['detail']}")
+            lines.append("")
+            lines.append("它们出现在第 1 段，是因为它们相对上次提交变了 —— 那是本轮的输入，不是违规。")
+        else:
+            lines.append("无：不存在未经冻结的 accept 变更，也没有断言文件漂移。")
 
     lines += ["", "## 7 数字", ""]
     lines.append(f"- `ΔLOC` = {_fmt_ratio(numbers.get('delta_loc'))}（tracked diff，untracked 不计）")
@@ -2310,6 +2991,289 @@ def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, st
     text = text.replace("{{RSR}}", _fmt_ratio(surface))
     numbers["review_surface_ratio"] = surface
     return text
+
+# ---------------------------------------------------------- task package (P3)
+#
+# `delta` is the point where the human stops writing prompts. The spec already
+# says what should be true; the delta says what changed in it, and what code that
+# change is allowed to touch. Everything not listed is invisible on purpose: an
+# agent cannot wander into code it was never shown, and a reviewer's surface is
+# the delta itself rather than the whole repository.
+
+LANG_BY_SUFFIX = {".py": "python", ".ts": "ts", ".tsx": "tsx", ".js": "js",
+                  ".jsx": "jsx", ".go": "go", ".rs": "rust", ".java": "java",
+                  ".rb": "ruby", ".yaml": "yaml", ".yml": "yaml", ".toml": "toml"}
+
+def _scope_slice(root: Path, reference: str, limit: int = 40, pad: int = 2) -> str:
+    """The smallest useful piece of code: the symbol, plus a little context."""
+    path_text, symbol = spec_reference(reference)
+    target = root / path_text
+    if not target.is_file():
+        return f"### {reference}\n（文件不存在）\n"
+    try:
+        lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return f"### {reference}\n（无法读取）\n"
+    language = LANG_BY_SUFFIX.get(target.suffix, "")
+    span = symbol_span(target, symbol) if symbol else None
+    if span is None:
+        if symbol:
+            return f"### {reference}\n（符号不存在；E10 应已报错）\n"
+        low, high = 1, min(len(lines), limit)
+        label = f"{path_text} (文件级 scope，仅前 {high} 行)"
+    else:
+        low = max(1, span[0] - pad)
+        high = min(len(lines), max(span[1] + pad, low), low + limit)
+        label = f"{path_text}#{symbol} ({low}-{high})"
+    body = "\n".join(f"{number:5d}  {lines[number - 1]}" for number in range(low, high + 1))
+    return f"### {label}\n```{language}\n{body}\n```\n"
+
+def render_delta(root: Path, bundle: ChangeSet,
+                 classes: dict[str, dict[str, object]], slices: bool = True) -> str:
+    topics = sorted({str(info.get("topic", "")) for info in classes.values() if info.get("topic")})
+    title = ", ".join(topics) or "specs"
+    code = bundle.code_changes()
+    lines = [
+        f"# SPEC DELTA — {title}, {dt.date.today().isoformat()}",
+        "",
+        f"生成自 `git diff {bundle.since}`：{len(code)} 个代码文件，ΔLOC={bundle.delta_loc}。",
+        "这份文件是给 agent 的任务包，也是给人的摘要。**未列出的条目与符号视为不可见。**",
+        "",
+        "## 变更条目（exec） — 只有这些条目的 scope 内可以动代码",
+        "",
+    ]
+    exec_rows = [(spec_id, classes[spec_id]) for spec_id in bundle.exec_items]
+    if exec_rows:
+        for spec_id, info in sorted(exec_rows):
+            lines.append(f"- **{spec_id}** {_delta_verb(info)}：{info.get('detail') or '无细节'}")
+    else:
+        lines.append("无。**本轮不允许改动任何代码**；改了就是 E15。")
+
+    lines += ["", "## 纯措辞（textual） — 零代码改动", ""]
+    if bundle.textual_items:
+        for spec_id in sorted(bundle.textual_items):
+            lines.append(f"- **{spec_id}**：{classes[spec_id].get('detail') or ''}")
+    else:
+        lines.append("无。")
+
+    lines += ["", "## 不可执行（unsupported） — 必须先补 accept", ""]
+    if bundle.unsupported_items:
+        for spec_id in sorted(bundle.unsupported_items):
+            lines.append(f"- **{spec_id}**：{classes[spec_id].get('detail') or ''}")
+        lines.append("")
+        lines.append("这些条目的正文变了，但没有任何可执行的判定跟着变，机器因此无法知道代码该不该动。")
+    else:
+        lines.append("无。")
+
+    hidden = sorted(spec_id for spec_id, info in classes.items()
+                    if str(info.get("kind", "")) in {"unchanged", "inactive"})
+    lines += ["", "## 不可见（未变更，改动即越界）", ""]
+    lines.append(", ".join(hidden) if hidden else "无其他条目。")
+
+    lines += ["", "## 约束", ""]
+    allowed: list[str] = []
+    for path, spans in sorted(bundle.allowed_spans.items()):
+        for start, end in spans:
+            allowed.append(f"{path}（整文件）" if end == 10 ** 9 else f"{path}#L{start}-{end}")
+    lines.append("- 允许修改的符号：" + (", ".join(f"`{entry}`" for entry in allowed) if allowed else "**无**"))
+    lines.append(f"- ΔLOC 预算：{bundle.budget} 行"
+                 f"（max({LOC_FLOOR}, {LOC_PER_ITEM} × {max(1, len(bundle.exec_items))} 个 exec 条目)），"
+                 f"当前 {bundle.delta_loc}")
+    guards = sorted({path for path in bundle.declared_by if protected_reason(path)} |
+                    {affected.path for affected in code if protected_reason(affected.path)})
+    lines.append("- 受保护区（需 scope 显式声明）：" + (", ".join(f"`{g}`" for g in guards) if guards else "无"))
+    lines.append("- 未列出的条目与符号视为不可见；越界会被 E11 拦下")
+    lines.append("- 不得修改 accept 与 lock.json（E14）；需要扩大改动面请走 `planctl expand`")
+    lines.append(f"- 单文件删除超过 {REWRITE_RATIO:.0%} 视为整文件重写（E18）；重构请单独立项")
+
+    if slices:
+        lines += ["", "## 代码切片（仅 scope 内）", ""]
+        if bundle.exec_items:
+            seen: set[str] = set()
+            for spec_id in sorted(bundle.exec_items):
+                info = classes[spec_id]
+                item = info.get("item")
+                if item is None:
+                    continue
+                for reference in getattr(item, "scope", []):
+                    if reference in seen:
+                        continue
+                    seen.add(reference)
+                    lines.append(_scope_slice(root, reference).rstrip())
+                    lines.append("")
+        else:
+            lines.append("无（没有 exec 条目）。")
+    return "\n".join(lines).rstrip() + "\n"
+
+def _delta_verb(info: dict[str, object]) -> str:
+    labels = [str(label) for label in (info.get("labels") or [])]
+    if "删除" in labels:
+        return "删除"
+    if "新增" in labels:
+        return "新增"
+    return "修改"
+
+def cmd_delta(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    if not (root / SPECS).is_dir():
+        raise SystemExit(f"{SPECS} not found under {root.as_posix()}")
+    report = Report()
+    check_specs(root, report)
+    bundle = check_change_set(root, report, since=args.since, loc_budget=args.loc_budget)
+    classes = classify_items(root, args.since)
+    text = render_delta(root, bundle, classes, slices=not args.no_slices)
+
+    out = Path(args.out) if args.out else Path("SPEC-DELTA.md")
+    target = out if out.is_absolute() else root / out
+    target.write_text(text, encoding="utf-8")
+    print(f"planctl delta: exec={len(bundle.exec_items)} textual={len(bundle.textual_items)} "
+          f"unsupported={len(bundle.unsupported_items)} ΔLOC={bundle.delta_loc}/{bundle.budget}")
+    print(f"  -> {target.relative_to(root).as_posix() if target.is_relative_to(root) else target.as_posix()}"
+          f" ({len(text.splitlines())} lines)")
+    for finding in report.findings:
+        print(f"  [{finding.level.upper()} {finding.code}] {finding_location(finding)}: {finding.message}")
+    if args.json:
+        print(json.dumps({
+            "exec": bundle.exec_items, "textual": bundle.textual_items,
+            "unsupported": bundle.unsupported_items,
+            "delta_loc": bundle.delta_loc, "budget": bundle.budget,
+            "findings": [item.as_dict() for item in report.findings],
+        }, ensure_ascii=False, indent=2))
+    return 1 if report.errors else 0
+
+def proposals_path(root: Path, topic: str) -> Path:
+    return root / SPECS / f"{topic}.expand.json"
+
+def load_proposals(root: Path, topic: str) -> list[dict]:
+    target = proposals_path(root, topic)
+    if not target.is_file():
+        return []
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    items = data.get("proposals") if isinstance(data, dict) else None
+    return [entry for entry in items if isinstance(entry, dict)] if isinstance(items, list) else []
+
+def _append_scope_entry(path: Path, item_id: str, reference: str) -> tuple[bool, str]:
+    """Insert one scope line into an item's fenced block, preserving everything else."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return False, f"cannot read {path.name}: {exc}"
+    head = re.compile(rf"^##\s+{re.escape(item_id)}(?:\s|$)")
+    start = next((index for index, line in enumerate(lines) if head.match(line)), None)
+    if start is None:
+        return False, f"{item_id} not found in {path.name}"
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        if lines[index].startswith("## "):
+            end = index
+            break
+    scope_index = next((index for index in range(start, end)
+                        if re.match(r"^scope:\s*$", lines[index])), None)
+    if scope_index is None:
+        inline = next((index for index in range(start, end)
+                       if re.match(r"^scope:\s*\[", lines[index])), None)
+        if inline is not None:
+            return False, f"{item_id} uses an inline scope list; add {reference!r} to it by hand"
+        return False, f"{item_id} has no scope field"
+    last_entry = None
+    index = scope_index + 1
+    while index < end and re.match(r"^\s+-\s+", lines[index]):
+        last_entry = index
+        index += 1
+    insert_at = (last_entry + 1) if last_entry is not None else (scope_index + 1)
+    lines.insert(insert_at, f"  - {reference}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True, "ok"
+
+def cmd_expand(args: argparse.Namespace) -> int:
+    """Widening a scope is a spec change, so it is requested, recorded, then applied by a human."""
+    root = Path(args.root).resolve()
+    if not (root / SPECS).is_dir():
+        raise SystemExit(f"{SPECS} not found under {root.as_posix()}")
+
+    if args.list:
+        found = 0
+        for doc in iter_spec_docs(root):
+            topic = spec_topic(doc.rel)
+            for entry in load_proposals(root, topic):
+                found += 1
+                print(f"  [{entry.get('status', 'pending')}] {entry.get('item')} += "
+                      f"{', '.join(str(x) for x in entry.get('add', []))}  ({entry.get('reason', '')})")
+        if not found:
+            print("planctl expand: no pending proposals")
+        return 0
+
+    if args.apply:
+        applied = skipped = 0
+        for doc in iter_spec_docs(root):
+            topic = spec_topic(doc.rel)
+            proposals = load_proposals(root, topic)
+            if not proposals:
+                continue
+            remaining: list[dict] = []
+            for entry in proposals:
+                if str(entry.get("status", "pending")) != "pending":
+                    continue
+                item_id = str(entry.get("item", ""))
+                for reference in entry.get("add", []):
+                    ok, note = _append_scope_entry(root / doc.rel, item_id, str(reference))
+                    if ok:
+                        applied += 1
+                    else:
+                        skipped += 1
+                        print(f"  [SKIP] {item_id} += {reference}: {note}")
+                        remaining.append(entry)
+                        break
+            target = proposals_path(root, topic)
+            if remaining:
+                target.write_text(json.dumps({"version": 1, "proposals": remaining},
+                                             ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            elif target.is_file():
+                target.unlink()
+        print(f"planctl expand: applied {applied}, skipped {skipped}")
+        if applied:
+            print("scope 变了 ⇒ 条目属 exec。现在重新 freeze：`planctl freeze --topic <t>`")
+        return 0 if not skipped else 1
+
+    item_id = (args.item or "").strip()
+    additions = [entry for entry in (args.add or []) if entry.strip()]
+    if not item_id or not additions:
+        raise SystemExit("usage: planctl expand --item REQ-003 --add path#symbol --reason \"why\"")
+
+    item = next((candidate for candidate in load_spec_items(root) if candidate.id == item_id), None)
+    if item is None:
+        raise SystemExit(f"item {item_id} not found under {SPECS}")
+
+    for reference in additions:
+        path_text, symbol = spec_reference(reference)
+        target = root / path_text
+        if not path_text or not target.is_file():
+            raise SystemExit(f"scope target does not exist: {reference}")
+        if symbol and not symbol_present(target, symbol):
+            raise SystemExit(f"symbol {symbol!r} not found in {path_text}")
+
+    topic = spec_topic(item.doc)
+    proposals = load_proposals(root, topic)
+    proposals.append({
+        "item": item_id,
+        "add": additions,
+        "reason": args.reason or "",
+        "requested_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "status": "pending",
+        "scope_before": list(item.scope),
+        "scope_after": list(item.scope) + additions,
+    })
+    target_path = proposals_path(root, topic)
+    target_path.write_text(json.dumps({"version": 1, "proposals": proposals},
+                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"planctl expand: proposal recorded -> {target_path.relative_to(root).as_posix()}")
+    print(f"  {item_id} scope {list(item.scope)} -> {list(item.scope) + additions}")
+    print("  这是一次规格变更：人审过理由后执行 `planctl expand --apply`，再 `planctl freeze`")
+    return 0
+
 
 def cmd_freeze(args: argparse.Namespace) -> int:
     """Human action: record the assertion digests that the spec is held to."""
@@ -2374,10 +3338,13 @@ def cmd_review(args: argparse.Namespace) -> int:
 
     report = Report()
     check_specs(root, report)
+    change_set = check_change_set(root, report, since=args.since, loc_budget=args.loc_budget)
     bundle = check_evidence(root, report, execute=not args.no_run,
-                            timeout=args.accept_timeout, jobs=args.jobs)
-    changes = item_changes(root)
-    text = render_review(root, bundle, changes, report, args.title or root.name)
+                            timeout=args.accept_timeout, jobs=args.jobs,
+                            changed=set(change_set.exec_items),
+                            native_tests=args.native_tests)
+    changes = item_changes(root, args.since)
+    text = render_review(root, bundle, changes, report, args.title or root.name, change_set)
 
     out = Path(args.out) if args.out else Path("REVIEW.md")
     target = out if out.is_absolute() else root / out
@@ -2453,6 +3420,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="l0 plans only, l2 adds specs (default), l3 also runs accept commands")
     p.add_argument("--accept-timeout", type=float, default=ACCEPT_TIMEOUT)
     p.add_argument("--jobs", type=int, default=ACCEPT_JOBS, help="accept commands to run concurrently")
+    p.add_argument("--since", default="HEAD", help="git ref to diff the change set against (default HEAD)")
+    p.add_argument("--loc-budget", type=int, default=None, help="override the B2 ΔLOC budget")
+    p.add_argument("--native-tests", default="", help="command for the project's own suite (E16)")
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("spec-init", help="create a spec document skeleton (docs/specs)")
@@ -2483,8 +3453,27 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-run", action="store_true", help="collect evidence without executing accepts")
     p.add_argument("--accept-timeout", type=float, default=ACCEPT_TIMEOUT)
     p.add_argument("--jobs", type=int, default=ACCEPT_JOBS)
+    p.add_argument("--since", default="HEAD", help="git ref to diff the change set against")
+    p.add_argument("--loc-budget", type=int, default=None)
+    p.add_argument("--native-tests", default="", help="command for the project's own suite (E16)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_review)
+
+    p = sub.add_parser("delta", help="generate SPEC-DELTA.md: the task package for this turn")
+    p.add_argument("--since", default="HEAD", help="git ref to diff against (default HEAD)")
+    p.add_argument("--out", default="", help="output path (default: SPEC-DELTA.md at the project root)")
+    p.add_argument("--loc-budget", type=int, default=None)
+    p.add_argument("--no-slices", action="store_true", help="omit the in-scope code slices")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_delta)
+
+    p = sub.add_parser("expand", help="request a wider scope for one item (a spec change)")
+    p.add_argument("--item", default="", help="item id, e.g. REQ-003")
+    p.add_argument("--add", nargs="*", default=None, help="path or path#symbol to add")
+    p.add_argument("--reason", default="", help="why the scope has to grow")
+    p.add_argument("--apply", action="store_true", help="write pending proposals into the spec document")
+    p.add_argument("--list", action="store_true", help="list pending proposals")
+    p.set_defaults(func=cmd_expand)
 
     p = sub.add_parser("list", help="list documents and their state")
     p.set_defaults(func=cmd_list)

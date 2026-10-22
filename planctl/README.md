@@ -2,7 +2,10 @@
 
 管住 agent 写出来的计划文档：**每个主题只有一份算数的，旧的必须进 archive 并留下"被谁取代"的指针，提交前机械校验。**
 
-v2 加了可选的第二层：`docs/specs/` 里的**规格条目**能声明自己绑定的代码符号与验收命令，门禁据此判断"这次改动有没有越界"，以及**"验收到底跑过没有、跑的时候读没读那段代码、断言有没有被改宽"**。仓库没有 `docs/specs/` 时，第二层完全不存在，行为与 v1 逐字节一致。
+v2 加了可选的第二层：`docs/specs/` 里的**规格条目**能声明自己绑定的代码符号与验收命令，门禁据此判断
+**"这次改动该不该发生"**（E15：没让它改它改了）、**"改没改到不该改的地方"**（E11）、
+**"验收到底跑过没有、跑的时候读没读那段代码、断言有没有被改宽"**（E13/E14）。
+仓库没有 `docs/specs/` 时，第二层完全不存在，行为与 v1 逐字节一致。
 
 单文件、零依赖（只用标准库）、Python 3.10+。
 
@@ -65,7 +68,7 @@ docs/specs/                     ← 可选，有它才启用 v2
 | `new-task --topic <t> [--task <id>] [--targets …]` | 新建任务计划 |
 | `close --task <id> --outcome merged\|abandoned [--summary …]` | 收口：merged 会 bump 版本、写变更记录、归档任务；abandoned 只归档 |
 | `adopt --file <p> --topic <t> --disposition keep\|superseded [--superseded-by <p>]` | 迁移遗留文档：留一份当权威，其余归档并指向它；**已在 archive 目录里的文件会被拒绝搬动** |
-| `check [--json] [--strict] [--stale-days N] [--no-drift] [--level l0\|l1\|l2\|l3]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1；`--level l3` 才会执行验收命令 |
+| `check [--json] [--strict] [--stale-days N] [--no-drift] [--level l0\|l1\|l2\|l3] [--since <ref>] [--loc-budget N]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1。`l2`（默认）含 E11/E15/E17/E18，`l3` 才执行验收命令 |
 | `list` | 列出所有文档及其状态 |
 | `install-hooks [--uninstall] [--python <解释器>]` | 把门禁接进 agent 生命周期（Stop / SubagentStop），并随附 vendored 副本到 `tools/planctl.py` |
 | `baseline [--reset] [--json]` | 查看/重置基线：哪些问题是历史遗留、哪些会拦人 |
@@ -74,7 +77,9 @@ docs/specs/                     ← 可选，有它才启用 v2
 | `spec-check [--json]` | 只跑规格层（L1/L2）：字段、唯一性、scope 指向的代码是否存在。**从不执行验收命令** |
 | `bind [--write] [--json]` | 重建 `.specmap.json`：条目 → 符号 → 行区间，供后续越界检查使用 |
 | `freeze --topic <t> [--no-run] [--force]` | **人**执行：把每条 `accept` 的摘要与断言文件摘要写进 `<t>.lock.json`。默认先跑一遍，失败就拒绝冻结 |
-| `review [--out REVIEW.md] [--no-run]` | 跑 L3，生成 `REVIEW.md`：条目级规格 diff、证据表、未验证清单、冻结变更、四个数字 |
+| `review [--out REVIEW.md] [--no-run] [--native-tests "<cmd>"]` | 跑 L3，生成 `REVIEW.md`：条目级规格 diff、证据表、未验证清单、越界与超预算、回归栅栏、冻结变更、四个数字 |
+| `delta [--since <ref>] [--out SPEC-DELTA.md] [--no-slices]` | 生成 **`SPEC-DELTA.md`**：本轮改了哪些条目（exec / textual / unsupported）、允许改哪些符号、预算多少、scope 内代码切片 |
+| `expand --item <id> --add <sym> --reason "…"` | 申请扩大某条目的 scope。默认只记提案；`--apply` 才写回文档，`--list` 查待批准 |
 
 ## 规格条目（v2，可选）
 
@@ -109,7 +114,12 @@ accept:
 | E10 | `scope` 里的文件必须存在、`#symbol` 必须在文件里真实定义（Python 走 AST）、同一符号不得被两条 `active` 条目同时声明 |
 | E12 | `active` + `owner: human` 的条目，验收命令 `rc ≠ 0`（或超时）⇒ **规格与代码不一致** |
 | E13 | 条目没有 `accept`，或 `accept` 从未触碰 `scope` 内任何文件 ⇒ **warning，并标 `unverified`** |
-| E14 | `accept` 内容或断言文件的摘要 ≠ `lock.json` 的冻结值 ⇒ **断言被改过** |
+| E14 | `accept` 内容或断言文件的摘要 ≠ `lock.json` 的冻结值，或 lock 在 diff 里而对应 spec 不在 ⇒ **断言被改过** |
+| E11 | 本轮 `git diff` 的每一处改动，必须落在**变更条目**的 `scope` 符号行区间内 ⇒ 否则**改到了没人审过的代码** |
+| E15 | 存在代码改动，但本轮没有任何条目的 `accept`/`scope` 变化 ⇒ **没让它改，它改了**；正文变了却没标 `textual: true` 也算 |
+| E16 | 未变更条目的 `accept` 失败，或原生测试失败 ⇒ **修好了 A、改坏了 B**（不是 E12，是回归） |
+| E17 | 顶层公共符号的签名变了或被删，而变更条目的 scope 没声明它 ⇒ **隐性破坏对外契约** |
+| E18 | ΔLOC 超过 `max(40, 40 × exec 条目数)`，或单文件删掉 40% 以上的行 ⇒ **大范围重排冒充小改动** |
 
 `status: retired` 的条目保留它的 scope 作历史记录，但不再算"占着这个符号"——否则每一次规范退役都会被误判成冲突。
 
@@ -128,23 +138,64 @@ accept:
 `spec-check` 永不执行命令（秒级，可进 pre-commit）；`check` 默认 `--level l2` 也不执行——
 它跑在生命周期钩子里，钩子超时会把 agent 卡住。要全量验收就用 `review` 或 `check --level l3`（放 CI）。
 
+### 变更入口：只改 delta 里的东西
+
+`delta` 把"人改规格"这件事翻译成 agent 的任务包。它不按文本 diff 算，按**哪些验收的真值会变**算：
+
+| 类别 | 触发条件 | 允许的代码改动 |
+| --- | --- | --- |
+| `exec` | 条目的 `accept` / `scope` / `status` 变化 | 仅限该条目 scope 的并集 |
+| `textual` | 正文变了、`accept` 未变、且显式标了 `textual: true` | **零代码改动** |
+| `unsupported` | 正文变了、`accept` 未变、未标 `textual` | 零代码改动 + **error** |
+
+这条把"几个字"和"多少代码"直接挂钩：**如果那几个字没有改变任何可执行判定的真值，agent 就不该也不许动代码。**
+代价必须说清：改正文就要同步改断言，否则机器无法判断代码该不该动；纯措辞修订走 `textual: true`——
+它是一次显式声明，会出现在审查面上，而不是一条静默放行。
+
+分类的基线是**上次提交的规格**，不是 `lock.json`。因为人是先改 accept 再 `freeze`，
+拿 lock 当基线会在最需要看见变化的那一刻报"没有变化"，于是同一轮代码改动会被判成无人授权。
+
+scope 写窄了，agent **不允许自行扩大改动面**，只能申请：
+
+```bash
+python planctl.py expand --item REQ-003 --add app/api.py#refund_endpoint --reason "endpoint 需要透传 window"
+python planctl.py expand --apply        # 人审过理由后写回文档
+python planctl.py freeze --topic refund # 扩围是一次规格变更，所以要重新冻结
+```
+
+于是爆炸半径从"agent 的自由裁量"变成"一次可视的批准动作"，且留下理由与责任人。
+
 ### 一次改动的完整流程
 
 ```bash
-python planctl.py spec-check                    # 结构：条目写对了吗
-python planctl.py bind --write                  # 索引
-python planctl.py freeze --topic refund         # 人：跑一遍 accept，冻结摘要（提交 lock.json）
-# …agent 改代码…
-python planctl.py review                        # 跑 L3，产出 REVIEW.md
-python planctl.py check --level l3              # CI：任一 active 条目的 accept 失败即 rc=1
+python planctl.py spec-check                     # 结构：条目写对了吗
+python planctl.py bind --write                   # 索引
+python planctl.py freeze --topic refund          # 人：跑一遍 accept，冻结摘要（提交 lock.json）
+python planctl.py delta                          # 生成 SPEC-DELTA.md —— 这才是交给 agent 的东西
+# …agent 只改 delta 里列出的符号…
+python planctl.py review --native-tests "pytest -q tests"   # 跑 L3，产出 REVIEW.md
+python planctl.py check --level l3               # CI：任一 active 条目的 accept 失败即 rc=1
 ```
 
 `REVIEW.md` 是人唯一需要通读的东西：第 1 段是条目级差异（不是行级），第 3 段是未验证清单，
-第 6 段是冻结变更（应为空），第 7 段是四个数字——`ΔLOC`、`blast_ratio`、`unverified_ratio`、`review_surface_ratio`。
-一份由真实运行生成的样例见 `demo/REVIEW.sample.md`（场景：冻结后把测试文件改成 `assert True`，命令没动）。
+第 4 段是越界与超预算（应为空），第 5 段是回归栅栏，第 6 段是冻结变更（应为空），
+第 7 段是四个数字——`ΔLOC`、`blast_ratio`、`unverified_ratio`、`review_surface_ratio`。
+一份由真实运行生成的样例见 `demo/REVIEW.sample.md`（场景：人换了验收并重新冻结，agent 顺手改了 scope 外的函数，第 4 段报 E11）。
 
-**E11/E15/E16/E17/E18（越界、空 delta、回归、签名、预算）属 P3，尚未实现。** `REVIEW.md` 的第 4/5 段会显式写明
-"空 ≠ 安全，代表未检测"，不会假装检查过。注入式验证见 `inject_drift.py`（对照组 + 4 类漂移，5/5 符合预期）。
+`SPEC-DELTA.md` 是给 agent 的，`REVIEW.md` 是给人的。两份都由机器生成，人不再手写 prompt、也不再手写结论。
+
+### 检查开销：钩子里只跑便宜的
+
+| 检查 | 成本 | 放在哪 |
+| --- | --- | --- |
+| E11 / E15 / E17 / E18 | 毫秒级（一次 diff + 一次 AST） | **钩子**（`check --level l2`，默认） |
+| E12 / E13 / E14 / E16 | 秒到分钟级（要 spawn 进程） | **CI**（`review` / `check --level l3`） |
+
+钩子超时会把 agent 卡住，而被卡住的 agent 会去关钩子——这正是论文里记录的失效路径。
+所以默认值必须便宜，全量验收显式开启。
+
+注入式验证：`inject_drift.py`（P2：对照组 + 4 类断言漂移，5/5）、
+`inject_scope.py`（P3：对照组 + 7 类改动面漂移，8/8）。
 
 ## 五分钟上手（仓库里已带现场）
 
@@ -231,7 +282,14 @@ agent 侧纪律见 `AGENTS-snippet.md`；设计取舍与已知局限见 `DESIGN.
 ## 测试
 
 ```bash
-python -m pytest -q      # 32 tests，覆盖 E1–E8 / W1–W4 / close / adopt / 豁免标记 / 归档守卫 / 钩子与基线
+python -m pytest -q      # 115 tests，覆盖 E1–E18 / W1–W4 / close / adopt / 豁免 / 归档 / 钩子与基线 / 证据层 / 变更集
+```
+
+两组注入式验证可以直接跑，它们建真实 git 仓库、注入一处漂移、检查门禁有没有点名：
+
+```bash
+python planctl/inject_drift.py   # P2：对照组 + 4 类断言漂移 → 5/5
+python planctl/inject_scope.py   # P3：对照组 + 7 类改动面漂移 → 8/8
 ```
 
 > `pytest.ini` 里把 basetemp 指到项目内（`.pytest-tmp`），因为某些沙箱环境不允许写系统临时目录。
@@ -243,3 +301,8 @@ python -m pytest -q      # 32 tests，覆盖 E1–E8 / W1–W4 / close / adopt /
 - 不自动修改正文；`close` 只写 frontmatter 与追加一条变更记录。
 - 不搬动已在 archive 目录里的文件（会破坏那边的索引与校验清单）。
 - 钩子只做诊断与阻断，不自动改文件。机械可判的修复（比如改一行引用）交回给 agent，因为它需要判断"这条引用是活的还是历史记录"。
+- **不判断改动在语义上是否正确**。E11/E15/E17/E18 只看行区间与 AST 文本：它们能证明"你没被允许改这里"，
+  不能证明"你改对了"。改对没改对由 accept 与原生测试回答，而 accept 的强度由 E13/E14 兜住。
+- **不猜测试怎么跑**。`--native-tests` 必须显式给命令；不给时 `REVIEW.md` 第 5 段明写"这一半是未验证的"。
+- **不阻止 agent 自己跑 `freeze`**。E14 保证"不冻结就改不了断言"，冻结本身是人的动作；
+  agent 若越权执行冻结，那是流程问题，不是判定问题——它会留在 git 历史里。
