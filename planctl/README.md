@@ -2,6 +2,8 @@
 
 管住 agent 写出来的计划文档：**每个主题只有一份算数的，旧的必须进 archive 并留下"被谁取代"的指针，提交前机械校验。**
 
+v2 加了可选的第二层：`docs/specs/` 里的**规格条目**能声明自己绑定的代码符号与验收命令，门禁据此判断"这次改动有没有越界"。仓库没有 `docs/specs/` 时，第二层完全不存在，行为与 v1 逐字节一致。
+
 单文件、零依赖（只用标准库）、Python 3.10+。
 
 ```bash
@@ -63,6 +65,45 @@ docs/plans/
 | `install-hooks [--uninstall] [--python <解释器>]` | 把门禁接进 agent 生命周期（Stop / SubagentStop），并随附 vendored 副本到 `tools/planctl.py` |
 | `baseline [--reset] [--json]` | 查看/重置基线：哪些问题是历史遗留、哪些会拦人 |
 | `hook` | 钩子入口，由运行时调用；stdin 收 payload，stdout 只出决策 JSON |
+| `spec-init --topic <t> [--force]` | 在 `docs/specs/` 建一份规格骨架（条目 + 验收的填写位置） |
+| `spec-check [--json]` | 只跑规格层（L1/L2）：字段、唯一性、scope 指向的代码是否存在。**从不执行验收命令** |
+| `bind [--write] [--json]` | 重建 `.specmap.json`：条目 → 符号 → 行区间，供后续越界检查使用 |
+
+## 规格条目（v2，可选）
+
+计划层回答"哪份文档算数"。规格层回答另一个问题：**这次改动应该落在哪里**。
+
+一个条目声明自己拥有的代码符号：
+
+````markdown
+## REQ-003 退款窗口为 30 天
+
+```spec
+id: REQ-003
+status: active
+owner: human
+textual: false
+scope:
+  - app/refund.py#compute_window
+accept:
+  - id: A1
+    cmd: pytest -q tests/accept/test_refund_window.py
+    expect: rc0
+```
+
+下单后 30 天内可退，超过 30 天走人工审核。边界含第 30 天。
+````
+
+标题下面那段散文**永远不被解析**——工具不猜语义，只认 `spec` 块里的字段。这样"文档和代码是否一致"的判断权仍在你手里，工具只负责那些能机械判定的部分。
+
+| 规则 | 判什么 |
+| --- | --- |
+| E9 | 条目必填字段齐全（`id` / `status` / `owner` / `scope`）、id 全局唯一、`supersedes` 必须指向一条 `retired` 条目 |
+| E10 | `scope` 里的文件必须存在、`#symbol` 必须在文件里真实定义（Python 走 AST）、同一符号不得被两条 `active` 条目同时声明 |
+
+`status: retired` 的条目保留它的 scope 作历史记录，但不再算"占着这个符号"——否则每一次规范退役都会被误判成冲突。
+
+**当前实现到 L1/L2。** 验收命令（`accept`）只会被解析和索引，`spec-check` 与 `check` 都不执行它；越界改动检查（E11/E15）、预算（E18）、断言冻结（E14）在 `PLAN-spec-first.md` 的 P2/P3 里，尚未实现。
 
 ## 五分钟上手（仓库里已带现场）
 

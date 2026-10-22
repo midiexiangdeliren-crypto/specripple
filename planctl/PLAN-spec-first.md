@@ -1,6 +1,7 @@
 # planctl v2：以规格文档为唯一变更入口（改动方案）
 
-> 状态：方案草案 v1.1，2026-10-21。本文只定形态、不写实现。
+> 状态：方案草案 v1.2，2026-10-22。**P1（结构层）已实现**：解析、E9、E10、`bind` 已落进
+> `planctl.py`，22 个新测试。P2/P3 仍只定形态、不写实现。实现记录与偏差见 §14。
 > v1.1 新增 §6「最小改动原则」：人改几个字不等于 agent 可以改一片代码。
 > 关联证据：`paper/main.md` §6.2（0/18 与 6/18）、§7（覆盖–独立性）、附录 A（8 个漂移探针）。
 
@@ -421,3 +422,40 @@ REVIEW.md + 规格 diff ──→ 人只读这两样
 3. **断言执行边界**：任意命令（灵活、危险）/ 白名单 runner（推荐：`pytest|npm|python -m` 前缀）/ 容器化（最安全、最重）。
 
 这三个决定会改变 P1/P2 的工作量分配，建议在 P0 结束前定。
+
+---
+
+## 14 实现记录（P1，2026-10-22）
+
+三个待拍板决定的取值：**单文件 `docs/specs/<topic>.md`**、**代码内锚点 + 索引生成物**（P1 只做索引侧）、
+**白名单 runner**（P2 落地，P1 不执行任何命令）。
+
+### 14.1 已实现
+
+| 位置 | 内容 |
+| --- | --- |
+| `SPECS` / `SPEC_MAP` / `SPEC_HEAD` 等常量 | 目录与语法定义，仍只用标准库 |
+| `SpecItem` + `parse_spec_block` + `parse_spec_doc` | fenced `spec` 块解析；手写子集（`key: value`、`- item`、嵌套 `- key: value`），不引入 PyYAML |
+| `check_specs` | E9（字段/枚举/唯一/supersedes）、E10（文件存在、符号存在、同一符号双 owner） |
+| `build_spec_map` | `.specmap.json`：条目 → scope（含 Python 符号行区间）、符号 → 条目、`active_symbols`、`conflicts` |
+| `spec-init` / `spec-check` / `bind` | 骨架生成、L1/L2 检查（不执行 accept）、索引重建 |
+| `check()` / `discover_projects` / `check_tree` | 接入；只有 `docs/specs/` 的目录也算受管项目 |
+| `tests/test_spec.py` | 22 个用例：解析、E9/E10 全分支、bind、兼容性、accept 不执行 |
+
+全量测试 **61 passed**（原 39 + 新 22）。在真实仓库 `spec-coding-migration` 上建 3 条条目验证：
+0 误报，`detect` 与 `run_verify` 的符号行区间分别解析为 `[52,186]`、`[135,162]`。
+
+### 14.2 与方案的偏差（都需在 P2 前确认）
+
+1. **retired 条目的 scope 算不算占用？** 方案未定义。实现取"不算"：`symbols` 保留全部条目（索引完整），
+   但另加 `active_symbols` 与 `conflicts`，冲突只按 `active` 判。否则每一次规范退役都会报 E10 冲突。
+2. **E9 对 `draft` 同样强制 `scope`。** 方案 §4.3 把 scope 列为必填，未给 draft 豁免。实现严格照做，
+   代价是草稿期噪音偏大——要么在 schema 层豁免 draft，要么接受。
+3. **`.specmap.json` 比 §4.1 的描述多了字段**：`active_symbols`、`conflicts`、每项的 `line` 与 `ref`。
+   E11/E18 需要行区间，提前生成比 P3 再改格式便宜。
+
+### 14.3 未做（P2/P3）
+
+`accept` 执行器与超时隔离（E12）、`unverified` 标记（E13）、`lock.json` 冻结（E14）、
+`git diff` 越界与空 delta（E11/E15）、原生测试回归（E16）、签名快照（E17）、ΔLOC 与整文件重写（E18）、
+`expand` 扩围流程、钩子分层（便宜检查进钩子、全量进 CI）、`delta` 生成 `SPEC-DELTA.md`。

@@ -13,6 +13,7 @@ reference validity, staleness signals). It never judges prose semantics.
 from __future__ import annotations
 
 import argparse
+import ast
 import datetime as dt
 import difflib
 import os
@@ -189,6 +190,7 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True) -> Re
 
     if not docs:
         report.add(WARN, "E0", PLANS, "no plan documents found; nothing to govern")
+        check_specs(root, report)  # a specs-only project is still governed
         return report
 
     # E1: one active document per topic (filename is not trusted, the topic field is)
@@ -287,6 +289,7 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True) -> Re
                     report.add(WARN, "W2", doc.rel, f"target {target} changed on {changed}, after this document was updated ({doc.updated}); review the doc")
 
     check_references(root, report)
+    check_specs(root, report)
     return report
 
 def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
@@ -310,7 +313,7 @@ def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
             name for name in dirnames
             if name not in SKIP_DIRS and not name.startswith(".")
         ]
-        if (current / PLANS).is_dir():
+        if (current / PLANS).is_dir() or (current / SPECS).is_dir():
             found.append(current)
         if depth >= max_depth:
             dirnames[:] = []
@@ -319,13 +322,13 @@ def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
 def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True) -> Report:
     """Check one project, or every project below root if root has no plans.
 
-    The rule is deliberately conservative: a root that owns docs/plans is *the*
-    project, and nothing below it is scanned separately. Only an ungoverned
-    root falls back to discovery, so existing single-project repos behave
-    exactly as before.
+    The rule is deliberately conservative: a root that owns docs/plans (or
+    docs/specs) is *the* project, and nothing below it is scanned separately.
+    Only an ungoverned root falls back to discovery, so existing single-project
+    repos behave exactly as before.
     """
     root = root.resolve()
-    if (root / PLANS).is_dir():
+    if (root / PLANS).is_dir() or (root / SPECS).is_dir():
         return check(root, stale_task_days=stale_task_days, check_drift=check_drift)
 
     projects = discover_projects(root)
@@ -706,6 +709,334 @@ def check_references(root: Path, report: Report) -> None:
                 continue
             if not (doc.path.parent / target).exists():
                 report.add(WARN, "W4", doc.rel, f"link does not resolve: {target}")
+
+
+# ----------------------------------------------------------------------- specs
+#
+# The lifecycle rules above decide *which document is authoritative*. This layer
+# turns a document into an executable contract: requirement items carry a stable
+# id, an owning author, the code symbols they bind to, and acceptance commands.
+#
+# The opt-in is structural, not a flag: a repository without docs/specs/ gets
+# none of these rules, so every existing behaviour is unchanged byte for byte.
+#
+# The block syntax is a deliberate subset of the frontmatter parser above
+# (key: value, "- item", nested "- key: value") because the single-file,
+# zero-dependency constraint outranks the convenience of a real YAML parser.
+
+SPECS = "docs/specs"
+SPEC_MAP = ".specmap.json"
+SPEC_STATUSES = {"active", "retired", "draft"}
+SPEC_OWNERS = {"human", "agent"}
+SPEC_REQUIRED = ("id", "status", "owner", "scope")
+SPEC_HEAD = re.compile(r"^##\s+((?:REQ|TASK|CON|SPEC)-\d{3})\s*(.*)$")
+SPEC_FENCE_OPEN = re.compile(r"^```spec\s*$")
+SPEC_FENCE_CLOSE = re.compile(r"^```\s*$")
+
+@dataclass
+class SpecItem:
+    id: str
+    title: str
+    doc: str
+    line: int
+    status: str = ""
+    owner: str = ""
+    scope: list[str] = field(default_factory=list)
+    accept: list[dict] = field(default_factory=list)
+    textual: bool = False
+    supersedes: str = ""
+    body: str = ""
+
+    def where(self) -> str:
+        return f"{self.doc}:{self.line}"
+
+def parse_spec_block(lines: list[str]) -> dict[str, object]:
+    """Parse one ```spec block into a flat mapping.
+
+    Two shapes are supported, matching the two list kinds this format needs:
+      scope:            accept:
+        - path#symbol     - id: A1
+                            cmd: pytest -q
+    """
+    meta: dict[str, object] = {}
+    current: str | None = None
+    current_item: dict[str, object] | None = None
+    for raw in lines:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        stripped = raw.strip()
+        indent = len(raw) - len(raw.lstrip())
+
+        if stripped.startswith("- "):
+            if not current:
+                continue
+            payload = stripped[2:].strip()
+            if current == "accept":
+                if ":" not in payload:
+                    continue
+                key, value = payload.split(":", 1)
+                current_item = {key.strip(): parse_scalar(value)}
+                cast = meta.get(current)
+                if isinstance(cast, list):
+                    cast.append(current_item)
+            else:
+                current_item = None
+                cast = meta.get(current)
+                if isinstance(cast, list):
+                    cast.append(parse_scalar(payload))
+            continue
+
+        if ":" not in stripped:
+            continue
+        key, value = stripped.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+
+        if indent == 0:
+            current_item = None
+            if value:
+                meta[key] = parse_scalar(value)
+                current = None
+            else:
+                meta[key] = []
+                current = key
+            continue
+
+        # indented continuation of the current nested item (cmd / expect / ...)
+        if current_item is not None:
+            current_item[key] = parse_scalar(value)
+
+    return meta
+
+def _split_spec_fence(chunk: list[str]) -> tuple[list[str], str]:
+    """Return (block lines, remaining prose) for the first ```spec fence."""
+    block: list[str] = []
+    body: list[str] = []
+    inside = False
+    closed = False
+    for line in chunk:
+        if not inside and not closed and SPEC_FENCE_OPEN.match(line):
+            inside = True
+            continue
+        if inside:
+            if SPEC_FENCE_CLOSE.match(line):
+                inside = False
+                closed = True
+                continue
+            block.append(line)
+            continue
+        body.append(line)
+    return block, "\n".join(body).strip()
+
+def parse_spec_doc(doc: Doc) -> list[SpecItem]:
+    """Every `## REQ-NNN title` section in one spec document is an item."""
+    lines = doc.body.splitlines()
+    heads = [i for i, line in enumerate(lines) if SPEC_HEAD.match(line)]
+    items: list[SpecItem] = []
+    for position, start in enumerate(heads):
+        end = heads[position + 1] if position + 1 < len(heads) else len(lines)
+        head = SPEC_HEAD.match(lines[start])
+        if head is None:  # defensive: heads came from the same regex
+            continue
+        block, body = _split_spec_fence(lines[start + 1:end])
+        meta = parse_spec_block(block)
+        items.append(
+            SpecItem(
+                id=head.group(1),
+                title=head.group(2).strip(),
+                doc=doc.rel,
+                line=start + 1,
+                status=str(meta.get("status", "")),
+                owner=str(meta.get("owner", "")),
+                scope=as_list(meta.get("scope")),
+                accept=[entry for entry in (meta.get("accept") or []) if isinstance(entry, dict)],
+                textual=str(meta.get("textual", "")).strip().lower() in {"true", "yes", "1"},
+                supersedes=str(meta.get("supersedes", "")),
+                body=body,
+            )
+        )
+    return items
+
+def iter_spec_docs(root: Path) -> list[Doc]:
+    base = root / SPECS
+    if not base.is_dir():
+        return []
+    docs: list[Doc] = []
+    for path in sorted(base.rglob("*.md")):
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.name.lower() == "readme.md":
+            continue
+        docs.append(read_doc(path, root))
+    return docs
+
+def load_spec_items(root: Path) -> list[SpecItem]:
+    items: list[SpecItem] = []
+    for doc in iter_spec_docs(root):
+        items.extend(parse_spec_doc(doc))
+    return items
+
+def _python_definitions(path: Path) -> dict[str, tuple[int, int]] | None:
+    """name -> (first line, last line) for module-level and nested definitions."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (SyntaxError, OSError):
+        return None
+    found: dict[str, tuple[int, int]] = {}
+    for node in ast.walk(tree):
+        names: list[str] = []
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names = [node.name]
+        elif isinstance(node, ast.Assign):
+            names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names = [node.target.id]
+        if not names:
+            continue
+        start = getattr(node, "lineno", 0)
+        end = getattr(node, "end_lineno", None) or start
+        for name in names:
+            found.setdefault(name, (start, end))
+    return found
+
+def symbol_present(path: Path, symbol: str) -> bool:
+    if path.suffix == ".py":
+        definitions = _python_definitions(path)
+        if definitions is not None:
+            return symbol in definitions
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return re.search(rf"\b{re.escape(symbol)}\b", text) is not None
+
+def symbol_span(path: Path, symbol: str) -> tuple[int, int] | None:
+    if path.suffix != ".py":
+        return None
+    definitions = _python_definitions(path)
+    if definitions is None:
+        return None
+    return definitions.get(symbol)
+
+def spec_reference(reference: str) -> tuple[str, str]:
+    """Split `path#symbol`; the symbol part is optional."""
+    path_text, _, symbol = reference.partition("#")
+    return path_text.strip(), symbol.strip()
+
+def check_specs(root: Path, report: Report) -> None:
+    """L1 (items are well formed) and L2 (items bind to existing code)."""
+    if not (root / SPECS).is_dir():
+        return
+
+    items = load_spec_items(root)
+    if not items:
+        report.add(WARN, "E0", SPECS, "docs/specs exists but declares no items")
+        return
+
+    by_id: dict[str, list[SpecItem]] = {}
+    for item in items:
+        by_id.setdefault(item.id, []).append(item)
+
+    # E9: the item itself is well formed and uniquely named
+    for item in items:
+        missing = [key for key in SPEC_REQUIRED if not getattr(item, key)]
+        if missing:
+            report.add(ERR, "E9", item.where(), f"{item.id}: missing required field(s): {', '.join(missing)}")
+            continue
+        if item.status not in SPEC_STATUSES:
+            report.add(ERR, "E9", item.where(),
+                       f"{item.id}: invalid status {item.status!r} (expected one of {', '.join(sorted(SPEC_STATUSES))})")
+        if item.owner not in SPEC_OWNERS:
+            report.add(ERR, "E9", item.where(),
+                       f"{item.id}: invalid owner {item.owner!r} (expected one of {', '.join(sorted(SPEC_OWNERS))})")
+        if item.supersedes:
+            targets = by_id.get(item.supersedes)
+            if not targets:
+                report.add(ERR, "E9", item.where(), f"{item.id}: supersedes unknown id {item.supersedes}")
+            elif not any(other.status == "retired" for other in targets):
+                report.add(ERR, "E9", item.where(),
+                           f"{item.id}: supersedes {item.supersedes} which is not retired")
+
+    for spec_id in sorted(by_id):
+        group = by_id[spec_id]
+        if len(group) > 1:
+            places = " / ".join(item.where() for item in group)
+            report.add(ERR, "E9", places, f"{spec_id} defined {len(group)} times")
+
+    # E10: scope points at code that exists, and no symbol has two active owners
+    claimed: dict[str, list[str]] = {}
+    for item in items:
+        for reference in item.scope:
+            path_text, symbol = spec_reference(reference)
+            if not path_text:
+                report.add(ERR, "E10", item.where(), f"{item.id}: empty scope entry {reference!r}")
+                continue
+            target = root / path_text
+            if not target.is_file():
+                report.add(ERR, "E10", item.where(), f"{item.id}: scope target does not exist: {reference}")
+                continue
+            if not symbol:
+                continue
+            if not symbol_present(target, symbol):
+                report.add(ERR, "E10", item.where(),
+                           f"{item.id}: symbol {symbol!r} not found in {path_text}")
+                continue
+            if item.status == "active":
+                claimed.setdefault(reference, []).append(item.id)
+
+    for reference, owners in sorted(claimed.items()):
+        unique = sorted(set(owners))
+        if len(unique) > 1:
+            report.add(ERR, "E10", reference,
+                       f"symbol declared by {len(unique)} active items: {', '.join(unique)}")
+
+def build_spec_map(root: Path) -> dict[str, object]:
+    """The index that L2/E11 need: item -> symbols, symbol -> items, with spans.
+
+    ``symbols`` keeps every item (including retired ones) so the map is a faithful
+    picture of the documents. ``active_symbols`` is the subset that may still own
+    code, and ``conflicts`` lists symbols claimed twice while active -- retired
+    items must not count, or every supersede would look like a collision.
+    """
+    items = load_spec_items(root)
+    index: dict[str, object] = {}
+    symbols: dict[str, list[str]] = {}
+    active_symbols: dict[str, list[str]] = {}
+    for item in items:
+        entries: list[dict[str, object]] = []
+        for reference in item.scope:
+            path_text, symbol = spec_reference(reference)
+            span = symbol_span(root / path_text, symbol) if symbol else None
+            entries.append({
+                "ref": reference,
+                "path": path_text,
+                "symbol": symbol,
+                "lines": list(span) if span else None,
+            })
+            if symbol:
+                symbols.setdefault(reference, []).append(item.id)
+                if item.status == "active":
+                    active_symbols.setdefault(reference, []).append(item.id)
+        index[item.id] = {
+            "doc": item.doc,
+            "line": item.line,
+            "status": item.status,
+            "owner": item.owner,
+            "scope": entries,
+        }
+    conflicts = {
+        reference: sorted(set(ids))
+        for reference, ids in sorted(active_symbols.items())
+        if len(set(ids)) > 1
+    }
+    return {
+        "version": 1,
+        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "items": index,
+        "symbols": {ref: sorted(set(ids)) for ref, ids in sorted(symbols.items())},
+        "active_symbols": {ref: sorted(set(ids)) for ref, ids in sorted(active_symbols.items())},
+        "conflicts": conflicts,
+    }
 
 
 # -------------------------------------------------------------------- triggers
@@ -1114,6 +1445,88 @@ def cmd_check(args: argparse.Namespace) -> int:
         return 1
     return 0
 
+SPEC_SKELETON = """# Spec items
+
+Tool never reads prose. Only the fields inside the ```spec fence below are
+mechanical; the paragraph after it is for humans and is not parsed.
+
+## REQ-001 Replace me with the first requirement
+
+```spec
+id: REQ-001
+status: draft
+owner: human
+textual: false
+scope:
+  - path/to/module.py#function_name
+accept:
+  - id: A1
+    cmd: pytest -q tests/test_something.py
+    expect: rc0
+```
+
+One sentence a human can disagree with. Changing this paragraph without
+changing `accept` means "no behaviour change", and the agent is then not
+allowed to touch code for this item.
+"""
+
+def cmd_spec_init(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    topic = (args.topic or "").strip()
+    if not re.match(r"^[a-z0-9][a-z0-9._-]*$", topic):
+        raise SystemExit(f"invalid topic name: {topic!r} (expected a lower-case slug)")
+    base = root / SPECS
+    base.mkdir(parents=True, exist_ok=True)
+    target = base / f"{topic}.md"
+    if target.exists() and not args.force:
+        raise SystemExit(f"{target.relative_to(root).as_posix()} already exists (use --force to replace it)")
+    target.write_text(SPEC_SKELETON, encoding="utf-8")
+    print(f"created {target.relative_to(root).as_posix()}")
+    print("next: edit the example item, then `planctl spec-check` and `planctl bind --write`")
+    return 0
+
+def cmd_spec_check(args: argparse.Namespace) -> int:
+    """L1 + L2 only: never executes an acceptance command."""
+    root = Path(args.root).resolve()
+    if not (root / SPECS).is_dir():
+        print(f"{SPECS} not found under {root.as_posix()}; run `planctl spec-init --topic <t>` first")
+        return 0
+    report = Report()
+    check_specs(root, report)
+    if args.json:
+        print(json.dumps([finding.as_dict() for finding in report.findings], ensure_ascii=False, indent=2))
+    else:
+        for finding in report.findings:
+            print(f"  [{finding.level.upper()} {finding.code}] {finding_location(finding)}: {finding.message}")
+        items = load_spec_items(root)
+        active = sum(1 for item in items if item.status == "active")
+        print(f"planctl spec: {len(items)} item(s), {active} active, "
+              f"{len(report.errors)} error(s), {len(report.warnings)} warning(s)")
+    return 1 if report.errors else 0
+
+def cmd_bind(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    if not (root / SPECS).is_dir():
+        raise SystemExit(f"{SPECS} not found under {root.as_posix()}")
+    data = build_spec_map(root)
+    items = data["items"]
+    symbols = data["symbols"]
+    conflicts = data["conflicts"]
+    assert isinstance(items, dict) and isinstance(symbols, dict) and isinstance(conflicts, dict)
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    else:
+        print(f"planctl bind: {len(items)} item(s), {len(symbols)} symbol(s)")
+        for reference in sorted(symbols):
+            print(f"  {reference} <- {', '.join(symbols[reference])}")
+        for reference, owners in sorted(conflicts.items()):
+            print(f"  CONFLICT {reference}: {' / '.join(owners)}")
+    if args.write:
+        target = root / SPEC_MAP
+        target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {target.relative_to(root).as_posix()}")
+    return 1 if conflicts else 0
+
 def cmd_list(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     for doc in iter_docs(root):
@@ -1163,6 +1576,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stale-days", type=int, default=14)
     p.add_argument("--no-drift", action="store_true", help="skip the git-based drift hint")
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("spec-init", help="create a spec document skeleton (docs/specs)")
+    p.add_argument("--topic", required=True)
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_spec_init)
+
+    p = sub.add_parser("spec-check", help="check spec items only (L1/L2, never runs accept)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_spec_check)
+
+    p = sub.add_parser("bind", help="rebuild .specmap.json (items <-> code symbols)")
+    p.add_argument("--write", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_bind)
 
     p = sub.add_parser("list", help="list documents and their state")
     p.set_defaults(func=cmd_list)
