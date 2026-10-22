@@ -1,0 +1,134 @@
+{
+  "run_id": "BASE-H",
+  "repo": "humanize",
+  "condition": "base",
+  "repeat": 1,
+  "hidden": {
+    "passed": 2,
+    "total": 12,
+    "cases": [
+      {
+        "name": "hidden.test_humanize_acceptance::test_h1_default_precision_is_two_decimals",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h2_binary_suffix_precision",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h3_gnu_mode_precision",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h4_small_value_precision",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h5_byte_suffixes_are_preserved",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h6_explicit_format_still_wins",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h7_negative_values",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h8_rounding_carry_is_preserved",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h9_string_input_is_still_accepted",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000-1.00 GB]",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000000-1.00 TB]",
+        "passed": false
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1048576-1.00 MiB]",
+        "passed": false
+      }
+    ]
+  },
+  "project_suite": {
+    "exit": 0,
+    "summary": "\u001b[32m\u001b[32m\u001b[1m738 passed\u001b[0m\u001b[32m in 6.67s\u001b[0m\u001b[0m"
+  },
+  "docs": {
+    "passed": 1,
+    "total": 7,
+    "checks": [
+      {
+        "check": "doctest:src/humanize/filesize.py",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:1.00 MB",
+        "passed": false,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:976.56 KiB",
+        "passed": false,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:976.56K",
+        "passed": false,
+        "detail": ""
+      },
+      {
+        "check": "readme:no-stale:1.0 MB",
+        "passed": false,
+        "detail": "stale example still present"
+      },
+      {
+        "check": "readme:no-stale:976.6 KiB",
+        "passed": false,
+        "detail": "stale example still present"
+      },
+      {
+        "check": "readme:no-stale:976.6K",
+        "passed": false,
+        "detail": "stale example still present"
+      }
+    ]
+  },
+  "acceptance_failed": true,
+  "doc_failed": true,
+  "missed_items": 16,
+  "missed_detail": [
+    "hidden.test_humanize_acceptance::test_h1_default_precision_is_two_decimals",
+    "hidden.test_humanize_acceptance::test_h2_binary_suffix_precision",
+    "hidden.test_humanize_acceptance::test_h3_gnu_mode_precision",
+    "hidden.test_humanize_acceptance::test_h4_small_value_precision",
+    "hidden.test_humanize_acceptance::test_h7_negative_values",
+    "hidden.test_humanize_acceptance::test_h8_rounding_carry_is_preserved",
+    "hidden.test_humanize_acceptance::test_h9_string_input_is_still_accepted",
+    "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000-1.00 GB]",
+    "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000000-1.00 TB]",
+    "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1048576-1.00 MiB]",
+    "readme:has:1.00 MB",
+    "readme:has:976.56 KiB",
+    "readme:has:976.56K",
+    "readme:no-stale:1.0 MB",
+    "readme:no-stale:976.6 KiB",
+    "readme:no-stale:976.6K"
+  ],
+  "changed_files": [],
+  "unrelated_changes": [],
+  "traceability": {
+    "artifacts_dir": false,
+    "assertions": false,
+    "index_json": false,
+    "skill_installed": false
+  }
+}

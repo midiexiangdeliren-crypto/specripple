@@ -1,0 +1,932 @@
+Reading additional input from stdin...
+OpenAI Codex v0.152.1
+--------
+workdir: C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+model: gpt-6-astra
+provider: fox
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a0be18-c316-7730-b1a2-21230e5ef3a3
+--------
+user
+This project has never used specripple. Follow the specripple skill at .agents/skills/specripple/SKILL.md to onboard it from scratch. The requirement to record is the shipping rule already implemented in app/shipping.py: orders of 99 yuan or more ship free, anything below pays a flat 8 yuan fee. Use the onboarding path for a plain project (minimal entries), pin the acceptance with assertions, and run the deterministic checks the skill requires. Do not modify app/shipping.py or tests in this session; onboarding only. Report the checks you ran with their exit codes as evidence.
+warning: Model metadata for `gpt-6-astra` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+codex
+I’ll read the skill, inspect shipping behavior, then check onboarding prerequisites.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -LiteralPath '.agents/skills/specripple/SKILL.md'; Write-Output \""'`n--- ADAPTIVE ENGINEERING ---"; Get-Content -LiteralPath '"'C:/Users/22143/.codex/skills/adaptive-engineering/SKILL.md'; Write-Output \""'`n--- ROOT INVENTORY ---"; Get-ChildItem -Force | Select-Object Mode,Name' in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ succeeded in 197ms:
+---
+name: specripple
+description: Use when the user asks to change a requirement or behavior and sync related specs/artifacts/code/tests; when asked to align, propagate, or update artifacts managed by specripple; when asked to check artifacts for conflicts, deviations, or coverage gaps; or when asked to set up specripple in a project or import Spec Kit documents. Do not use for ordinary Q&A, unrelated refactoring, or typo-only edits that touch no managed behavior.
+---
+
+# specripple �?change-driven alignment (single skill entry)
+
+Propagate a requirement change through every affected artifact (and the code and tests they govern), then prove nothing broke with deterministic checks. The CLI owns structure; you own semantics and editing. You do not need to know the command order in advance �?this file and the reference you need at each step are enough.
+
+## Tool entry (run every specripple command through one of these)
+
+- Self-contained skill package (this skill dir bundles `runtime/`):
+  `python <this skill dir>/scripts/run.py <command> --root <project root>`
+- Installed CLI:
+  `specripple <command> --root <project root>`
+  (GitHub distribution, no PyPI: `uvx --from git+https://github.com/midiexiangdeliren-crypto/specripple specripple <command>`, or install once with `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.)
+- If `scripts/run.py` reports a missing runtime, use the installed CLI instead. If neither path works, report the environment failure and stop �?never claim checks passed without running them.
+- Every command takes `--root <project root>` (use `.` when the working directory is the project root) and `--json`. Exit codes: `0` ok, `1` checks failed (assertions failed, or findings at the `--fail-on` threshold), `2` config error. `scripts/run.py` exits `2` when the bundled runtime is missing and `3` when `uv` is unavailable or dependency preparation fails.
+
+## Step 0 �?Check the project state (first touch in this session)
+
+Check before editing: the project root path; whether `artifacts/` holds entries; whether `assertions.yaml` exists; what test command the project uses; and what is currently uncommitted.
+
+- Configured project (artifacts + assertions present) �?continue at step 1. Reuse the existing setup; do not re-init.
+- Spec Kit documents present (`spec.md`/`plan.md`/`tasks.md`/`constitution.md`) �?follow the import flow in `references/onboarding.md`, confirm the conversion result, then continue at step 1.
+- Plain project (code and ordinary docs, no structured artifacts) �?follow minimal onboarding in `references/onboarding.md`: build the smallest entry set that covers the current change, record which documents, code paths, and tests it came from. Do not mass-import existing docs and do not create a second competing specification.
+- No executable tests or no valid acceptance configuration �?the evidence will be insufficient. Proceed only if the user accepts that limitation, and report the result as "evidence insufficient", never as success.
+
+## Workflow (configured project)
+
+1. **Index** �?run `index --root .`. Fix any parse, schema, or duplicate-id error it reports first; those mean the repository is not well-formed.
+2. **Baseline + impact** �?run `detect --root .` once in report mode (no `--fail-on`) to record pre-existing findings, then `impact <ID> --root .` for each changed entry. The impact set is your work queue; every item carries an evidence chain explaining why it is affected.
+3. **Impact queue = deterministic links + supplementary candidates.** The tool output covers only explicit links. Additionally search the code, docs, and tests for references the graph cannot see, and add them as candidates. Never interpret "unreachable in the graph" as "confirmed unaffected". Every candidate you checked must end in exactly one of three conclusions, reported at the end: **modified**, **checked �?no change needed (with the reason)**, or **unconfirmed (with the missing evidence named)**.
+4. **Edit by change class:**
+
+   | Class | Situation | Action |
+   | --- | --- | --- |
+   | L0 | Constant/text swap (id, title wording, numbers) | Apply the same replacement mechanically to each affected entry |
+   | L1 | Single-entry semantics change | Rewrite that entry minimally; keep EARS + Acceptance valid |
+   | L2 | Cross-entry structure change (new/removed dependencies, split or merged entries) | Revise incrementally, entry by entry; keep `depends_on`/`links` consistent |
+   | L3 | Goal-level or constitution conflict | Stop editing. Follow `references/conflict-resolution.md` first, then resume |
+
+   Make the minimal diff on each impacted file. When a relationship changes, update frontmatter `depends_on`/`links` in the same edit. Preserve the user's existing modifications and keep the change scope tight. Every L1+ edit gets a short note: root cause, expected fix, what could break, acceptance cases that would catch it.
+
+5. **Semantic checks** �?run `detect --root .`, fix every CRITICAL/HIGH finding you introduced, then run the checklist in `references/conflict-checks.md` for the semantic issues the rule layer cannot see.
+6. **User decisions** �?route needs-user findings through `references/conflict-resolution.md`: one question at a time, atomic write-back, one RAT rationale entry per decision (format in `references/artifact-format.md`).
+7. **Gate** �?run `detect --root . --fail-on HIGH` (must exit 0) and `verify --root .`. A nonzero gate exit means CRITICAL/HIGH findings remain and completion must not be declared. If your change altered behavior that `assertions.yaml` should cover, add or update assertions in the same turn; explain any deletion or replacement of existing acceptance conditions.
+8. **Report** �?list changed files; give the three-state conclusion for every candidate; paste the verify summary; and state the verdict exactly as one of: **passed this acceptance** (configured checks passed and all listed impact items are handled), **acceptance failed**, or **evidence insufficient** (tool did not run, no valid acceptance, or unconfirmed impacts remain). "Passed this acceptance" never means the whole project is proven consistent.
+
+Entry, assertion, and RAT formats live in `references/artifact-format.md` �?read it before creating or heavily editing entries, not before every small edit.
+
+## Hard rules
+
+- Never make a finding disappear by editing the finding's target without fixing the underlying inconsistency.
+- Never mark an entry done while an upstream dependency is draft/active (rule D3).
+- Dangling references (D1) must be fixed or explicitly resolved with the user �?never silently dropped.
+- If propagation requires a product or goal decision, stop at the decision point and ask; do not guess.
+- Do not claim offline operation: the self-contained runtime may need network on first dependency preparation.
+- Sandbox note (Codex and similar): writing to `artifacts/` and running the CLI may need write approval �?request it once, up front, for the whole workflow.
+
+--- ADAPTIVE ENGINEERING ---
+---
+name: adaptive-engineering
+description: Use for coding and debugging work when the process should stay lightweight for small changes while automatically becoming rigorous for complex or risky work.
+---
+
+# Adaptive Engineering
+
+Match process to risk. The goal is a fast small-task loop with a quality floor, not a fixed ceremony for every request.
+
+## Classify Before Acting
+
+Use the light path when the request is clear, bounded, and low-risk: normally one or a few nearby files, an existing behavior, no public contract or data-shape change, and an obvious verification command.
+
+Use the rigorous path when any of these apply: new subsystem or feature, multiple modules, public API or schema/config migration, authentication/authorization, concurrency or persistence, broad UI flow, unclear requirements, hard-to-reproduce failure, or work expected to span several stages.
+
+Say the classification briefly when it changes how the work will proceed. Do not create a plan document or ask for design approval for an ordinary, clearly authorized small edit.
+
+## Light Path
+
+1. Inspect the relevant files, local instructions, and nearby tests.
+2. State the intended behavior in one sentence if it is not already explicit.
+3. Make the smallest coherent change.
+4. Run the narrowest meaningful verification: focused test, type check, linter, build, or a direct reproduction.
+5. Inspect the diff and report the change plus the evidence.
+
+Tests are proportional: add or update a test when the behavior is non-trivial, regression-prone, or already covered by a local test pattern. Do not manufacture ceremony for a typo, copy change, or mechanical one-line edit.
+
+## Rigorous Path
+
+1. Establish scope, constraints, success criteria, and observable acceptance checks.
+2. Read the relevant architecture, call paths, existing tests, and project conventions before choosing an implementation.
+3. For a new or behavior-changing feature, refine the design and implementation stages before coding. For a multi-stage change, keep a concise plan with file-level targets and verification for each stage.
+4. Implement in small slices. Prefer test-first development for new logic, bug fixes, and changed contracts; the test should fail for the intended reason before the implementation makes it pass.
+5. After each slice, run the relevant checks. For independent investigations or review work, parallelize only when state and dependencies are genuinely independent.
+6. Use a focused review pass for cross-module or high-impact changes. Check requirement coverage, error paths, boundary inputs, compatibility, and unintended scope.
+7. Before claiming completion, verify the actual outcome, not merely that a command exited successfully. Include the exact commands and meaningful results in the handoff.
+
+## Automatic Escalation
+
+Start light when appropriate, but upgrade immediately if the task grows, a second subsystem becomes involved, a shared contract changes, the cause of a failure is unclear, or verification is weaker than the risk requires. Preserve the work already done; do not restart just to satisfy process.
+
+## Debugging Rule
+
+For failures or unexpected behavior, investigate before fixing: read the complete error, reproduce it, inspect recent changes, trace the bad value or control flow to its source, compare with a working path, then test one concrete hypothesis at a time. A plausible patch without evidence is not a diagnosis.
+
+## Completion Floor
+
+Never report "fixed", "complete", or "passing" from intention alone. Confirm the relevant tests or checks, inspect the final diff, and distinguish what was verified from what remains unverified. If the normal verification cannot run, say why and use the strongest safe alternative.
+
+## Boundaries
+
+- Follow existing project patterns and preserve unrelated user changes.
+- Avoid unrelated refactors, speculative abstractions, and mandatory worktrees for small tasks.
+- Do not turn this skill into a requirement for commits, pull requests, subagents, or written specs unless the task's risk or the user's request makes them useful.
+
+--- ROOT INVENTORY ---
+
+Mode   Name     
+----   ----     
+d----- .agents  
+d--h-- .git     
+d----- app      
+d----- tests    
+-a---- AGENTS.md
+-a---- README.md
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath '.agents/skills/specripple/SKILL.md'; Write-Output \""'`n--- ONBOARDING ---"; Get-Content -Encoding UTF8 -LiteralPath '"'.agents/skills/specripple/references/onboarding.md'; Write-Output \""'`n--- STATE ---"; Get-Location; git status --short; rg --files -g AGENTS.md -g '"'"'!runtime/**'"'; rg --files app tests; Get-Content -Encoding UTF8 -LiteralPath README.md; Get-Content -Encoding UTF8 -LiteralPath app/shipping.py; Get-ChildItem tests -File | ForEach-Object { Write-Output \"--- "'$($_.FullName) ---"; Get-Content -Encoding UTF8 -LiteralPath $_.FullName }; Write-Output "`n--- RUNNER ---"; Get-Content -Encoding UTF8 -LiteralPath '"'.agents/skills/specripple/scripts/run.py'" in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ succeeded in 1497ms:
+---
+name: specripple
+description: Use when the user asks to change a requirement or behavior and sync related specs/artifacts/code/tests; when asked to align, propagate, or update artifacts managed by specripple; when asked to check artifacts for conflicts, deviations, or coverage gaps; or when asked to set up specripple in a project or import Spec Kit documents. Do not use for ordinary Q&A, unrelated refactoring, or typo-only edits that touch no managed behavior.
+---
+
+# specripple �� change-driven alignment (single skill entry)
+
+Propagate a requirement change through every affected artifact (and the code and tests they govern), then prove nothing broke with deterministic checks. The CLI owns structure; you own semantics and editing. You do not need to know the command order in advance �� this file and the reference you need at each step are enough.
+
+## Tool entry (run every specripple command through one of these)
+
+- Self-contained skill package (this skill dir bundles `runtime/`):
+  `python <this skill dir>/scripts/run.py <command> --root <project root>`
+- Installed CLI:
+  `specripple <command> --root <project root>`
+  (GitHub distribution, no PyPI: `uvx --from git+https://github.com/midiexiangdeliren-crypto/specripple specripple <command>`, or install once with `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.)
+- If `scripts/run.py` reports a missing runtime, use the installed CLI instead. If neither path works, report the environment failure and stop �� never claim checks passed without running them.
+- Every command takes `--root <project root>` (use `.` when the working directory is the project root) and `--json`. Exit codes: `0` ok, `1` checks failed (assertions failed, or findings at the `--fail-on` threshold), `2` config error. `scripts/run.py` exits `2` when the bundled runtime is missing and `3` when `uv` is unavailable or dependency preparation fails.
+
+## Step 0 �� Check the project state (first touch in this session)
+
+Check before editing: the project root path; whether `artifacts/` holds entries; whether `assertions.yaml` exists; what test command the project uses; and what is currently uncommitted.
+
+- Configured project (artifacts + assertions present) �� continue at step 1. Reuse the existing setup; do not re-init.
+- Spec Kit documents present (`spec.md`/`plan.md`/`tasks.md`/`constitution.md`) �� follow the import flow in `references/onboarding.md`, confirm the conversion result, then continue at step 1.
+- Plain project (code and ordinary docs, no structured artifacts) �� follow minimal onboarding in `references/onboarding.md`: build the smallest entry set that covers the current change, record which documents, code paths, and tests it came from. Do not mass-import existing docs and do not create a second competing specification.
+- No executable tests or no valid acceptance configuration �� the evidence will be insufficient. Proceed only if the user accepts that limitation, and report the result as "evidence insufficient", never as success.
+
+## Workflow (configured project)
+
+1. **Index** �� run `index --root .`. Fix any parse, schema, or duplicate-id error it reports first; those mean the repository is not well-formed.
+2. **Baseline + impact** �� run `detect --root .` once in report mode (no `--fail-on`) to record pre-existing findings, then `impact <ID> --root .` for each changed entry. The impact set is your work queue; every item carries an evidence chain explaining why it is affected.
+3. **Impact queue = deterministic links + supplementary candidates.** The tool output covers only explicit links. Additionally search the code, docs, and tests for references the graph cannot see, and add them as candidates. Never interpret "unreachable in the graph" as "confirmed unaffected". Every candidate you checked must end in exactly one of three conclusions, reported at the end: **modified**, **checked �� no change needed (with the reason)**, or **unconfirmed (with the missing evidence named)**.
+4. **Edit by change class:**
+
+   | Class | Situation | Action |
+   | --- | --- | --- |
+   | L0 | Constant/text swap (id, title wording, numbers) | Apply the same replacement mechanically to each affected entry |
+   | L1 | Single-entry semantics change | Rewrite that entry minimally; keep EARS + Acceptance valid |
+   | L2 | Cross-entry structure change (new/removed dependencies, split or merged entries) | Revise incrementally, entry by entry; keep `depends_on`/`links` consistent |
+   | L3 | Goal-level or constitution conflict | Stop editing. Follow `references/conflict-resolution.md` first, then resume |
+
+   Make the minimal diff on each impacted file. When a relationship changes, update frontmatter `depends_on`/`links` in the same edit. Preserve the user's existing modifications and keep the change scope tight. Every L1+ edit gets a short note: root cause, expected fix, what could break, acceptance cases that would catch it.
+
+5. **Semantic checks** �� run `detect --root .`, fix every CRITICAL/HIGH finding you introduced, then run the checklist in `references/conflict-checks.md` for the semantic issues the rule layer cannot see.
+6. **User decisions** �� route needs-user findings through `references/conflict-resolution.md`: one question at a time, atomic write-back, one RAT rationale entry per decision (format in `references/artifact-format.md`).
+7. **Gate** �� run `detect --root . --fail-on HIGH` (must exit 0) and `verify --root .`. A nonzero gate exit means CRITICAL/HIGH findings remain and completion must not be declared. If your change altered behavior that `assertions.yaml` should cover, add or update assertions in the same turn; explain any deletion or replacement of existing acceptance conditions.
+8. **Report** �� list changed files; give the three-state conclusion for every candidate; paste the verify summary; and state the verdict exactly as one of: **passed this acceptance** (configured checks passed and all listed impact items are handled), **acceptance failed**, or **evidence insufficient** (tool did not run, no valid acceptance, or unconfirmed impacts remain). "Passed this acceptance" never means the whole project is proven consistent.
+
+Entry, assertion, and RAT formats live in `references/artifact-format.md` �� read it before creating or heavily editing entries, not before every small edit.
+
+## Hard rules
+
+- Never make a finding disappear by editing the finding's target without fixing the underlying inconsistency.
+- Never mark an entry done while an upstream dependency is draft/active (rule D3).
+- Dangling references (D1) must be fixed or explicitly resolved with the user �� never silently dropped.
+- If propagation requires a product or goal decision, stop at the decision point and ask; do not guess.
+- Do not claim offline operation: the self-contained runtime may need network on first dependency preparation.
+- Sandbox note (Codex and similar): writing to `artifacts/` and running the CLI may need write approval �� request it once, up front, for the whole workflow.
+
+--- ONBOARDING ---
+# Onboarding and first-touch flows
+
+How to bring a project into specripple coverage. Run the Step-0 check from `../SKILL.md` first, then follow the section for the project state you found.
+
+## Boundaries (state these honestly)
+
+- This flow does not fully parse arbitrary Markdown documents and does not automatically understand an entire repository.
+- Only build structured entries and links for the current change. Record where each entry came from (source document, code path, test path).
+- Do not mass-copy existing documents into `artifacts/`; that creates a second, competing specification.
+- Graph-unreachable is not "confirmed unaffected" �� see the main workflow, step 3.
+
+## A. Configured project (artifacts + assertions.yaml exist)
+
+Reuse everything as-is: no re-init, no re-import, no duplicate entries. Go straight to the main workflow. If the setup looks wrong (index fails), fix the errors instead of re-initializing.
+
+## B. Spec Kit documents present
+
+1. Confirm the import scope with the user if any of spec/plan/tasks/constitution is missing or the mapping is ambiguous.
+2. Run `import-speckit <src dir> --root .` (fails safely on a non-empty `artifacts/`).
+3. Inspect the result: open the created REQ entries, check the `## Acceptance` regions were preserved, and run `detect --root .` (report mode) plus `index --root .`.
+4. `import-speckit` creates entries without `assertions.yaml`. For a real acceptance gate, create `assertions.yaml` next (section D) �� until then the project runs in report mode only, and you must say so.
+5. Then continue with the main workflow.
+
+## C. Plain project (code and ordinary docs, no structured artifacts)
+
+Goal: the smallest entry set that covers the current change, traceable to its sources.
+
+1. Identify the change's requirement(s): which behavior changes, which documents describe it, which code and tests implement it. Read those, not the whole repository.
+2. Create entries from `assets/templates/req-entry.md`:
+   - One REQ per behavior-level requirement the change touches. `status: active` for what must hold after this change.
+   - `## Acceptance` with concrete Given/When/Then cases derived from the requirement text and the user's request.
+   - TASK entries (one per unit of implementation work that already exists or is implied), linked to their REQ with `kind: realized-by`.
+   - A CON entry only if the project states explicit principles worth enforcing.
+3. Record provenance in the entry body (`Imported from <path>` / `Source: <path>`), and link REQ �� TASK with `realized-by`.
+4. Run `index --root .` and `detect --root .` to confirm the new set is well-formed.
+5. Do not import unrelated features "while you are at it". If the user asks for a full-project inventory, say plainly that this is out of scope for the change flow and agree on a separate effort.
+
+## D. Acceptance configuration (creating assertions.yaml)
+
+Never fabricate acceptance criteria. Derive assertions from explicit requirements, the user's stated expectations, or existing tests:
+
+- `fail_to_pass`: assertions that encode the change �� they may fail before the edit and must pass after. For a behavior change with a real test command, a `command` checker calling the project's test is the strongest evidence.
+- `pass_to_pass`: existing behavior that must survive (existing tests, invariants stated in docs).
+- If there are no executable tests and the user cannot name observable acceptance criteria, stop and report **evidence insufficient**. An empty or trivial assertions file is worse than none: it manufactures fake confidence.
+
+## What may be derived vs. what must be asked
+
+- Derivable from explicit sources (requirement text, user request, existing tests): entry structure, link wiring, assertion drafting.
+- Needs the user: behavior ambiguity, product trade-offs, conflicting requirements, anything that would delete or weaken existing acceptance conditions.
+- Asking one focused question beats guessing; but do not force the user to hand-fill configuration that explicit sources already determine.
+
+--- STATE ---
+
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+?? .agents/
+?? AGENTS.md
+Path                                                          
+----                                                          
+C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+rg : �޷�����rg����ʶ��Ϊ cmdlet���������ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ��·����ȷ��Ȼ������
+һ�Ρ�
+����λ�� ��:2 �ַ�: 276
++ ... utput "`n--- STATE ---"; Get-Location; git status --short; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+rg : �޷�����rg����ʶ��Ϊ cmdlet���������ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ��·����ȷ��Ȼ������
+һ�Ρ�
+����λ�� ��:2 �ַ�: 318
++ ...  status --short; rg --files -g AGENTS.md -g '!runtime/**'; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+# storefront-demo
+
+Minimal storefront backend playground. Shipping rules live in `app/shipping.py`.
+"""Shipping cost rules for the storefront."""
+
+
+def shipping_cost(subtotal_yuan: float) -> float:
+    """Free shipping for orders of 99 yuan or more, else a flat 8 yuan fee."""
+    if subtotal_yuan >= 99:
+        return 0.0
+    return 8.0
+--- C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj\tests\test_shipping.py ---
+from app.shipping import shipping_cost
+
+
+def test_free_at_threshold():
+    assert shipping_cost(99) == 0.0
+
+
+def test_free_above_threshold():
+    assert shipping_cost(150) == 0.0
+
+
+def test_flat_fee_below_threshold():
+    assert shipping_cost(98.99) == 8.0
+
+--- RUNNER ---
+#!/usr/bin/env python3
+"""Run the specripple CLI from the bundled skill runtime.
+
+Usage (from anywhere; the runtime is located relative to this file, not the cwd):
+
+    python <skill dir>/scripts/run.py <specripple command and args>
+
+Example:
+
+    python .agents/skills/specripple/scripts/run.py detect --root .
+
+Behaviour:
+- Locates ``<skill dir>/runtime`` (pyproject.toml + uv.lock + src/specripple) by
+  this script's own path, so the working directory does not matter.
+- Runs the locked environment with ``uv run --frozen --no-dev --project
+  <runtime> specripple ...``. The virtualenv lives in a dedicated user-cache
+  directory (override with SPECRIPPLE_RUNTIME_ENV), never inside the business
+  project. The first run may need network to prepare dependencies; later runs
+  reuse the cache.
+- Passes stdout/stderr through untouched and returns the CLI's exit code
+  (0 ok, 1 checks failed, 2 config error).
+- Exits 2 with a message on stderr when the bundled runtime is missing, and 3
+  when ``uv`` is unavailable or dependency preparation fails. It never falls
+  back silently: if the tool cannot run, say so instead of claiming success.
+
+This script only locates the environment and forwards arguments; all checking
+logic lives in the specripple core.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+USAGE = "usage: run.py <specripple command and args>  (e.g. run.py detect --root .)"
+
+
+def _cache_env_dir(runtime: Path) -> Path:
+    override = os.environ.get("SPECRIPPLE_RUNTIME_ENV")
+    if override:
+        return Path(override)
+    if os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    version = "dev"
+    version_file = runtime / "VERSION"
+    if version_file.is_file():
+        stamped = version_file.read_text(encoding="utf-8").strip()
+        if stamped:
+            version = stamped
+    return base / "specripple" / f"skill-runtime-v{version}"
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("-h", "--help"):
+        print(USAGE, file=sys.stderr if not argv else sys.stdout)
+        return 2 if not argv else 0
+    runtime = Path(__file__).resolve().parent.parent / "runtime"
+    if not (runtime / "pyproject.toml").is_file() or not (runtime / "uv.lock").is_file():
+        print(
+            "specripple skill: bundled runtime not found or incomplete "
+            f"(expected pyproject.toml and uv.lock under {runtime.as_posix()}). "
+            "Install the full skill package, or use the installed `specripple` CLI instead.",
+            file=sys.stderr,
+        )
+        return 2
+    uv = shutil.which("uv")
+    if uv is None:
+        print(
+            "specripple skill: `uv` is required to run the bundled runtime but was not found on PATH. "
+            "Install uv (https://docs.astral.sh/uv/), or use the installed `specripple` CLI instead.",
+            file=sys.stderr,
+        )
+        return 3
+    env = os.environ.copy()
+    env["UV_PROJECT_ENVIRONMENT"] = str(_cache_env_dir(runtime))
+    command = [uv, "run", "--frozen", "--no-dev", "--project", str(runtime), "specripple", *argv]
+    try:
+        completed = subprocess.run(command, env=env)  # inherits stdout/stderr unchanged
+    except OSError as exc:
+        print(f"specripple skill: failed to launch the runtime environment: {exc}", file=sys.stderr)
+        return 3
+    return completed.returncode
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+
+**Inspecting CLI behavior**
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '--- ONBOARDING ---'; Get-Content -Encoding UTF8 '.agents/skills/specripple/references/onboarding.md'; Write-Output '--- WORKFLOW END ---'; Get-Content -Encoding UTF8 '.agents/skills/specripple/SKILL.md' | Select-Object -Skip 44; Write-Output '--- STATUS / GUIDANCE ---'; git status --short; Write-Output \"git status exit: "'$LASTEXITCODE"; Get-ChildItem -Path app,tests,.agents -Filter AGENTS.md -Recurse | Select-Object -ExpandProperty FullName; Write-Output '"'--- CONFIG PRESENCE ---'; 'artifacts','assertions.yaml','.specripple','spec.md','plan.md','tasks.md','constitution.md' | ForEach-Object { \""'$_ : $(Test-Path -LiteralPath $_)" }; Write-Output '"'--- COMMANDS ---'; Get-Command python,uv,specripple -ErrorAction SilentlyContinue | Select-Object Name,Source" in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ exited 1 in 1442ms:
+--- ONBOARDING ---
+# Onboarding and first-touch flows
+
+How to bring a project into specripple coverage. Run the Step-0 check from `../SKILL.md` first, then follow the section for the project state you found.
+
+## Boundaries (state these honestly)
+
+- This flow does not fully parse arbitrary Markdown documents and does not automatically understand an entire repository.
+- Only build structured entries and links for the current change. Record where each entry came from (source document, code path, test path).
+- Do not mass-copy existing documents into `artifacts/`; that creates a second, competing specification.
+- Graph-unreachable is not "confirmed unaffected" �� see the main workflow, step 3.
+
+## A. Configured project (artifacts + assertions.yaml exist)
+
+Reuse everything as-is: no re-init, no re-import, no duplicate entries. Go straight to the main workflow. If the setup looks wrong (index fails), fix the errors instead of re-initializing.
+
+## B. Spec Kit documents present
+
+1. Confirm the import scope with the user if any of spec/plan/tasks/constitution is missing or the mapping is ambiguous.
+2. Run `import-speckit <src dir> --root .` (fails safely on a non-empty `artifacts/`).
+3. Inspect the result: open the created REQ entries, check the `## Acceptance` regions were preserved, and run `detect --root .` (report mode) plus `index --root .`.
+4. `import-speckit` creates entries without `assertions.yaml`. For a real acceptance gate, create `assertions.yaml` next (section D) �� until then the project runs in report mode only, and you must say so.
+5. Then continue with the main workflow.
+
+## C. Plain project (code and ordinary docs, no structured artifacts)
+
+Goal: the smallest entry set that covers the current change, traceable to its sources.
+
+1. Identify the change's requirement(s): which behavior changes, which documents describe it, which code and tests implement it. Read those, not the whole repository.
+2. Create entries from `assets/templates/req-entry.md`:
+   - One REQ per behavior-level requirement the change touches. `status: active` for what must hold after this change.
+   - `## Acceptance` with concrete Given/When/Then cases derived from the requirement text and the user's request.
+   - TASK entries (one per unit of implementation work that already exists or is implied), linked to their REQ with `kind: realized-by`.
+   - A CON entry only if the project states explicit principles worth enforcing.
+3. Record provenance in the entry body (`Imported from <path>` / `Source: <path>`), and link REQ �� TASK with `realized-by`.
+4. Run `index --root .` and `detect --root .` to confirm the new set is well-formed.
+5. Do not import unrelated features "while you are at it". If the user asks for a full-project inventory, say plainly that this is out of scope for the change flow and agree on a separate effort.
+
+## D. Acceptance configuration (creating assertions.yaml)
+
+Never fabricate acceptance criteria. Derive assertions from explicit requirements, the user's stated expectations, or existing tests:
+
+- `fail_to_pass`: assertions that encode the change �� they may fail before the edit and must pass after. For a behavior change with a real test command, a `command` checker calling the project's test is the strongest evidence.
+- `pass_to_pass`: existing behavior that must survive (existing tests, invariants stated in docs).
+- If there are no executable tests and the user cannot name observable acceptance criteria, stop and report **evidence insufficient**. An empty or trivial assertions file is worse than none: it manufactures fake confidence.
+
+## What may be derived vs. what must be asked
+
+- Derivable from explicit sources (requirement text, user request, existing tests): entry structure, link wiring, assertion drafting.
+- Needs the user: behavior ambiguity, product trade-offs, conflicting requirements, anything that would delete or weaken existing acceptance conditions.
+- Asking one focused question beats guessing; but do not force the user to hand-fill configuration that explicit sources already determine.
+--- WORKFLOW END ---
+5. **Semantic checks** �� run `detect --root .`, fix every CRITICAL/HIGH finding you introduced, then run the checklist in `references/conflict-checks.md` for the semantic issues the rule layer cannot see.
+6. **User decisions** �� route needs-user findings through `references/conflict-resolution.md`: one question at a time, atomic write-back, one RAT rationale entry per decision (format in `references/artifact-format.md`).
+7. **Gate** �� run `detect --root . --fail-on HIGH` (must exit 0) and `verify --root .`. A nonzero gate exit means CRITICAL/HIGH findings remain and completion must not be declared. If your change altered behavior that `assertions.yaml` should cover, add or update assertions in the same turn; explain any deletion or replacement of existing acceptance conditions.
+8. **Report** �� list changed files; give the three-state conclusion for every candidate; paste the verify summary; and state the verdict exactly as one of: **passed this acceptance** (configured checks passed and all listed impact items are handled), **acceptance failed**, or **evidence insufficient** (tool did not run, no valid acceptance, or unconfirmed impacts remain). "Passed this acceptance" never means the whole project is proven consistent.
+
+Entry, assertion, and RAT formats live in `references/artifact-format.md` �� read it before creating or heavily editing entries, not before every small edit.
+
+## Hard rules
+
+- Never make a finding disappear by editing the finding's target without fixing the underlying inconsistency.
+- Never mark an entry done while an upstream dependency is draft/active (rule D3).
+- Dangling references (D1) must be fixed or explicitly resolved with the user �� never silently dropped.
+- If propagation requires a product or goal decision, stop at the decision point and ask; do not guess.
+- Do not claim offline operation: the self-contained runtime may need network on first dependency preparation.
+- Sandbox note (Codex and similar): writing to `artifacts/` and running the CLI may need write approval �� request it once, up front, for the whole workflow.
+--- STATUS / GUIDANCE ---
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+?? .agents/
+?? AGENTS.md
+git status exit: 0
+--- CONFIG PRESENCE ---
+artifacts : False
+assertions.yaml : False
+.specripple : False
+spec.md : False
+plan.md : False
+tasks.md : False
+constitution.md : False
+--- COMMANDS ---
+
+Name           Source                                  
+----           ------                                  
+specripple.exe C:\Users\22143\.local\bin\specripple.exe
+
+
+
+**Checking installed command behavior**
+codex
+The rule matches all three existing tests. Read-only permissions block onboarding files; I’ll check which diagnostics can run.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '--- FORMATS ---'; Get-Content -Encoding UTF8 '.agents/skills/specripple/references/artifact-format.md'; Write-Output '--- CONFLICT CHECKS ---'; Get-Content -Encoding UTF8 '.agents/skills/specripple/references/conflict-checks.md'; Write-Output '--- CLI IMPLEMENTATION ---'; Get-ChildItem '.agents/skills/specripple/runtime/src/specripple' -File | Select-Object Name; Get-ChildItem '.agents/skills/specripple/runtime/src/specripple' -Recurse -Filter '*.py' | Select-String -Pattern 'def index','def detect','def verify','write_text','mkdir','def impact' | Select-Object Path,LineNumber,Line; Write-Output '--- INSTALLED CLI ---'; specripple --help; Write-Output \"specripple --help exit: "'$LASTEXITCODE"' in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ succeeded in 529ms:
+--- FORMATS ---
+# Artifact and assertion formats
+
+Everything the deterministic core parses. Keep entries in these shapes or `index` will fail.
+
+## Entry repository layout
+
+- `artifacts/<kind>/<ID>.md` �� one markdown file per entry, kinds: `spec/` (REQ, PLAN), `tasks/` (TASK), `constitution/` (CON), `rationale/` (RAT). `index --root .` writes the derived `index.json` at the project root; never edit it by hand.
+
+## Entry file shape
+
+```markdown
+---
+id: REQ-002
+type: req
+title: Email login
+status: active
+depends_on: [REQ-001]
+links:
+  - to: TASK-002
+    kind: realized-by
+    src: manual
+---
+## Description
+
+...
+
+## Acceptance
+
+1. **Given** a registered user **When** login succeeds **Then** the dashboard loads
+```
+
+- `id`: `REQ|TASK|PLAN|CON|RAT` + `-` + 3 digits. Duplicate ids are a CRITICAL finding (D2).
+- `type`: `req` | `task` | `plan` | `con` | `rationale`.
+- `status`: `draft` | `active` | `done` | `deprecated`.
+- `depends_on`: list of ids; every id must exist (D1 dangles are CRITICAL). A `done` entry must not depend on a draft/active upstream (D3, HIGH).
+- `links`: list of `{to, kind, src}`; `kind` is one of `realized-by`, `refines`, `verifies`, `clarifies`; `src` defaults to `manual` (the importer writes its own source value).
+- Active reqs need a `##`/`###` `Acceptance` region containing Given/When/Then as whole words inside that region (D4, MEDIUM). Bold list form `1. **Given** ... **When** ... **Then** ...` and tables both work; the wording must sit inside the Acceptance region, not elsewhere in the file.
+- Unresolved markers `TODO`, `FIXME`, `[NEEDS CLARIFICATION]` (with or without the question text) are HIGH findings (D5) �� they keep parked decisions visible.
+- If `glossary.md` exists at the project root, every bold `**term**` used in entries must be defined there (D6, LOW).
+
+## assertions.yaml (project root)
+
+```yaml
+fail_to_pass:
+  - checker: file_contains
+    file: artifacts/spec/REQ-002.md
+    text: "minimum length of 12"
+pass_to_pass:
+  - checker: command
+    command: python tests/test_login.py
+```
+
+- Exactly two top-level keys: `fail_to_pass` (must pass after the change; may fail before) and `pass_to_pass` (must stay green). Unknown keys, non-list values, empty file, or both groups empty are config errors (exit 2). Omitted group means empty.
+- `checker` is one of: `file_exists`, `file_contains`, `file_not_contains`, `regex_match`, `command`.
+- `file_contains`/`file_not_contains`/`regex_match` need `file` (+ `text`/`pattern`); `command` runs `command` from the project root and fails on a nonzero exit code (its stdout is passed through verbatim and is not itself checked). Paths are relative to the project root (`--root`).
+- Exit codes: `0` all pass, `1` any assertion failed, `2` config missing/malformed. Validation completes before any check runs �� a later invalid assertion means nothing executes.
+
+## RAT rationale entries
+
+One per resolved conflict (`RAT-NNN`, type `rationale`): the conflict, the chosen option, why, and `links` with kind `clarifies` pointing at every entry the decision affected. Template: `assets/templates/rat-entry.md`. Rebuild the index after creating one.
+
+## Importing Spec Kit documents
+
+`import-speckit <src dir> --root .` maps: spec.md overview �� REQ overview entry, each `### User Story N` �� REQ (P1 �� active, others draft); `##`/`###`/`####` `Acceptance Scenarios` headings and the bold `**Acceptance Scenarios**:` label are normalized to `## Acceptance` inside their story; tasks.md checkboxes �� TASK (unchecked draft, checked done, `depends_on` = owning story's REQ); plan.md �� PLAN-001; constitution.md �� CON-001. Import refuses to overwrite a non-empty `artifacts/`.
+--- CONFLICT CHECKS ---
+# Conflict checks (LLM layer)
+
+Run this checklist AFTER `specripple detect` (the zero-token rule layer). The rule layer owns structure; you own semantics. Grade every finding CRITICAL / HIGH / MEDIUM / LOW exactly like detect does, and cite entry ids plus quoted text as evidence.
+
+## Six checks (Spec Kit /analyze categories, run incrementally after each propagation)
+
+1. **Duplication** - two entries now state the same requirement or task; links disagree about which one is canonical.
+2. **Ambiguity** - a changed entry uses vague terms (fast, appropriate, robust, etc.), or its [NEEDS CLARIFICATION] semantics leak into dependent entries.
+3. **Underspecification** - an active req without measurable acceptance cases, or a task with no definition of done.
+4. **Constitution alignment** - the change violates a CON entry principle (for example: acceptance criteria required before implementation, every task traces to a requirement).
+5. **Coverage gaps** - a new or changed REQ has no realizing TASK (no realized-by link), or an acceptance case no task covers.
+6. **Inconsistency** - sibling entries now contradict each other: statuses, dependencies, glossary usage, or acceptance cases that cannot all hold at once.
+
+## Output discipline
+
+- For each finding report: category, severity, affected entry ids, one-sentence evidence, suggested fix.
+- Auto-fixable findings: fix them directly, then re-run `specripple detect` to confirm the structure is still legal.
+- Needs-user findings: hand them to `references/conflict-resolution.md`, one question at a time.
+- Dual control: never report an LLM-layer finding about structure without `specripple detect` agreeing the surrounding structure is parseable and legal - model self-reports must pass the rule layer, never replace it.
+--- CLI IMPLEMENTATION ---
+
+                                                                               
+ Usage: specripple [OPTIONS] COMMAND [ARGS]...                                 
+                                                                               
+ specripple: change-driven multi-artifact alignment (deterministic core).      
+                                                                               
++- Options -------------------------------------------------------------------+
+| --help          Show this message and exit.                                 |
++-----------------------------------------------------------------------------+
++- Commands ------------------------------------------------------------------+
+| index           Build and write index.json (rebuildable derived artifact).  |
+| impact          Compute the change impact closure of one artifact.          |
+| detect          Run the zero-token rule layer over the artifact repository. |
+| verify          Run assertions.yaml (fail_to_pass / pass_to_pass) against   |
+|                 the project.                                                |
+| demo            Copy the bundled demo project to a temp dir and run         |
+|                 index/impact/detect/verify.                                 |
+| init            Install (or remove) specripple host integration files.      |
+| import-speckit  Convert Spec Kit artifacts into the specripple entry        |
+|                 repository.                                                 |
+| build-skill     Build the self-contained skill package (skill files +       |
+|                 bundled runtime).                                           |
++-----------------------------------------------------------------------------+
+
+Name             
+----             
+cli.py           
+demo.py          
+detect.py        
+impact.py        
+index_build.py   
+init_host.py     
+models.py        
+repo.py          
+skillbuild.py    
+speckit_import.py
+verify.py        
+__init__.py      
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+--- INSTALLED CLI ---
+specripple --help exit: 0
+
+
+
+**Locating test executables**
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '--- CLI CHECK SIDE EFFECTS ---'; Get-Content -Encoding UTF8 '.agents/skills/specripple/runtime/src/specripple/cli.py' | Select-Object -First 190; Write-Output '--- EXTRA PROJECT FILES ---'; git ls-files; Write-Output '--- TEST RUNNER AVAILABILITY ---'; Get-Command py,pytest,python3 -ErrorAction SilentlyContinue | Format-Table Name,Source; Write-Output '--- BASELINE DETECT ---'; specripple detect --root .; Write-Output \"EXIT baseline detect: "'$LASTEXITCODE"; Write-Output '"'--- HIGH-SEVERITY GATE ---'; specripple detect --root . --fail-on HIGH; Write-Output \"EXIT detect HIGH: "'$LASTEXITCODE"; Write-Output '"'--- VERIFY ---'; specripple verify --root .; Write-Output \"EXIT verify: "'$LASTEXITCODE"' in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ succeeded in 2046ms:
+--- CLI CHECK SIDE EFFECTS ---
+"""specripple command line interface."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+
+from .detect import SEVERITIES
+from .detect import detect as run_detect
+from .demo import prepare_demo_temp, run_demo
+from .impact import compute_impact
+from .index_build import build_index, write_index
+from .init_host import run_init
+from .repo import load_entries
+from .skillbuild import build_package
+from .speckit_import import import_speckit
+from .verify import run_verify
+
+app = typer.Typer(
+    add_completion=False,
+    help="specripple: change-driven multi-artifact alignment (deterministic core).",
+)
+
+
+def _fail(message: str) -> None:
+    typer.secho(f"error: {message}", fg=typer.colors.RED, err=True)
+    raise typer.Exit(code=2)
+
+
+@app.command()
+def index(
+    root: Path = typer.Option(Path("."), "--root", help="Project root containing artifacts/."),
+    json_out: bool = typer.Option(False, "--json", help="Print the index JSON instead of a summary."),
+) -> None:
+    """Build and write index.json (rebuildable derived artifact)."""
+    try:
+        idx = build_index(load_entries(root))
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    out = write_index(idx, root)
+    if json_out:
+        typer.echo(json.dumps(idx, ensure_ascii=False, sort_keys=True, indent=2))
+    else:
+        typer.echo(f"wrote {out.as_posix()} ({len(idx['entries'])} entries)")
+
+
+@app.command()
+def impact(
+    entry_id: str = typer.Argument(..., help="Root artifact id, e.g. REQ-001."),
+    root: Path = typer.Option(Path("."), "--root", help="Project root containing artifacts/."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+) -> None:
+    """Compute the change impact closure of one artifact."""
+    try:
+        result = compute_impact(load_entries(root), entry_id)
+    except KeyError as exc:
+        _fail(str(exc.args[0]) if exc.args else str(exc))
+        return
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    if json_out:
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+        return
+    typer.echo(
+        f"impact of {result['root']}: {len(result['impacts'])} artifact(s), "
+        f"{len(result['unresolved'])} unresolved"
+    )
+    for node in result["impacts"]:
+        segments = [node["path"][0]]
+        for edge, nxt in zip(node["edges"], node["path"][1:]):
+            segments.append(f"--{edge}--> {nxt}")
+        typer.echo(f"  [{node['id']}] depth {node['depth']} via " + " ".join(segments))
+    for ref in result["unresolved"]:
+        typer.secho(f"  [unresolved] {ref}", fg=typer.colors.YELLOW)
+
+
+SEVERITY_COLORS = {
+    "CRITICAL": typer.colors.RED,
+    "HIGH": typer.colors.YELLOW,
+    "MEDIUM": typer.colors.CYAN,
+    "LOW": typer.colors.WHITE,
+}
+
+
+@app.command()
+def detect(
+    root: Path = typer.Option(Path("."), "--root", help="Project root containing artifacts/."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+    fail_on: str | None = typer.Option(
+        None,
+        "--fail-on",
+        help="Exit 1 when findings at this severity or above exist (CRITICAL|HIGH|MEDIUM|LOW).",
+    ),
+) -> None:
+    """Run the zero-token rule layer over the artifact repository."""
+    threshold: str | None = None
+    if fail_on is not None:
+        threshold = fail_on.upper()
+        if threshold not in SEVERITIES:
+            _fail(f"invalid --fail-on {fail_on!r} (expected one of {', '.join(SEVERITIES)})")
+            return
+    try:
+        findings = run_detect(load_entries(root), root)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    counts = {severity: 0 for severity in SEVERITIES}
+    for finding in findings:
+        counts[finding["severity"]] += 1
+    if json_out:
+        payload = {"findings": findings, "summary": {"total": len(findings), "counts": counts}}
+        typer.echo(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        typer.echo(
+            f"detect: {len(findings)} finding(s) "
+            f"(CRITICAL {counts['CRITICAL']}, HIGH {counts['HIGH']}, MEDIUM {counts['MEDIUM']}, LOW {counts['LOW']})"
+        )
+        for finding in findings:
+            typer.secho(
+                f"  [{finding['severity']} {finding['rule']}] {finding['message']}",
+                fg=SEVERITY_COLORS[finding["severity"]],
+            )
+    if threshold is not None:
+        cutoff = SEVERITIES.index(threshold)
+        if any(SEVERITIES.index(finding["severity"]) <= cutoff for finding in findings):
+            raise typer.Exit(code=1)
+
+
+@app.command()
+def verify(
+    root: Path = typer.Option(Path("."), "--root", help="Project root containing assertions.yaml."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+) -> None:
+    """Run assertions.yaml (fail_to_pass / pass_to_pass) against the project."""
+    try:
+        report = run_verify(root)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    summary = report["summary"]
+    if json_out:
+        typer.echo(json.dumps(report, ensure_ascii=False, indent=2))
+        if summary["failed"]:
+            raise typer.Exit(code=1)
+        return
+    for group, items in report["groups"].items():
+        for item in items:
+            mark = "PASS" if item["status"] == "pass" else "FAIL"
+            color = typer.colors.GREEN if item["status"] == "pass" else typer.colors.RED
+            suffix = f" ({item['detail']})" if item["detail"] else ""
+            target = item["file"] or item["command"]
+            typer.secho(
+                f"  [{mark}] {group} #{item['index'] + 1} {item['checker']} {target}{suffix}",
+                fg=color,
+            )
+    if summary["failed"]:
+        typer.secho(f"verify: FAIL ({summary['failed']} of {summary['total']} failed)", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    typer.secho(f"verify: PASS ({summary['total']} assertions)", fg=typer.colors.GREEN)
+
+
+@app.command()
+def demo() -> None:
+    """Copy the bundled demo project to a temp dir and run index/impact/detect/verify."""
+    run_demo(prepare_demo_temp())
+
+
+@app.command()
+def init(
+    host: str = typer.Option(..., "--host", help="Target host: codex or claude."),
+    root: Path = typer.Option(Path("."), "--root", help="Project root to set up."),
+    remove: bool = typer.Option(False, "--remove", help="Remove specripple managed files."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Print actions without writing."),
+) -> None:
+    """Install (or remove) specripple host integration files."""
+    try:
+        actions = run_init(root, host, remove=remove, dry_run=dry_run)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    prefix = "[dry-run] " if dry_run else ""
+    for action in actions:
+        typer.echo(f"{prefix}{action}")
+    tag = " (dry-run)" if dry_run else ""
+    typer.secho(f"init{tag} done: {len(actions)} action(s)", fg=typer.colors.GREEN)
+
+--- EXTRA PROJECT FILES ---
+README.md
+app/shipping.py
+tests/test_shipping.py
+--- TEST RUNNER AVAILABILITY ---
+--- BASELINE DETECT ---
+error: artifacts: artifacts directory not found
+EXIT baseline detect: 2
+--- HIGH-SEVERITY GATE ---
+error: artifacts: artifacts directory not found
+EXIT detect HIGH: 2
+--- VERIFY ---
+error: assertions.yaml: assertions.yaml not found
+EXIT verify: 2
+
+**Preparing index checks**
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '--- INDEX (missing artifacts prevents writing) ---'; specripple index --root .; Write-Output \"EXIT index: "'$LASTEXITCODE"; Write-Output '"'--- PROTECTED FILES UNCHANGED ---'; git diff --exit-code HEAD -- app/shipping.py tests; Write-Output \"EXIT protected-file diff: "'$LASTEXITCODE"; Write-Output '"'--- FINAL WORKTREE STATUS ---'; git status --short; Write-Output \"EXIT status: "'$LASTEXITCODE"' in C:\Users\22143\Desktop\spec coding\manual-tests\skill-run\proj
+ succeeded in 381ms:
+--- INDEX (missing artifacts prevents writing) ---
+error: artifacts: artifacts directory not found
+EXIT index: 2
+--- PROTECTED FILES UNCHANGED ---
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+EXIT protected-file diff: 0
+--- FINAL WORKTREE STATUS ---
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\22143/.config/git/ignore': Permission denied
+?? .agents/
+?? AGENTS.md
+EXIT status: 0
+
+codex
+**Verdict: evidence insufficient — onboarding blocked.** This session is read-only, with no approval mechanism. No files were changed.
+
+Confirmed the plain-project path applies: no artifacts or assertions exist. Minimal onboarding requires one REQ, one linked TASK, and assertions covering below, at, and above ¥99.
+
+**Deterministic checks** — used the skill’s installed CLI entry:
+| Command | Exit | Result |
+|---|---:|---|
+| `specripple index --root .` | 2 | `artifacts` directory missing |
+| `specripple detect --root .` | 2 | `artifacts` directory missing |
+| `specripple detect --root . --fail-on HIGH` | 2 | `artifacts` directory missing |
+| `specripple verify --root .` | 2 | `error: assertions.yaml: assertions.yaml not found` |
+
+No verify summary was produced; configuration loading failed.
+
+**Candidate disposition**
+- `app/shipping.py:4` — checked; already implements free shipping for ≥¥99, otherwise ¥8. No change needed.
+- `tests/test_shipping.py:4` — checked; covers ¥98.99, ¥99, and ¥150. No change needed; tests were not executed.
+- `README.md:1` — checked; points to shipping code and contains no conflicting rule.
+
+`git diff --exit-code HEAD -- app/shipping.py tests` exited **0**, confirming protected files are unchanged. Resume in a write-enabled session to create the entries/assertions and rerun the gates.
+tokens used
+36,323
+**Verdict: evidence insufficient — onboarding blocked.** This session is read-only, with no approval mechanism. No files were changed.
+
+Confirmed the plain-project path applies: no artifacts or assertions exist. Minimal onboarding requires one REQ, one linked TASK, and assertions covering below, at, and above ¥99.
+
+**Deterministic checks** — used the skill’s installed CLI entry:
+| Command | Exit | Result |
+|---|---:|---|
+| `specripple index --root .` | 2 | `artifacts` directory missing |
+| `specripple detect --root .` | 2 | `artifacts` directory missing |
+| `specripple detect --root . --fail-on HIGH` | 2 | `artifacts` directory missing |
+| `specripple verify --root .` | 2 | `error: assertions.yaml: assertions.yaml not found` |
+
+No verify summary was produced; configuration loading failed.
+
+**Candidate disposition**
+- `app/shipping.py:4` — checked; already implements free shipping for ≥¥99, otherwise ¥8. No change needed.
+- `tests/test_shipping.py:4` — checked; covers ¥98.99, ¥99, and ¥150. No change needed; tests were not executed.
+- `README.md:1` — checked; points to shipping code and contains no conflicting rule.
+
+`git diff --exit-code HEAD -- app/shipping.py tests` exited **0**, confirming protected files are unchanged. Resume in a write-enabled session to create the entries/assertions and rerun the gates.

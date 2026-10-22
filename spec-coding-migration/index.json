@@ -1,0 +1,168 @@
+{
+  "adjacency": {
+    "CON-001": [],
+    "RAT-001": [
+      "REQ-001",
+      "REQ-002"
+    ],
+    "REQ-001": [
+      "TASK-001",
+      "TASK-005",
+      "TASK-006"
+    ],
+    "REQ-002": [
+      "TASK-002"
+    ],
+    "REQ-003": [
+      "TASK-003"
+    ],
+    "REQ-004": [
+      "TASK-004"
+    ],
+    "REQ-005": [
+      "TASK-007"
+    ],
+    "REQ-006": [
+      "TASK-008"
+    ],
+    "TASK-001": [],
+    "TASK-002": [],
+    "TASK-003": [],
+    "TASK-004": [],
+    "TASK-005": [],
+    "TASK-006": [],
+    "TASK-007": [],
+    "TASK-008": []
+  },
+  "entries": [
+    {
+      "id": "CON-001",
+      "path": "artifacts/constitution/CON-001.md",
+      "status": "active",
+      "summary": "1. 任何完成宣告必须附可重跑的命令与退出码；未运行的检查不得写成通过，也不得用记录值冒充",
+      "title": "核对与对齐的证据纪律",
+      "type": "con"
+    },
+    {
+      "id": "RAT-001",
+      "path": "artifacts/rationale/RAT-001.md",
+      "status": "done",
+      "summary": "Conflict: CHANGELOG 声称存在 git tag v0.2.0，README、migration、architecture 三处指向 GitHub",
+      "title": "假标签与不存在的 release 指引按改文档表述处理",
+      "type": "rationale"
+    },
+    {
+      "id": "REQ-001",
+      "path": "artifacts/spec/REQ-001.md",
+      "status": "active",
+      "summary": "开发方向文档中关于 git 标签、release 产物与推送状态的表述必须与仓库实际状态一致，",
+      "title": "发版事实类文档表述与仓库真值一致",
+      "type": "req"
+    },
+    {
+      "id": "REQ-002",
+      "path": "artifacts/spec/REQ-002.md",
+      "status": "active",
+      "summary": "待办清单里长期挂着已完成项会让后续排期误判工作量。2026-10-09 核对：roadmap 近期表把",
+      "title": "已完成的分发卫生项必须从待办中销账",
+      "type": "req"
+    },
+    {
+      "id": "REQ-003",
+      "path": "artifacts/spec/REQ-003.md",
+      "status": "active",
+      "summary": "两处索引文档仍把 `README.zh-CN.md` 列为当前维护文档之一，而仓库在提交 c9d5c5a 已收敛为",
+      "title": "当前有效文档清单与实际文件名一致",
+      "type": "req"
+    },
+    {
+      "id": "REQ-004",
+      "path": "artifacts/spec/REQ-004.md",
+      "status": "active",
+      "summary": "本次核对得到的实现侧事实必须能被同一命令重复跑出同一退出码，而不是停留在一次性叙述。",
+      "title": "核对结论可重跑取证",
+      "type": "req"
+    },
+    {
+      "id": "REQ-005",
+      "path": "artifacts/spec/REQ-005.md",
+      "status": "active",
+      "summary": "本轮核对产生的两个产品级缺口只写在对话里会丢：它们必须落进 align-kit 的计划文档，",
+      "title": "核对暴露的产品缺口进入计划文档",
+      "type": "req"
+    },
+    {
+      "id": "REQ-006",
+      "path": "artifacts/spec/REQ-006.md",
+      "status": "active",
+      "summary": "归档目录 README 原先声明四份正文\"字节级原样拷贝（sha256 与原件一致）\"。2026-10-09 复算发现",
+      "title": "归档完整性声明可机器复核",
+      "type": "req"
+    },
+    {
+      "id": "TASK-001",
+      "path": "artifacts/tasks/TASK-001.md",
+      "status": "done",
+      "summary": "按 RAT-001 裁决改写表述，不动仓库真值：CHANGELOG.md 的 v0.2.0 段去掉不存在的 \"git tag v0.2.0\"，",
+      "title": "改写 CHANGELOG 与三处取包指引的发版表述",
+      "type": "task"
+    },
+    {
+      "id": "TASK-002",
+      "path": "artifacts/tasks/TASK-002.md",
+      "status": "done",
+      "summary": "docs/roadmap.md 近期表把无遥测声明标为已完成并给出出处（README.md 末段），docs/development-plan.md",
+      "title": "销账已完成项并保留未完成项",
+      "type": "task"
+    },
+    {
+      "id": "TASK-003",
+      "path": "artifacts/tasks/TASK-003.md",
+      "status": "done",
+      "summary": "align-kit/docs/archive/pre-skill-product/README.md 与 开发实现/README.md 都把当前维护文档写成",
+      "title": "修正两处文档清单中的 README 文件名",
+      "type": "task"
+    },
+    {
+      "id": "TASK-004",
+      "path": "artifacts/tasks/TASK-004.md",
+      "status": "done",
+      "summary": "`Desktop\\spec coding` 此前无 artifacts/、无 assertions.yaml、非 git 仓，文档一致性没有机器门禁。",
+      "title": "为本目录建立最小验收配置",
+      "type": "task"
+    },
+    {
+      "id": "TASK-005",
+      "path": "artifacts/tasks/TASK-005.md",
+      "status": "done",
+      "summary": "图上不可达但按关键词补入的候选：`align-kit/docs/archive/pre-skill-product/对齐层-开发执行计划.md:79`",
+      "title": "在归档索引层标注历史提交计数误差（不改归档原文）",
+      "type": "task"
+    },
+    {
+      "id": "TASK-006",
+      "path": "artifacts/tasks/TASK-006.md",
+      "status": "done",
+      "summary": "README 的取包表述改对后，`align-kit/dist/` 里 09-20 构建的技能包仍是旧快照：实测",
+      "title": "重建技能包并机器核对分发副本与仓库 README 一致",
+      "type": "task"
+    },
+    {
+      "id": "TASK-007",
+      "path": "artifacts/tasks/TASK-007.md",
+      "status": "done",
+      "summary": "只在本机加了外部核对脚本不算闭环——别人检出仓库时看不到这个坑。本次把缺口写进",
+      "title": "把分发副本门禁缺口登记进两份计划文档",
+      "type": "task"
+    },
+    {
+      "id": "TASK-008",
+      "path": "artifacts/tasks/TASK-008.md",
+      "status": "done",
+      "summary": "新建 `align-kit/docs/archive/pre-skill-product/CHECKSUMS.sha256`（四份正文的完整 sha256 + 注释头），",
+      "title": "落基线哈希清单与复算脚本，改写归档完整性口径",
+      "type": "task"
+    }
+  ],
+  "schema_version": 1
+}

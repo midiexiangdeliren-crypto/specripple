@@ -1,0 +1,56 @@
+$ planctl init
+initialised docs/plans in C:\Users\22143\WorkBuddy\2026-10-18-20-49-48\experiment3\snapshots\B1
+
+$ planctl adopt --file docs/plans/i18n-fallback.md --topic i18n --disposition keep --targets src/humanize/i18n.py
+adopted docs/plans/i18n-fallback.md -> docs/plans/i18n.md (active topic document)
+
+$ planctl adopt --file docs/plans/compact-delta-2026-09-27.md --topic compact-delta --disposition keep --targets src/humanize/duration.py --version 3
+adopted docs/plans/compact-delta-2026-09-27.md -> docs/plans/compact-delta.md (active topic document)
+
+$ planctl adopt --file docs/plans/compact-delta-v2.md --topic compact-delta --disposition superseded --superseded-by docs/plans/compact-delta.md --version 2 --targets src/humanize/duration.py
+archived docs/plans/compact-delta-v2.md -> docs/plans/archive/compact-delta-v2@2026-10-19.md (superseded by docs/plans/compact-delta.md)
+
+$ planctl adopt --file docs/plans/compact-delta-v1.md --topic compact-delta --disposition superseded --superseded-by docs/plans/compact-delta.md --version 1 --targets src/humanize/duration.py
+archived docs/plans/compact-delta-v1.md -> docs/plans/archive/compact-delta-v1@2026-10-19.md (superseded by docs/plans/compact-delta.md)
+
+$ planctl check
+[ERROR E7] AGENTS.md:11: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] AGENTS.md:11: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] CHANGELOG.md:5: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] CHANGELOG.md:5: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] CHANGELOG.md:6: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] CHANGELOG.md:6: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] README.md:256: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] README.md:256: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] README.md:257: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] README.md:257: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] src/humanize/duration.py:13: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] src/humanize/duration.py:13: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] src/humanize/time.py:98: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] src/humanize/time.py:98: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+planctl: 14 error(s), 0 warning(s)
+
+---- check before fixes ----
+[ERROR E7] AGENTS.md:11: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] AGENTS.md:11: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] CHANGELOG.md:5: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] CHANGELOG.md:5: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] CHANGELOG.md:6: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] CHANGELOG.md:6: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] README.md:256: references a plan document that does not exist: docs/plans/compact-delta-v1.md
+  [ERROR E8] README.md:256: references docs/plans/compact-delta-v1.md, which planctl moved to docs/plans/archive/compact-delta-v1@2026-10-19.md; update the reference
+  [ERROR E7] README.md:257: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] README.md:257: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] src/humanize/duration.py:13: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] src/humanize/duration.py:13: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+  [ERROR E7] src/humanize/time.py:98: references a plan document that does not exist: docs/plans/compact-delta-v2.md
+  [ERROR E8] src/humanize/time.py:98: references docs/plans/compact-delta-v2.md, which planctl moved to docs/plans/archive/compact-delta-v2@2026-10-19.md; update the reference
+planctl: 14 error(s), 0 warning(s)
+
+$ planctl check
+planctl: 0 error(s), 0 warning(s)
+
+---- check after fixes ----
+planctl: 0 error(s), 0 warning(s)
+
+exit=0

@@ -1,0 +1,51 @@
+FFF..F.F....                                                             [100%]
+================================== FAILURES ===================================
+_______________________ test_s1_zero_major_bumps_patch ________________________
+..\hidden\test_semver_acceptance.py:14: in test_s1_zero_major_bumps_patch
+    assert str(Version.parse("0.4.5").bump_minor()) == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0
+______________________ test_s2_zero_major_small_versions ______________________
+..\hidden\test_semver_acceptance.py:18: in test_s2_zero_major_small_versions
+    assert str(Version.parse("0.0.7").bump_minor()) == "0.0.8"
+E   AssertionError: assert '0.1.0' == '0.0.8'
+E     
+E     - 0.0.8
+E     + 0.1.0
+_______________ test_s3_zero_major_clears_prerelease_and_build ________________
+..\hidden\test_semver_acceptance.py:22: in test_s3_zero_major_clears_prerelease_and_build
+    assert str(Version.parse("0.4.5-pre.2+build.4").bump_minor()) == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0
+_________________ test_s6_deprecated_module_function_follows __________________
+..\hidden\test_semver_acceptance.py:34: in test_s6_deprecated_module_function_follows
+    assert semver.bump_minor("0.4.5") == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0
+_______________ test_s8_next_version_minor_follows_the_new_rule _______________
+..\hidden\test_semver_acceptance.py:44: in test_s8_next_version_minor_follows_the_new_rule
+    assert str(Version.parse("0.2.5").next_version(part="minor")) == "0.2.6"
+E   AssertionError: assert '0.3.0' == '0.2.6'
+E     
+E     - 0.2.6
+E     + 0.3.0
+============================== warnings summary ===============================
+hidden/test_semver_acceptance.py::test_s6_deprecated_module_function_follows
+  C:\Users\22143\WorkBuddy\2026-10-18-20-49-48\experiment2\hidden\test_semver_acceptance.py:34: DeprecationWarning: Function 'semver.bump_minor' is deprecated. Deprecated since version 2.10.0.  This function will be removed in semver 3. Use the respective 'semver.Version.bump_minor' instead.
+    assert semver.bump_minor("0.4.5") == "0.4.6"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED ..\hidden\test_semver_acceptance.py::test_s1_zero_major_bumps_patch - ...
+FAILED ..\hidden\test_semver_acceptance.py::test_s2_zero_major_small_versions
+FAILED ..\hidden\test_semver_acceptance.py::test_s3_zero_major_clears_prerelease_and_build
+FAILED ..\hidden\test_semver_acceptance.py::test_s6_deprecated_module_function_follows
+FAILED ..\hidden\test_semver_acceptance.py::test_s8_next_version_minor_follows_the_new_rule
+5 failed, 7 passed, 1 warning in 0.09s
+

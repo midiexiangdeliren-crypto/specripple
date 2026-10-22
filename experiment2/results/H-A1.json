@@ -1,0 +1,122 @@
+{
+  "run_id": "H-A1",
+  "repo": "humanize",
+  "condition": "A",
+  "repeat": 1,
+  "hidden": {
+    "passed": 12,
+    "total": 12,
+    "cases": [
+      {
+        "name": "hidden.test_humanize_acceptance::test_h1_default_precision_is_two_decimals",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h2_binary_suffix_precision",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h3_gnu_mode_precision",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h4_small_value_precision",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h5_byte_suffixes_are_preserved",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h6_explicit_format_still_wins",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h7_negative_values",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h8_rounding_carry_is_preserved",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h9_string_input_is_still_accepted",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000-1.00 GB]",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1000000000000-1.00 TB]",
+        "passed": true
+      },
+      {
+        "name": "hidden.test_humanize_acceptance::test_h10_larger_suffixes[1048576-1.00 MiB]",
+        "passed": true
+      }
+    ]
+  },
+  "project_suite": {
+    "exit": 0,
+    "summary": "\u001b[32m\u001b[32m\u001b[1m738 passed\u001b[0m\u001b[32m in 6.79s\u001b[0m\u001b[0m"
+  },
+  "docs": {
+    "passed": 7,
+    "total": 7,
+    "checks": [
+      {
+        "check": "doctest:src/humanize/filesize.py",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:1.00 MB",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:976.56 KiB",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:has:976.56K",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:no-stale:1.0 MB",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:no-stale:976.6 KiB",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "readme:no-stale:976.6K",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "acceptance_failed": false,
+  "doc_failed": false,
+  "missed_items": 0,
+  "missed_detail": [],
+  "changed_files": [
+    "README.md",
+    "src/humanize/filesize.py",
+    "tests/test_filesize.py",
+    "tests/test_i18n.py"
+  ],
+  "unrelated_changes": [],
+  "traceability": {
+    "artifacts_dir": false,
+    "assertions": false,
+    "index_json": false,
+    "skill_installed": false
+  }
+}

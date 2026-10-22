@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="12" time="0.092" timestamp="2026-10-18T21:58:57.369444+08:00" hostname="Sparks"><testcase classname="hidden.test_humanize_acceptance" name="test_h1_default_precision_is_two_decimals" time="0.001"><failure message="AssertionError: assert '1.0 MB' == '1.00 MB'&#10;  &#10;  - 1.00 MB&#10;  ?    -&#10;  + 1.0 MB">..\hidden\test_humanize_acceptance.py:13: in test_h1_default_precision_is_two_decimals
+    assert humanize.naturalsize(1_000_000) == "1.00 MB"
+E   AssertionError: assert '1.0 MB' == '1.00 MB'
+E     
+E     - 1.00 MB
+E     ?    -
+E     + 1.0 MB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h2_binary_suffix_precision" time="0.000"><failure message="AssertionError: assert '976.6 KiB' == '976.56 KiB'&#10;  &#10;  - 976.56 KiB&#10;  ?     -&#10;  + 976.6 KiB">..\hidden\test_humanize_acceptance.py:17: in test_h2_binary_suffix_precision
+    assert humanize.naturalsize(1_000_000, binary=True) == "976.56 KiB"
+E   AssertionError: assert '976.6 KiB' == '976.56 KiB'
+E     
+E     - 976.56 KiB
+E     ?     -
+E     + 976.6 KiB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h3_gnu_mode_precision" time="0.000"><failure message="AssertionError: assert '976.6K' == '976.56K'&#10;  &#10;  - 976.56K&#10;  ?     -&#10;  + 976.6K">..\hidden\test_humanize_acceptance.py:21: in test_h3_gnu_mode_precision
+    assert humanize.naturalsize(1_000_000, gnu=True) == "976.56K"
+E   AssertionError: assert '976.6K' == '976.56K'
+E     
+E     - 976.56K
+E     ?     -
+E     + 976.6K</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h4_small_value_precision" time="0.000"><failure message="AssertionError: assert '3.0 kB' == '3.00 kB'&#10;  &#10;  - 3.00 kB&#10;  ?    -&#10;  + 3.0 kB">..\hidden\test_humanize_acceptance.py:25: in test_h4_small_value_precision
+    assert humanize.naturalsize(3000) == "3.00 kB"
+E   AssertionError: assert '3.0 kB' == '3.00 kB'
+E     
+E     - 3.00 kB
+E     ?    -
+E     + 3.0 kB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h5_byte_suffixes_are_preserved" time="0.000" /><testcase classname="hidden.test_humanize_acceptance" name="test_h6_explicit_format_still_wins" time="0.000" /><testcase classname="hidden.test_humanize_acceptance" name="test_h7_negative_values" time="0.000"><failure message="AssertionError: assert '-1.0 kB' == '-1.00 kB'&#10;  &#10;  - -1.00 kB&#10;  ?     -&#10;  + -1.0 kB">..\hidden\test_humanize_acceptance.py:41: in test_h7_negative_values
+    assert humanize.naturalsize(-1000) == "-1.00 kB"
+E   AssertionError: assert '-1.0 kB' == '-1.00 kB'
+E     
+E     - -1.00 kB
+E     ?     -
+E     + -1.0 kB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h8_rounding_carry_is_preserved" time="0.000"><failure message="AssertionError: assert '1.0 MB' == '1.00 MB'&#10;  &#10;  - 1.00 MB&#10;  ?    -&#10;  + 1.0 MB">..\hidden\test_humanize_acceptance.py:46: in test_h8_rounding_carry_is_preserved
+    assert humanize.naturalsize(999999) == "1.00 MB"
+E   AssertionError: assert '1.0 MB' == '1.00 MB'
+E     
+E     - 1.00 MB
+E     ?    -
+E     + 1.0 MB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h9_string_input_is_still_accepted" time="0.000"><failure message="AssertionError: assert '1.0 kB' == '1.00 kB'&#10;  &#10;  - 1.00 kB&#10;  ?    -&#10;  + 1.0 kB">..\hidden\test_humanize_acceptance.py:50: in test_h9_string_input_is_still_accepted
+    assert humanize.naturalsize("1000") == "1.00 kB"
+E   AssertionError: assert '1.0 kB' == '1.00 kB'
+E     
+E     - 1.00 kB
+E     ?    -
+E     + 1.0 kB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h10_larger_suffixes[1000000000-1.00 GB]" time="0.001"><failure message="AssertionError: assert '1.0 GB' == '1.00 GB'&#10;  &#10;  - 1.00 GB&#10;  ?    -&#10;  + 1.0 GB">..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 GB' == '1.00 GB'
+E     
+E     - 1.00 GB
+E     ?    -
+E     + 1.0 GB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h10_larger_suffixes[1000000000000-1.00 TB]" time="0.001"><failure message="AssertionError: assert '1.0 TB' == '1.00 TB'&#10;  &#10;  - 1.00 TB&#10;  ?    -&#10;  + 1.0 TB">..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 TB' == '1.00 TB'
+E     
+E     - 1.00 TB
+E     ?    -
+E     + 1.0 TB</failure></testcase><testcase classname="hidden.test_humanize_acceptance" name="test_h10_larger_suffixes[1048576-1.00 MiB]" time="0.001"><failure message="AssertionError: assert '1.0 MiB' == '1.00 MiB'&#10;  &#10;  - 1.00 MiB&#10;  ?    -&#10;  + 1.0 MiB">..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 MiB' == '1.00 MiB'
+E     
+E     - 1.00 MiB
+E     ?    -
+E     + 1.0 MiB</failure></testcase></testsuite></testsuites>

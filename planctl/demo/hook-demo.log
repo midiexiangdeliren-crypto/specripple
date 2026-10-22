@@ -1,0 +1,40 @@
+repo: repo (copy of demo/after, starts clean)
+
+1. first stop, clean repo                    allow  baseline created, empty
+2. stop again, nothing changed               allow  
+3. agent ignored the archive move            BLOCK  new E6 -> blocked
+    | planctl gate: this turn introduced 1 new plan-document inconsistency (pre-existing debt is baselined and ignored).
+    | - [E6] NOTES.md:1 references archived document docs/plans/archive/T-2026-10-18-align-code.md (topic 'refund'); point at the active document instead
+    |     fix: 活跃文件引用了 archive 下的旧文档，改指活跃版本；若确属历史记录，行尾加 <!-- planctl:allow 原因 -->
+    | Fix these before stopping: point references at the active document, add the missing
+    | frontmatter, or close/adopt the plan with planctl. Then run `planctl check` until it
+    | reports 0 error. Do not edit .planctl-hook/baseline.json to get past this gate.
+4. still not fixed                           BLOCK  2nd block
+    | planctl gate: this turn introduced 1 new plan-document inconsistency (pre-existing debt is baselined and ignored).
+    | - [E6] NOTES.md:1 references archived document docs/plans/archive/T-2026-10-18-align-code.md (topic 'refund'); point at the active document instead
+    |     fix: 活跃文件引用了 archive 下的旧文档，改指活跃版本；若确属历史记录，行尾加 <!-- planctl:allow 原因 -->
+    | Fix these before stopping: point references at the active document, add the missing
+    | frontmatter, or close/adopt the plan with planctl. Then run `planctl check` until it
+    | reports 0 error. Do not edit .planctl-hook/baseline.json to get past this gate.
+5. still not fixed                           BLOCK  3rd block
+    | planctl gate: this turn introduced 1 new plan-document inconsistency (pre-existing debt is baselined and ignored).
+    | - [E6] NOTES.md:1 references archived document docs/plans/archive/T-2026-10-18-align-code.md (topic 'refund'); point at the active document instead
+    |     fix: 活跃文件引用了 archive 下的旧文档，改指活跃版本；若确属历史记录，行尾加 <!-- planctl:allow 原因 -->
+    | Fix these before stopping: point references at the active document, add the missing
+    | frontmatter, or close/adopt the plan with planctl. Then run `planctl check` until it
+    | reports 0 error. Do not edit .planctl-hook/baseline.json to get past this gate.
+6. budget exhausted                          allow  released, record written
+
+    .planctl-hook/OPEN.md exists: True
+
+7. now a competent agent fixes the reference
+   stop after the fix                        allow  
+
+8. someone breaks the same reference again
+   reintroduced                              BLOCK  still blocks (ratchet)
+    | planctl gate: this turn introduced 1 new plan-document inconsistency (pre-existing debt is baselined and ignored).
+    | - [E6] NOTES.md:1 references archived document docs/plans/archive/T-2026-10-18-align-code.md (topic 'refund'); point at the active document instead
+    |     fix: 活跃文件引用了 archive 下的旧文档，改指活跃版本；若确属历史记录，行尾加 <!-- planctl:allow 原因 -->
+    | Fix these before stopping: point references at the active document, add the missing
+    | frontmatter, or close/adopt the plan with planctl. Then run `planctl check` until it
+    | reports 0 error. Do not edit .planctl-hook/baseline.json to get past this gate.

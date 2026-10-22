@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="12" time="0.091" timestamp="2026-10-18T22:00:21.420435+08:00" hostname="Sparks"><testcase classname="hidden.test_semver_acceptance" name="test_s1_zero_major_bumps_patch" time="0.001"><failure message="AssertionError: assert '0.5.0' == '0.4.6'&#10;  &#10;  - 0.4.6&#10;  + 0.5.0">..\hidden\test_semver_acceptance.py:14: in test_s1_zero_major_bumps_patch
+    assert str(Version.parse("0.4.5").bump_minor()) == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0</failure></testcase><testcase classname="hidden.test_semver_acceptance" name="test_s2_zero_major_small_versions" time="0.000"><failure message="AssertionError: assert '0.1.0' == '0.0.8'&#10;  &#10;  - 0.0.8&#10;  + 0.1.0">..\hidden\test_semver_acceptance.py:18: in test_s2_zero_major_small_versions
+    assert str(Version.parse("0.0.7").bump_minor()) == "0.0.8"
+E   AssertionError: assert '0.1.0' == '0.0.8'
+E     
+E     - 0.0.8
+E     + 0.1.0</failure></testcase><testcase classname="hidden.test_semver_acceptance" name="test_s3_zero_major_clears_prerelease_and_build" time="0.000"><failure message="AssertionError: assert '0.5.0' == '0.4.6'&#10;  &#10;  - 0.4.6&#10;  + 0.5.0">..\hidden\test_semver_acceptance.py:22: in test_s3_zero_major_clears_prerelease_and_build
+    assert str(Version.parse("0.4.5-pre.2+build.4").bump_minor()) == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0</failure></testcase><testcase classname="hidden.test_semver_acceptance" name="test_s4_nonzero_major_is_unchanged" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s5_nonzero_major_with_prerelease" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s6_deprecated_module_function_follows" time="0.000"><failure message="AssertionError: assert '0.5.0' == '0.4.6'&#10;  &#10;  - 0.4.6&#10;  + 0.5.0">..\hidden\test_semver_acceptance.py:34: in test_s6_deprecated_module_function_follows
+    assert semver.bump_minor("0.4.5") == "0.4.6"
+E   AssertionError: assert '0.5.0' == '0.4.6'
+E     
+E     - 0.4.6
+E     + 0.5.0</failure></testcase><testcase classname="hidden.test_semver_acceptance" name="test_s7_bump_patch_is_untouched" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s8_next_version_minor_follows_the_new_rule" time="0.000"><failure message="AssertionError: assert '0.3.0' == '0.2.6'&#10;  &#10;  - 0.2.6&#10;  + 0.3.0">..\hidden\test_semver_acceptance.py:44: in test_s8_next_version_minor_follows_the_new_rule
+    assert str(Version.parse("0.2.5").next_version(part="minor")) == "0.2.6"
+E   AssertionError: assert '0.3.0' == '0.2.6'
+E     
+E     - 0.2.6
+E     + 0.3.0</failure></testcase><testcase classname="hidden.test_semver_acceptance" name="test_s9_other_bumps_are_untouched" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s10_result_object_is_a_version[0.0.1]" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s10_result_object_is_a_version[0.4.5]" time="0.000" /><testcase classname="hidden.test_semver_acceptance" name="test_s10_result_object_is_a_version[0.4.5-pre.2+build.4]" time="0.000" /></testsuite></testsuites>

@@ -68,3 +68,11 @@ uv run pytest -q
 ```
 
 无遥测、无网络调用（uv 安装依赖除外）。许可证：见 [docs/roadmap.md](docs/roadmap.md)（待维护者决策）。
+
+## 研究资料
+
+本仓库同时存放支撑上述产品判断的研究线（`planctl` 生命周期门禁：35 条预先注册的 agent 轨迹、门禁决策回放、一次 233 文件迁移）：
+
+- [RESEARCH.md](RESEARCH.md) — 研究线总览，含三条负面结论与九条机械规则
+- [paper/](paper/) — 论文草稿；`paper/paper.html` 自带三张矢量图，浏览器直接打印成 PDF
+- [PAPER-VIABILITY.md](PAPER-VIABILITY.md) — 投稿可行性评估：哪些结论站得住、哪些已被自己证伪、还缺哪些实验

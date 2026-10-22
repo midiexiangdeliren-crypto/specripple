@@ -1,0 +1,163 @@
+# planctl
+
+管住 agent 写出来的计划文档：**每个主题只有一份算数的，旧的必须进 archive 并留下"被谁取代"的指针，提交前机械校验。**
+
+单文件、零依赖（只用标准库）、Python 3.10+。
+
+```bash
+python planctl.py init
+python planctl.py check
+```
+
+## 为什么需要它
+
+agent 每执行一次就写一份计划，效果不好就再写一份，旧的不删——三周后同一个主题躺着五份互相矛盾的计划，代码注释还指着其中最旧的一份。删掉又不行：你不知道哪些决定是深思熟虑后放弃的。
+
+`planctl` 不给"多写文档"下禁令，而是让文档**有状态**：
+
+| 关心的问题 | planctl 的回答 |
+| --- | --- |
+| 这个主题现在以哪份为准？ | `docs/plans/<topic>.md`，`status: active`，全局唯一 |
+| 旧的那份哪去了？ | `docs/plans/archive/`，带 `superseded_by` 指针 |
+| 还有谁在引用旧文档？ | `check` 的 E6/E7/E8，扫 md/py/ts/yaml/sha256 里的路径引用（含相对路径），报到具体行号 |
+| 文档是不是已经和代码脱节了？ | `check` 的 W2，用 `git log` 比对 `updated` 与 target 文件变更时间 |
+| 有没有人开了计划不收口？ | `check` 的 W1，open 超过 14 天的任务计划报警 |
+| 有些引用必须保留旧路径怎么办？ | 行内写 `planctl:allow <理由>`，只豁免该行 |
+| 怎么保证每次开发完真的会对齐？ | `install-hooks`：接进 Stop / SubagentStop，一致性不达成就不让 agent 收工 |
+
+## 目录约定
+
+```
+docs/plans/
+  refund.md                     ← 主题文档（唯一 active，文件名 = topic）
+  tasks/T-2026-10-18-x.md       ← 任务计划（一次性，收工必须 close）
+  archive/                      ← 被取代/已结束的文档，只读
+```
+
+### 根目录没有 docs/plans 时
+
+一个工作区里常常有多个互不相干的项目（monorepo、以及一堆参考仓库）。如果只扫根目录，结果是 `E0: nothing to govern`——**装了等于没装**，又回到"看起来配好了、实际永远不跑"。
+
+所以规则是：
+
+| 根目录 | 行为 |
+|---|---|
+| 自己有 `docs/plans` | 它就是唯一的项目，下面的目录不再单独扫（行为与之前完全一致） |
+| 自己没有 | 向下找到所有 `docs/plans`（深度 ≤ 6，跳过隐藏目录与构建产物），每个独立检查 |
+
+多项目模式下每条结果的 `where` 会带项目前缀，例如 `beta::README.md:42`；同名 topic 出现在两个项目里不算冲突。
+
+**引用按各自项目解析**：`beta/README.md` 里写 `docs/plans/x.md`，指的是 `beta/docs/plans/x.md`，不会因为根目录没有 `docs/plans` 就误判成断链。
+
+## 命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `init` | 建 `docs/plans/{,tasks,archive}` 与说明文件 |
+| `new-topic --topic <t> [--targets …]` | 新建主题文档（同 topic 已存在则拒绝） |
+| `new-task --topic <t> [--task <id>] [--targets …]` | 新建任务计划 |
+| `close --task <id> --outcome merged\|abandoned [--summary …]` | 收口：merged 会 bump 版本、写变更记录、归档任务；abandoned 只归档 |
+| `adopt --file <p> --topic <t> --disposition keep\|superseded [--superseded-by <p>]` | 迁移遗留文档：留一份当权威，其余归档并指向它；**已在 archive 目录里的文件会被拒绝搬动** |
+| `check [--json] [--strict] [--stale-days N] [--no-drift]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1 |
+| `list` | 列出所有文档及其状态 |
+| `install-hooks [--uninstall] [--python <解释器>]` | 把门禁接进 agent 生命周期（Stop / SubagentStop），并随附 vendored 副本到 `tools/planctl.py` |
+| `baseline [--reset] [--json]` | 查看/重置基线：哪些问题是历史遗留、哪些会拦人 |
+| `hook` | 钩子入口，由运行时调用；stdin 收 payload，stdout 只出决策 JSON |
+
+## 五分钟上手（仓库里已带现场）
+
+`demo/before` 是典型的堆积现场：5 份计划互相矛盾（7/10/15/30 天四种口径），`app/refund.py` 的注释指着其中一份。
+`demo/walkthrough.py` 会从 `before` 重放整条迁移链路并把每一步的 rc 打印出来（输出见 `demo/walkthrough.log`）。
+
+```bash
+cd demo/before
+python ../../planctl.py --root . init
+python ../../planctl.py --root . check
+# 5 个 E1：no frontmatter: cannot tell whether this plan is authoritative
+```
+
+迁移（`demo/after` 是迁完的样子）：
+
+```bash
+python ../../planctl.py --root . adopt --file docs/plans/refund-fix-2026-09.md \
+        --topic refund --disposition keep --targets app/refund.py
+python ../../planctl.py --root . adopt --file docs/plans/refund-redesign.md \
+        --topic refund --disposition superseded --superseded-by docs/plans/refund.md --version 3
+# …其余 3 份同理
+python ../../planctl.py --root . check
+# 1 个 E7：app/refund.py: references a plan document that no longer exists
+#          docs/plans/refund-redesign.md
+```
+
+把注释改指 `docs/plans/refund.md` 后 `check` 变绿；随后走一次任务流程：
+
+```bash
+python ../../planctl.py --root . new-task --topic refund --task T-2026-10-18-align-code --targets app/refund.py
+# …按任务计划改代码，并在计划里写「结论」…
+python ../../planctl.py --root . close --task T-2026-10-18-align-code --outcome merged --summary "统一 30 天窗口"
+python ../../planctl.py --root . list
+# archive  superseded v1   docs/plans/archive/refund-redesign@2026-10-18.md
+# archive  superseded v1   docs/plans/archive/refund-notes@2026-10-18.md
+# archive  closed     v0   docs/plans/archive/T-2026-10-18-align-code.md
+# topic    active     v2   docs/plans/refund.md
+```
+
+## 接进流程
+
+**推荐：让运行时替你把门。** 靠提示词叮嘱 agent "记得同步文档"是不可靠的——实测同一个任务跑三次，三次用了三种写法，还有一次干脆没做。钩子不靠自觉：
+
+```bash
+python planctl.py install-hooks
+```
+
+它做三件事：
+
+1. 把 `planctl.py` 复制一份到仓库的 `tools/`（钩子不能依赖你本机的 venv）；
+2. 在项目配置目录写 `Stop` / `SubagentStop` 钩子（`.codebuddy/` 与 `.workbuddy/` 都写，运行时读哪个都不会落空，重复触发会去重）；
+3. 为当前仓库建**基线**。
+
+之后每次 agent 认为自己做完了，钩子都会跑一次 `check`。只要这一轮**新引入**了不一致，就返回阻断决策，运行时会把发现的问题当成下一轮指令重新唤起 agent 去修——不是提醒，是拦着不放。
+
+三个设计要点，缺一个就不好用：
+
+| 机制 | 为什么必须这样 |
+| --- | --- |
+| 基线（`baseline.json`） | 老仓库本来就脏，第一次就跑全量会把你逼回去关掉钩子。基线之内的问题永不拦，只拦新增 |
+| 棘轮 | 修好的问题会从基线里删掉，所以**重新弄坏会再被拦**。基线只减不增，不会变成永久豁免 |
+| 次数上限（默认 3） | 断了又修不好时不能把会话锁死；第四次放行，并把未解决项写进 `.planctl-hook/OPEN.md` |
+
+`.planctl-hook/` 里的 `baseline.json` 应当提交（团队共享同一个"历史遗留"定义），`sessions/` 与 `OPEN.md` 是本地状态，安装时会自动写 `.gitignore`。
+
+不装钩子也行，`check` 一样能进 CI 或 pre-commit：
+
+```bash
+# 提交前 / CI
+python planctl.py check || exit 1
+
+# pre-commit
+- repo: local
+  hooks:
+    - id: planctl
+      name: plan document lifecycle
+      entry: python planctl.py check
+      language: system
+      pass_filenames: false
+```
+
+agent 侧纪律见 `AGENTS-snippet.md`；设计取舍与已知局限见 `DESIGN.md`。
+
+## 测试
+
+```bash
+python -m pytest -q      # 32 tests，覆盖 E1–E8 / W1–W4 / close / adopt / 豁免标记 / 归档守卫 / 钩子与基线
+```
+
+> `pytest.ini` 里把 basetemp 指到项目内（`.pytest-tmp`），因为某些沙箱环境不允许写系统临时目录。
+
+## 它不做什么
+
+- 不判断两份文档**内容**是否矛盾（只保证同一 topic 不会有两份 active）。
+- 不做语义去重：topic 名不同但内容重复的两份文档，只有名字高度相似时给 W3 提示。
+- 不自动修改正文；`close` 只写 frontmatter 与追加一条变更记录。
+- 不搬动已在 archive 目录里的文件（会破坏那边的索引与校验清单）。
+- 钩子只做诊断与阻断，不自动改文件。机械可判的修复（比如改一行引用）交回给 agent，因为它需要判断"这条引用是活的还是历史记录"。

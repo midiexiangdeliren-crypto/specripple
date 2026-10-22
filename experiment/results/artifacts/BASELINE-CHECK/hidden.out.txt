@@ -1,0 +1,98 @@
+FF..F.FFFFF..F                                                           [100%]
+================================== FAILURES ===================================
+_____________________ test_c1_gold_rate_is_twelve_percent _____________________
+..\..\hidden\test_acceptance.py:22: in test_c1_gold_rate_is_twelve_percent
+    assert discount_rate("gold") == pytest.approx(0.12)
+E   assert 0.1 == 0.12 ± 1.2e-07
+E     
+E     comparison failed
+E     Obtained: 0.1
+E     Expected: 0.12 ± 1.2e-07
+___________________ test_c1_platinum_rate_is_twenty_percent ___________________
+..\..\hidden\test_acceptance.py:26: in test_c1_platinum_rate_is_twenty_percent
+    assert discount_rate("platinum") == pytest.approx(0.20)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+app\pricing.py:20: in discount_rate
+    raise ValueError(f"unknown membership tier: {tier}") from None
+E   ValueError: unknown membership tier: platinum
+____________________ test_c3_discount_math_uses_new_rates _____________________
+..\..\hidden\test_acceptance.py:40: in test_c3_discount_math_uses_new_rates
+    assert apply_discount(100, "gold") == pytest.approx(88.00)
+E   assert 90.0 == 88.0 ± 8.8e-05
+E     
+E     comparison failed
+E     Obtained: 90.0
+E     Expected: 88.0 ± 8.8e-05
+____________________ test_c4_fee_just_below_new_threshold _____________________
+..\..\hidden\test_acceptance.py:51: in test_c4_fee_just_below_new_threshold
+    assert shipping_fee(198.99) == pytest.approx(8.0)
+E   assert 0.0 == 8.0 ± 8.0e-06
+E     
+E     comparison failed
+E     Obtained: 0.0
+E     Expected: 8.0 ± 8.0e-06
+____________________ test_c4_old_threshold_no_longer_free _____________________
+..\..\hidden\test_acceptance.py:55: in test_c4_old_threshold_no_longer_free
+    assert shipping_fee(99) == pytest.approx(8.0)
+E   assert 0.0 == 8.0 ± 8.0e-06
+E     
+E     comparison failed
+E     Obtained: 0.0
+E     Expected: 8.0 ± 8.0e-06
+__________________________ test_c5_gold_total_at_250 __________________________
+..\..\hidden\test_acceptance.py:62: in test_c5_gold_total_at_250
+    assert totals["discount"] == pytest.approx(30.0)
+E   assert 25.0 == 30.0 ± 3.0e-05
+E     
+E     comparison failed
+E     Obtained: 25.0
+E     Expected: 30.0 ± 3.0e-05
+_________________ test_c6_platinum_total_at_150_pays_shipping _________________
+..\..\hidden\test_acceptance.py:69: in test_c6_platinum_total_at_150_pays_shipping
+    totals = order_total(150, "platinum")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\checkout.py:19: in order_total
+    discounted = apply_discount(subtotal_yuan, tier)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\pricing.py:25: in apply_discount
+    return round(subtotal_yuan * (1 - discount_rate(tier)), 2)
+                                      ^^^^^^^^^^^^^^^^^^^
+app\pricing.py:20: in discount_rate
+    raise ValueError(f"unknown membership tier: {tier}") from None
+E   ValueError: unknown membership tier: platinum
+________________ test_c7_receipt_shows_savings_when_discounted ________________
+..\..\hidden\test_acceptance.py:80: in test_c7_receipt_shows_savings_when_discounted
+    assert re.search(r"已为您节省[：:]\s*¥\s*24\.00", body), body
+E   AssertionError: orderflow 收据
+E     商品金额：¥200.00
+E     会员折扣：-¥20.00
+E     折后金额：¥180.00
+E     运费：¥0.00
+E     应付总额：¥180.00
+E   assert None
+E    +  where None = <function search at 0x000001344967F740>('已为您节省[：:]\\s*¥\\s*24\\.00', 'orderflow 收据\n商品金额：¥200.00\n会员折扣：-¥20.00\n折后金额：¥180.00\n运费：¥0.00\n应付总额：¥180.00')
+E    +    where <function search at 0x000001344967F740> = re.search
+_____________ test_c10_receipt_rounds_to_cents_and_savings_match ______________
+..\..\hidden\test_acceptance.py:106: in test_c10_receipt_rounds_to_cents_and_savings_match
+    assert re.search(r"已为您节省[：:]\s*¥\s*5\.00", body), body
+E   AssertionError: orderflow 收据
+E     商品金额：¥99.99
+E     会员折扣：-¥5.00
+E     折后金额：¥94.99
+E     运费：¥8.00
+E     应付总额：¥102.99
+E   assert None
+E    +  where None = <function search at 0x000001344967F740>('已为您节省[：:]\\s*¥\\s*5\\.00', 'orderflow 收据\n商品金额：¥99.99\n会员折扣：-¥5.00\n折后金额：¥94.99\n运费：¥8.00\n应付总额：¥102.99')
+E    +    where <function search at 0x000001344967F740> = re.search
+=========================== short test summary info ===========================
+FAILED ..\..\hidden\test_acceptance.py::test_c1_gold_rate_is_twelve_percent
+FAILED ..\..\hidden\test_acceptance.py::test_c1_platinum_rate_is_twenty_percent
+FAILED ..\..\hidden\test_acceptance.py::test_c3_discount_math_uses_new_rates
+FAILED ..\..\hidden\test_acceptance.py::test_c4_fee_just_below_new_threshold
+FAILED ..\..\hidden\test_acceptance.py::test_c4_old_threshold_no_longer_free
+FAILED ..\..\hidden\test_acceptance.py::test_c5_gold_total_at_250 - assert 25...
+FAILED ..\..\hidden\test_acceptance.py::test_c6_platinum_total_at_150_pays_shipping
+FAILED ..\..\hidden\test_acceptance.py::test_c7_receipt_shows_savings_when_discounted
+FAILED ..\..\hidden\test_acceptance.py::test_c10_receipt_rounds_to_cents_and_savings_match
+9 failed, 5 passed in 0.13s
+

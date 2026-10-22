@@ -1,0 +1,6 @@
+# 归档正文的 sha256 冻结基线（2026-10-09 复算）。四份文件自归档起不得再修订；
+# 核对：python check_archive_checksums.py（比对哈希 + 比对归档提交 1dd3103 的 blob）。
+260668fa3fe2de6c34e67a49ff2d6b7b883def4d2aa5ccef240ee5dd61a18e7d  变更驱动多工件对齐-实现方式规划.md
+1a6df34344bb15421b573224ae506ca84f0c5c5c8b09b4f6ac93528e7a8302e5  对齐层-Agent产品集成规划.md
+b2e4acdabb427fb02f928157533f4ac777e160227af758d956b6740b1a673f31  对齐层-开发执行计划.md
+8c09ea3a6f5bea2420105d4d95562c115fe14b906c0398f5072b12d1e69d8511  specripple-实际开发价值与差距复评-2026-09-18.md

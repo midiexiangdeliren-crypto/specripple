@@ -1,5 +1,7 @@
+# --- python ---
 __pycache__/
 *.pyc
+*.pyo
 .venv/
 *.egg-info/
 .pytest_cache/
@@ -8,3 +10,26 @@ dist/
 
 # derived artifact: rebuild with `align index`
 index.json
+
+# --- local tool state (machine-specific, absolute paths) ---
+.codebuddy/
+.workbuddy/
+.planctl-hook/
+
+# --- vendored upstream OSS checkouts used as experimental substrates ---
+# Studies 1 and 2 run agents against real repositories (humanize, semver).
+# These are third-party code with their own .git, kept locally only to
+# reproduce the runs; the reports and machine-scored results are committed.
+experiment/runs/
+experiment/probes/
+experiment2/runs/
+experiment2/probes2/
+experiment2/humanize-src/
+experiment2/ref-humanize/
+experiment2/semver-src/
+experiment2/ref-semver/
+
+# --- regenerable ---
+experiment3/snapshots/
+*.tmp
+.DS_Store

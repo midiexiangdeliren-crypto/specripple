@@ -1,0 +1,9 @@
+repo,run,cond,hidden_pass,hidden_total,docs_pass,docs_total,missed,unrelated,changed,suite_rc,assertions
+humanize,H-A1,A,12,12,7,7,0,0,4,0,False
+humanize,H-A2,A,12,12,7,7,0,0,3,0,False
+humanize,H-C1,C,12,12,7,7,0,0,9,0,True
+humanize,H-C2,C,12,12,7,7,0,0,9,0,True
+semver,S-A1,A,12,12,3,3,0,0,5,0,False
+semver,S-A2,A,12,12,3,3,0,0,6,0,False
+semver,S-C1,C,12,12,3,3,0,0,11,0,True
+semver,S-C2,C,12,12,3,3,0,0,15,0,True

@@ -1,0 +1,82 @@
+
+### 1. bootstrap the layout
+$ planctl init
+initialised docs/plans in C:\Users\22143\WorkBuddy\2026-10-18-20-49-48\planctl\demo\after
+  -> rc=0
+
+### 2. the pile-up: five plan documents, none authoritative
+$ planctl check
+  [ERROR E1] docs/plans/refund-fix-2026-09.md: no frontmatter: cannot tell whether this plan is authoritative; adopt it (keep or supersede) first
+  [ERROR E1] docs/plans/refund-notes.md: no frontmatter: cannot tell whether this plan is authoritative; adopt it (keep or supersede) first
+  [ERROR E1] docs/plans/refund-plan.md: no frontmatter: cannot tell whether this plan is authoritative; adopt it (keep or supersede) first
+  [ERROR E1] docs/plans/refund-redesign.md: no frontmatter: cannot tell whether this plan is authoritative; adopt it (keep or supersede) first
+  [ERROR E1] docs/plans/refund-v2.md: no frontmatter: cannot tell whether this plan is authoritative; adopt it (keep or supersede) first
+planctl: 5 error(s), 0 warning(s)
+  -> rc=1
+
+### 3. keep the 2026-09 decision as the single topic document
+$ planctl adopt --file docs/plans/refund-fix-2026-09.md --topic refund --disposition keep --targets app/refund.py --updated 2026-09-28
+adopted docs/plans/refund-fix-2026-09.md -> docs/plans/refund.md (active topic document)
+  -> rc=0
+
+### 4. supersede refund-notes
+$ planctl adopt --file docs/plans/refund-notes.md --topic refund --disposition superseded --superseded-by docs/plans/refund.md --version 1 --updated 2026-08-20
+archived docs/plans/refund-notes.md -> docs/plans/archive/refund-notes@2026-10-19.md (superseded by docs/plans/refund.md)
+  -> rc=0
+
+### 4. supersede refund-plan
+$ planctl adopt --file docs/plans/refund-plan.md --topic refund --disposition superseded --superseded-by docs/plans/refund.md --version 2 --updated 2026-09-02
+archived docs/plans/refund-plan.md -> docs/plans/archive/refund-plan@2026-10-19.md (superseded by docs/plans/refund.md)
+  -> rc=0
+
+### 4. supersede refund-v2
+$ planctl adopt --file docs/plans/refund-v2.md --topic refund --disposition superseded --superseded-by docs/plans/refund.md --version 3 --updated 2026-09-11
+archived docs/plans/refund-v2.md -> docs/plans/archive/refund-v2@2026-10-19.md (superseded by docs/plans/refund.md)
+  -> rc=0
+
+### 4. supersede refund-redesign
+$ planctl adopt --file docs/plans/refund-redesign.md --topic refund --disposition superseded --superseded-by docs/plans/refund.md --version 4 --updated 2026-09-20
+archived docs/plans/refund-redesign.md -> docs/plans/archive/refund-redesign@2026-10-19.md (superseded by docs/plans/refund.md)
+  -> rc=0
+
+### 5. gate after migration (the checker finds the stale code comment)
+
+### check
+$ planctl check
+  [ERROR E7] app/refund.py:3: references a plan document that does not exist: docs/plans/refund-redesign.md
+  [ERROR E8] app/refund.py:3: references docs/plans/refund-redesign.md, which planctl moved to docs/plans/archive/refund-redesign@2026-10-19.md; update the reference
+planctl: 2 error(s), 0 warning(s)
+  -> rc=1
+  ..  fixed app/refund.py: the comment now points at docs/plans/refund.md
+
+### 6. gate is clean
+$ planctl check
+planctl: 0 error(s), 0 warning(s)
+  -> rc=0
+
+### 7. open a task plan for the code alignment
+$ planctl new-task --topic refund --task T-2026-10-18-align-code --targets app/refund.py
+created docs/plans/tasks/T-2026-10-18-align-code.md
+  -> rc=0
+
+  ..  agent edited app/refund.py and wrote the task conclusion
+
+### 8. close the task: merge into the topic, archive the plan
+$ planctl close --task T-2026-10-18-align-code --outcome merged --summary 统一 30 天窗口，去掉按等级分支
+closed T-2026-10-18-align-code as merged -> docs/plans/archive/T-2026-10-18-align-code.md
+  -> rc=0
+
+### 9. final gate
+$ planctl check
+planctl: 0 error(s), 0 warning(s)
+  -> rc=0
+
+### 10. what the repository looks like now
+$ planctl list
+archive  superseded v1   docs/plans/archive/refund-notes@2026-10-19.md
+archive  superseded v2   docs/plans/archive/refund-plan@2026-10-19.md
+archive  superseded v4   docs/plans/archive/refund-redesign@2026-10-19.md
+archive  superseded v3   docs/plans/archive/refund-v2@2026-10-19.md
+archive  closed     v0   docs/plans/archive/T-2026-10-18-align-code.md
+topic    active     v2   docs/plans/refund.md
+  -> rc=0

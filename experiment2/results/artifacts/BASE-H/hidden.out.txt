@@ -1,0 +1,95 @@
+FFFF..FFFFFF                                                             [100%]
+================================== FAILURES ===================================
+__________________ test_h1_default_precision_is_two_decimals __________________
+..\hidden\test_humanize_acceptance.py:13: in test_h1_default_precision_is_two_decimals
+    assert humanize.naturalsize(1_000_000) == "1.00 MB"
+E   AssertionError: assert '1.0 MB' == '1.00 MB'
+E     
+E     - 1.00 MB
+E     ?    -
+E     + 1.0 MB
+_______________________ test_h2_binary_suffix_precision _______________________
+..\hidden\test_humanize_acceptance.py:17: in test_h2_binary_suffix_precision
+    assert humanize.naturalsize(1_000_000, binary=True) == "976.56 KiB"
+E   AssertionError: assert '976.6 KiB' == '976.56 KiB'
+E     
+E     - 976.56 KiB
+E     ?     -
+E     + 976.6 KiB
+_________________________ test_h3_gnu_mode_precision __________________________
+..\hidden\test_humanize_acceptance.py:21: in test_h3_gnu_mode_precision
+    assert humanize.naturalsize(1_000_000, gnu=True) == "976.56K"
+E   AssertionError: assert '976.6K' == '976.56K'
+E     
+E     - 976.56K
+E     ?     -
+E     + 976.6K
+________________________ test_h4_small_value_precision ________________________
+..\hidden\test_humanize_acceptance.py:25: in test_h4_small_value_precision
+    assert humanize.naturalsize(3000) == "3.00 kB"
+E   AssertionError: assert '3.0 kB' == '3.00 kB'
+E     
+E     - 3.00 kB
+E     ?    -
+E     + 3.0 kB
+___________________________ test_h7_negative_values ___________________________
+..\hidden\test_humanize_acceptance.py:41: in test_h7_negative_values
+    assert humanize.naturalsize(-1000) == "-1.00 kB"
+E   AssertionError: assert '-1.0 kB' == '-1.00 kB'
+E     
+E     - -1.00 kB
+E     ?     -
+E     + -1.0 kB
+_____________________ test_h8_rounding_carry_is_preserved _____________________
+..\hidden\test_humanize_acceptance.py:46: in test_h8_rounding_carry_is_preserved
+    assert humanize.naturalsize(999999) == "1.00 MB"
+E   AssertionError: assert '1.0 MB' == '1.00 MB'
+E     
+E     - 1.00 MB
+E     ?    -
+E     + 1.0 MB
+___________________ test_h9_string_input_is_still_accepted ____________________
+..\hidden\test_humanize_acceptance.py:50: in test_h9_string_input_is_still_accepted
+    assert humanize.naturalsize("1000") == "1.00 kB"
+E   AssertionError: assert '1.0 kB' == '1.00 kB'
+E     
+E     - 1.00 kB
+E     ?    -
+E     + 1.0 kB
+________________ test_h10_larger_suffixes[1000000000-1.00 GB] _________________
+..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 GB' == '1.00 GB'
+E     
+E     - 1.00 GB
+E     ?    -
+E     + 1.0 GB
+_______________ test_h10_larger_suffixes[1000000000000-1.00 TB] _______________
+..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 TB' == '1.00 TB'
+E     
+E     - 1.00 TB
+E     ?    -
+E     + 1.0 TB
+_________________ test_h10_larger_suffixes[1048576-1.00 MiB] __________________
+..\hidden\test_humanize_acceptance.py:62: in test_h10_larger_suffixes
+    assert humanize.naturalsize(value, binary=value in (1024**2,)) == expected
+E   AssertionError: assert '1.0 MiB' == '1.00 MiB'
+E     
+E     - 1.00 MiB
+E     ?    -
+E     + 1.0 MiB
+=========================== short test summary info ===========================
+FAILED ..\hidden\test_humanize_acceptance.py::test_h1_default_precision_is_two_decimals
+FAILED ..\hidden\test_humanize_acceptance.py::test_h2_binary_suffix_precision
+FAILED ..\hidden\test_humanize_acceptance.py::test_h3_gnu_mode_precision - As...
+FAILED ..\hidden\test_humanize_acceptance.py::test_h4_small_value_precision
+FAILED ..\hidden\test_humanize_acceptance.py::test_h7_negative_values - Asser...
+FAILED ..\hidden\test_humanize_acceptance.py::test_h8_rounding_carry_is_preserved
+FAILED ..\hidden\test_humanize_acceptance.py::test_h9_string_input_is_still_accepted
+FAILED ..\hidden\test_humanize_acceptance.py::test_h10_larger_suffixes[1000000000-1.00 GB]
+FAILED ..\hidden\test_humanize_acceptance.py::test_h10_larger_suffixes[1000000000000-1.00 TB]
+FAILED ..\hidden\test_humanize_acceptance.py::test_h10_larger_suffixes[1048576-1.00 MiB]
+10 failed, 2 passed in 0.09s
+

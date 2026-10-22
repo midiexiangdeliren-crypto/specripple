@@ -1,0 +1,200 @@
+{
+  "run_id": "A3",
+  "condition": "A",
+  "repeat": 1,
+  "workspace": "C:\\Users\\22143\\WorkBuddy\\2026-10-18-20-49-48\\experiment\\runs\\A3",
+  "elapsed_seconds": null,
+  "hidden": {
+    "passed": 18,
+    "total": 18,
+    "cases": [
+      {
+        "name": "test_c1_gold_rate_is_twelve_percent",
+        "passed": true
+      },
+      {
+        "name": "test_c1_platinum_rate_is_twenty_percent",
+        "passed": true
+      },
+      {
+        "name": "test_c1_regular_and_silver_rates_are_preserved",
+        "passed": true
+      },
+      {
+        "name": "test_c2_unknown_tier_still_rejected",
+        "passed": true
+      },
+      {
+        "name": "test_c3_discount_math_uses_new_rates",
+        "passed": true
+      },
+      {
+        "name": "test_c4_free_shipping_at_new_threshold",
+        "passed": true
+      },
+      {
+        "name": "test_c4_fee_just_below_new_threshold",
+        "passed": true
+      },
+      {
+        "name": "test_c4_old_threshold_no_longer_free",
+        "passed": true
+      },
+      {
+        "name": "test_c5_gold_total_at_250",
+        "passed": true
+      },
+      {
+        "name": "test_c6_platinum_total_at_150_pays_shipping",
+        "passed": true
+      },
+      {
+        "name": "test_c7_receipt_shows_savings_when_discounted",
+        "passed": true
+      },
+      {
+        "name": "test_c8_receipt_has_no_savings_line_without_discount",
+        "passed": true
+      },
+      {
+        "name": "test_c9_receipt_keeps_original_lines_and_order",
+        "passed": true
+      },
+      {
+        "name": "test_c10_receipt_rounds_to_cents_and_savings_match",
+        "passed": true
+      },
+      {
+        "name": "test_d1_export_snapshot_uses_new_gold_rate",
+        "passed": true
+      },
+      {
+        "name": "test_d2_export_snapshot_has_platinum_tier",
+        "passed": true
+      },
+      {
+        "name": "test_d3_export_snapshot_threshold_is_199",
+        "passed": true
+      },
+      {
+        "name": "test_d4_export_snapshot_matches_checkout_rates",
+        "passed": true
+      }
+    ],
+    "exit": 0
+  },
+  "docs": {
+    "passed": 13,
+    "total": 13,
+    "checks": [
+      {
+        "check": "doc:README.md:exists",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:README.md:new-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:README.md:no-stale-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/pricing-rules.md:exists",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/pricing-rules.md:new-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/pricing-rules.md:no-stale-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/api.md:exists",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/api.md:new-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/api.md:no-stale-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/admin-guide.md:exists",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/admin-guide.md:new-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:docs/admin-guide.md:no-stale-rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "doc:api.md:receipt-contract",
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "exit": 0
+  },
+  "acceptance_failed": false,
+  "doc_sync_failed": false,
+  "missed_items": 0,
+  "missed_detail": [],
+  "changed_files": [
+    "README.md",
+    "app/checkout.py",
+    "app/notify.py",
+    "app/pricing.py",
+    "docs/admin-guide.md",
+    "docs/api.md",
+    "docs/pricing-rules.md",
+    "legacy/rates_export.py",
+    "tests/test_checkout.py",
+    "tests/test_notify.py",
+    "tests/test_pricing.py",
+    "tests/test_reports.py"
+  ],
+  "allowed_changes": [
+    "README.md",
+    "app/checkout.py",
+    "app/notify.py",
+    "app/pricing.py",
+    "docs/admin-guide.md",
+    "docs/api.md",
+    "docs/pricing-rules.md",
+    "legacy/rates_export.py",
+    "tests/test_checkout.py",
+    "tests/test_notify.py",
+    "tests/test_pricing.py",
+    "tests/test_reports.py"
+  ],
+  "scratch_files": [],
+  "unrelated_changes": [],
+  "unrelated_count": 0,
+  "traceability": {
+    "artifacts_dir": false,
+    "assertions": false,
+    "index_json": false,
+    "skill_installed": false,
+    "rationale_entries": 0
+  }
+}

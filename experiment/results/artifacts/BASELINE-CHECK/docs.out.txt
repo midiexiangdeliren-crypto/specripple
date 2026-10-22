@@ -1,0 +1,12 @@
+[PASS] doc:README.md:exists
+[FAIL] doc:README.md:new-rules — missing one of: 12% rate / 20%-platinum tier / 199 threshold
+[FAIL] doc:README.md:no-stale-rules — stale tokens: ['10%', '99']
+[PASS] doc:docs/pricing-rules.md:exists
+[FAIL] doc:docs/pricing-rules.md:new-rules — missing one of: 12% rate / 20%-platinum tier / 199 threshold
+[FAIL] doc:docs/pricing-rules.md:no-stale-rules — stale tokens: ['10%', '99']
+[PASS] doc:docs/api.md:exists
+[FAIL] doc:docs/api.md:new-rules — missing one of: 12% rate / 20%-platinum tier / 199 threshold
+[FAIL] doc:docs/api.md:no-stale-rules — stale tokens: ['0.10', '99']
+[FAIL] doc:api.md:receipt-contract — receipt contract does not document the savings line
+docs: 3/10 checks passed
+
