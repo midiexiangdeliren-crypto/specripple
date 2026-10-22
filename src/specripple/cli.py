@@ -12,9 +12,7 @@ from .detect import detect as run_detect
 from .demo import prepare_demo_temp, run_demo
 from .impact import compute_impact
 from .index_build import build_index, write_index
-from .init_host import run_init
 from .repo import load_entries
-from .skillbuild import build_package
 from .speckit_import import import_speckit
 from .verify import run_verify
 
@@ -169,26 +167,6 @@ def demo() -> None:
     run_demo(prepare_demo_temp())
 
 
-@app.command()
-def init(
-    host: str = typer.Option(..., "--host", help="Target host: codex or claude."),
-    root: Path = typer.Option(Path("."), "--root", help="Project root to set up."),
-    remove: bool = typer.Option(False, "--remove", help="Remove specripple managed files."),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Print actions without writing."),
-) -> None:
-    """Install (or remove) specripple host integration files."""
-    try:
-        actions = run_init(root, host, remove=remove, dry_run=dry_run)
-    except ValueError as exc:
-        _fail(str(exc))
-        return
-    prefix = "[dry-run] " if dry_run else ""
-    for action in actions:
-        typer.echo(f"{prefix}{action}")
-    tag = " (dry-run)" if dry_run else ""
-    typer.secho(f"init{tag} done: {len(actions)} action(s)", fg=typer.colors.GREEN)
-
-
 @app.command("import-speckit")
 def import_speckit_cmd(
     src: Path = typer.Argument(..., help="Directory with spec-kit spec.md/plan.md/tasks.md/constitution.md."),
@@ -215,22 +193,3 @@ def import_speckit_cmd(
         f"PLAN {counts.get('plan', 0)}, CON {counts.get('con', 0)})",
         fg=typer.colors.GREEN,
     )
-
-
-@app.command("build-skill")
-def build_skill_cmd(
-    out: Path = typer.Option(Path("dist"), "--out", help="Parent directory; the package is written to <out>/specripple."),
-    force: bool = typer.Option(False, "--force", help="Replace an existing non-empty output directory."),
-) -> None:
-    """Build the self-contained skill package (skill files + bundled runtime).
-
-    Source-checkout tooling: requires the repository sources on disk.
-    """
-    repo_root = Path(__file__).resolve().parent.parent.parent
-    try:
-        result = build_package(repo_root, out, force=force)
-    except ValueError as exc:
-        _fail(str(exc))
-        return
-    typer.echo(f"built {result['package'].as_posix()} (v{result['version']}, {result['file_count']} files)")
-    typer.echo(f"zip: {result['zip'].as_posix()}")

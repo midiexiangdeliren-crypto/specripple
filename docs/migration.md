@@ -1,6 +1,10 @@
 # 迁移与安装
 
-更新日期：2026-09-20。面向三类起点：全新用户、旧版三技能用户、Spec Kit 用户。
+更新日期：2026-10-22。面向三类起点：全新用户、旧版三技能用户、Spec Kit 用户。
+
+> **v0.3.0 起技能安装章节作废。** `init --host` 与 `build-skill` 已移除，产品只剩 CLI 与
+> `planctl` 生命周期钩子。下面「全新安装 / 旧技能升级」两步只作历史记录，用来解释 v0.2
+> 时期的目录布局；Spec Kit 导入一节仍然有效。
 
 ## 全新安装
 
@@ -9,7 +13,6 @@
 ```bash
 uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple
 specripple demo                                  # 60 秒体验
-specripple init --host codex                     # 在你的项目根执行；--host claude 同理
 ```
 
 **方式二：技能包（自包含，宿主无需装 CLI）**

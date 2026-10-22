@@ -3,6 +3,38 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
+## v0.3.0 (2026-10-22)
+
+Distribution is CLI-only from here. The skill chain — self-contained package,
+host installer, bundled runtime — is removed; what remains is a command line
+tool plus a lifecycle gate.
+
+### Removed
+
+- `build-skill` and the self-contained skill package (skill files, bundled
+  runtime, fingerprint manifest, zip output)
+- `init --host codex|claude`: no more `.agents/skills/` assembly, no AGENTS.md
+  marker block, no `.agents/specripple-manifest.json`, no `.claude/` shim
+- `src/specripple/skills/`, `skillbuild.py`, `init_host.py` and the four test
+  modules that covered them (distribution, init-host, skill, skill-package)
+- wheel `force-include` of the runtime build inputs, which existed only so the
+  installer could bundle a runtime
+
+### Added
+
+- `planctl` v2 structural layer: `docs/specs/` items whose `scope` binds them
+  to code symbols, E9 (required fields, unique ids, supersede targets) and E10
+  (scope exists, `#symbol` really defined, no symbol with two active owners)
+- `spec-init` / `spec-check` / `bind` commands; `.specmap.json` carries symbol
+  spans for the boundary checks that come next
+- 22 tests for the above; acceptance commands are parsed and indexed but never
+  executed (L1/L2 only)
+
+### Changed
+
+- `check()` and project discovery treat a `docs/specs/`-only tree as a governed
+  project; repositories without `docs/specs/` behave exactly as before
+
 ## v0.2.0 (checkpoint commit 1dd3103, 2026-09-20; tag and release pending maintainer)
 
 Skill-first product release: the three host skills merge into a single
