@@ -1,7 +1,8 @@
 # planctl v2：以规格文档为唯一变更入口（改动方案）
 
-> 状态：方案草案 v1.2，2026-10-22。**P1（结构层）已实现**：解析、E9、E10、`bind` 已落进
-> `planctl.py`，22 个新测试。P2/P3 仍只定形态、不写实现。实现记录与偏差见 §14。
+> 状态：方案草案 v1.3，2026-10-22。**P1（结构层）与 P2（证据层）已实现**：解析、E9/E10、`bind`、
+> accept 执行器、E12/E13/E14、`freeze`、`review` 已落进 `planctl.py`，47 个新测试 + 注入式验证 5/5。
+> P3 仍只定形态、不写实现。实现记录与偏差见 §14（P1）与 §15（P2）。
 > v1.1 新增 §6「最小改动原则」：人改几个字不等于 agent 可以改一片代码。
 > 关联证据：`paper/main.md` §6.2（0/18 与 6/18）、§7（覆盖–独立性）、附录 A（8 个漂移探针）。
 
@@ -459,3 +460,64 @@ REVIEW.md + 规格 diff ──→ 人只读这两样
 `accept` 执行器与超时隔离（E12）、`unverified` 标记（E13）、`lock.json` 冻结（E14）、
 `git diff` 越界与空 delta（E11/E15）、原生测试回归（E16）、签名快照（E17）、ΔLOC 与整文件重写（E18）、
 `expand` 扩围流程、钩子分层（便宜检查进钩子、全量进 CI）、`delta` 生成 `SPEC-DELTA.md`。
+
+---
+
+## 15 实现记录（P2，2026-10-22）
+
+### 15.1 已实现
+
+| 位置 | 内容 |
+| --- | --- |
+| `AcceptRun` / `ItemEvidence` / `EvidenceBundle` | 一次执行的结果、一个条目的判定、一次 L3 的汇总 |
+| `run_accept` | `shell=False` 做不到，所以固定 `cwd=项目根`、独立 env、**超时 120s**（超时记 rc=124 并标 `timed_out`） |
+| `collect_evidence` | 只执行 `active` + `owner: human` 的条目；`ThreadPoolExecutor` 并发（默认 4） |
+| `_scope_hit` / `_pytest_collected` | E13 的覆盖率证据：命令里出现 scope 路径 → `literal`；pytest 用 `--collect-only` → `collect`；否则 `none` |
+| `sha` / `item_snapshot` / `build_lock` / `load_lock` | `docs/specs/<topic>.lock.json`：accept 内容摘要、scope、状态、正文摘要、**符号签名快照**、**witness 文件摘要** |
+| `_frozen_coverage` | E14 前半：accept 摘要 ≠ 冻结值 ⇒ error；无 lock ⇒ 每个 topic 一条 warning |
+| `_check_witnesses` | E14 后半：断言文件本身（pytest 收集到、且不在 scope 内的文件）内容变了或被删 ⇒ error |
+| `check_evidence` | E12（rc≠0 / 超时）、E13（无 accept 或从未触碰 scope ⇒ warning + `unverified`）、E14，外加 `EvidenceBundle.numbers` |
+| `freeze` | 先跑 accept，失败则拒绝冻结（`--force` 才强冻）；`--no-run` 只冻文本、不导 witness |
+| `review` | 生成 `REVIEW.md` 七段 + 四个数字；有 error 时退出码 1 |
+| `check --level l0\|l1\|l2\|l3` | 默认 l2（钩子环境不 spawn 进程），l3 才执行 accept |
+| `baselinable` / `fresh_findings` / `NO_BASELINE_CODES` | E12/E14/E16 **永不进基线**：它们是"当下事实"，不是历史债务 |
+| `inject_drift.py` | 可复现的注入式验证：对照组 + 4 类漂移 |
+| `tests/test_evidence.py` | 25 个用例：执行/超时/owner 隔离/expect 求值/E13 两条路径/E14 两种漂移/freeze 拒绝路径/review 七段/level 语义/基线豁免 |
+
+全量测试 **184 passed**（97 包测试 + 87 planctl）。
+
+### 15.2 注入式验证（P2 退出条件）
+
+`python planctl/inject_drift.py` → **5/5 符合预期**：
+
+| 场景 | 注入 | 判定 |
+| --- | --- | --- |
+| D0 对照组 | 不动 | `verified`，无 finding |
+| D1 代码漂移 | 窗口 30→60 | **E12** |
+| D2 断言放宽 | 命令不动，测试文件改 `assert True` | **E14**（assertion file） |
+| D3 命令被改 | 规格里的 accept 换成恒真命令 | **E14**（accept digest） |
+| D4 假绿入口 | 从零写一条不读 scope 的 green accept | **E13** + `unverified` |
+
+D2 是这套设计的关键增量：**只冻结 accept 文本抓不到它**，因为命令一个字都没变。所以 lock 里额外冻结了
+witness 文件（pytest 收集到、且不在 scope 内的文件）的内容摘要。代价是"改测试文件"必须重新 `freeze`，
+而这正是想要的效果——改断言就是一次要被看见的规格变更。
+
+### 15.3 与方案的偏差
+
+1. **`check` 默认 `--level l2`，不是方案 §8 的"L0→L3 全量"。** 理由：`check` 跑在生命周期钩子里，
+   钩子超时会把 agent 卡住（§6.7 自己也要求"E12 全量进 CI，不进钩子"）。默认值必须便宜，
+   L3 显式开启。为防误读，l2 输出末尾固定打印"N active item(s) NOT verified"。
+2. **新增 `witnesses` 字段**（方案只写了"accept 哈希"）。见 15.2。
+3. **E14 的"未冻结"是 warning 而非 error。** 冻结前人人都是未冻结状态；把它设成 error 会让新条目
+   第一步就红。未冻结的条目在 `REVIEW.md` 第 3 段与第 6 段都会出现，不会静默通过。
+4. **`--collect-only` 探针加 `--rootdir=.`。** pytest 的 rootdir 推断会把收集路径写成相对仓库根的前缀，
+   路径对不上项目根。该参数只影响探针，不影响真实执行。
+5. **E13 对 pytest 类 accept 基本都会报 `unverified`。** 这是刻意的：`--collect-only` 只能证明"哪些测试
+   文件被收集"，不能证明"测试读了这个符号"。宁可承认不知道（未验证 + warning），也不产出新的假绿；
+   实际用法是同时写一条点名 scope 文件的端到端探针（见 `inject_drift.py` 的 A1），由它负责 `verified`。
+
+### 15.4 未做（P3）
+
+`delta` 三分类与 `SPEC-DELTA.md`、E11（diff 越界）、E15（空 delta 却有代码改动）、E16（原生测试回归）、
+E17（签名快照已写入 lock，但还没有比对规则）、E18（ΔLOC 预算与整文件重写）、`expand` 扩围、钩子分层。
+`REVIEW.md` 第 4/5 段目前显式写明"属 P3，未实现，空 ≠ 安全"。

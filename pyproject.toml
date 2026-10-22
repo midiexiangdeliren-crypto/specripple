@@ -1,6 +1,6 @@
 [project]
 name = "specripple"
-version = "0.3.0"
+version = "0.4.0"
 description = "Change-driven multi-artifact alignment for AI coding agents (deterministic core CLI)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,5 +24,5 @@ build-backend = "hatchling.build"
 packages = ["src/specripple"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "planctl/tests"]
 addopts = "--basetemp=.pytest-tmp"

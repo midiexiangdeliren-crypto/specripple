@@ -2,7 +2,7 @@
 
 管住 agent 写出来的计划文档：**每个主题只有一份算数的，旧的必须进 archive 并留下"被谁取代"的指针，提交前机械校验。**
 
-v2 加了可选的第二层：`docs/specs/` 里的**规格条目**能声明自己绑定的代码符号与验收命令，门禁据此判断"这次改动有没有越界"。仓库没有 `docs/specs/` 时，第二层完全不存在，行为与 v1 逐字节一致。
+v2 加了可选的第二层：`docs/specs/` 里的**规格条目**能声明自己绑定的代码符号与验收命令，门禁据此判断"这次改动有没有越界"，以及**"验收到底跑过没有、跑的时候读没读那段代码、断言有没有被改宽"**。仓库没有 `docs/specs/` 时，第二层完全不存在，行为与 v1 逐字节一致。
 
 单文件、零依赖（只用标准库）、Python 3.10+。
 
@@ -26,6 +26,7 @@ agent 每执行一次就写一份计划，效果不好就再写一份，旧的�
 | 有没有人开了计划不收口？ | `check` 的 W1，open 超过 14 天的任务计划报警 |
 | 有些引用必须保留旧路径怎么办？ | 行内写 `planctl:allow <理由>`，只豁免该行 |
 | 怎么保证每次开发完真的会对齐？ | `install-hooks`：接进 Stop / SubagentStop，一致性不达成就不让 agent 收工 |
+| "已全部验证"这句话能信吗？ | `review`：每条 active 条目的 accept 真跑一遍，报了绿但没碰过 scope 的标 `unverified`，被改过的断言报 E14 |
 
 ## 目录约定
 
@@ -34,6 +35,10 @@ docs/plans/
   refund.md                     ← 主题文档（唯一 active，文件名 = topic）
   tasks/T-2026-10-18-x.md       ← 任务计划（一次性，收工必须 close）
   archive/                      ← 被取代/已结束的文档，只读
+
+docs/specs/                     ← 可选，有它才启用 v2
+  refund.md                     ← 规格条目（## REQ-001 + ```spec 块）
+  refund.lock.json              ← 冻结的断言摘要，必须提交
 ```
 
 ### 根目录没有 docs/plans 时
@@ -60,7 +65,7 @@ docs/plans/
 | `new-task --topic <t> [--task <id>] [--targets …]` | 新建任务计划 |
 | `close --task <id> --outcome merged\|abandoned [--summary …]` | 收口：merged 会 bump 版本、写变更记录、归档任务；abandoned 只归档 |
 | `adopt --file <p> --topic <t> --disposition keep\|superseded [--superseded-by <p>]` | 迁移遗留文档：留一份当权威，其余归档并指向它；**已在 archive 目录里的文件会被拒绝搬动** |
-| `check [--json] [--strict] [--stale-days N] [--no-drift]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1 |
+| `check [--json] [--strict] [--stale-days N] [--no-drift] [--level l0\|l1\|l2\|l3]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1；`--level l3` 才会执行验收命令 |
 | `list` | 列出所有文档及其状态 |
 | `install-hooks [--uninstall] [--python <解释器>]` | 把门禁接进 agent 生命周期（Stop / SubagentStop），并随附 vendored 副本到 `tools/planctl.py` |
 | `baseline [--reset] [--json]` | 查看/重置基线：哪些问题是历史遗留、哪些会拦人 |
@@ -68,6 +73,8 @@ docs/plans/
 | `spec-init --topic <t> [--force]` | 在 `docs/specs/` 建一份规格骨架（条目 + 验收的填写位置） |
 | `spec-check [--json]` | 只跑规格层（L1/L2）：字段、唯一性、scope 指向的代码是否存在。**从不执行验收命令** |
 | `bind [--write] [--json]` | 重建 `.specmap.json`：条目 → 符号 → 行区间，供后续越界检查使用 |
+| `freeze --topic <t> [--no-run] [--force]` | **人**执行：把每条 `accept` 的摘要与断言文件摘要写进 `<t>.lock.json`。默认先跑一遍，失败就拒绝冻结 |
+| `review [--out REVIEW.md] [--no-run]` | 跑 L3，生成 `REVIEW.md`：条目级规格 diff、证据表、未验证清单、冻结变更、四个数字 |
 
 ## 规格条目（v2，可选）
 
@@ -100,10 +107,43 @@ accept:
 | --- | --- |
 | E9 | 条目必填字段齐全（`id` / `status` / `owner` / `scope`）、id 全局唯一、`supersedes` 必须指向一条 `retired` 条目 |
 | E10 | `scope` 里的文件必须存在、`#symbol` 必须在文件里真实定义（Python 走 AST）、同一符号不得被两条 `active` 条目同时声明 |
+| E12 | `active` + `owner: human` 的条目，验收命令 `rc ≠ 0`（或超时）⇒ **规格与代码不一致** |
+| E13 | 条目没有 `accept`，或 `accept` 从未触碰 `scope` 内任何文件 ⇒ **warning，并标 `unverified`** |
+| E14 | `accept` 内容或断言文件的摘要 ≠ `lock.json` 的冻结值 ⇒ **断言被改过** |
 
 `status: retired` 的条目保留它的 scope 作历史记录，但不再算"占着这个符号"——否则每一次规范退役都会被误判成冲突。
 
-**当前实现到 L1/L2。** 验收命令（`accept`）只会被解析和索引，`spec-check` 与 `check` 都不执行它；越界改动检查（E11/E15）、预算（E18）、断言冻结（E14）在 `PLAN-spec-first.md` 的 P2/P3 里，尚未实现。
+### 验收层：跑过才算，读过才算
+
+一个字段不是事实。条目有 `accept` 不等于被验证过，agent 说绿更不算。所以：
+
+- **执行**：只有 `active` + `owner: human` 的条目会被执行（`agent` 写的断言只进 `REVIEW.md` 的待批列表）。
+  固定工作目录、独立环境、超时默认 120s 记为 `rc=124`，多条命令并发跑（`--jobs`，默认 4）。
+- **覆盖率**：命令里点了 `scope` 文件算 `literal`；pytest 命令用 `--collect-only` 拿到测试文件算 `collect`；
+  两者都没有 ⇒ `unverified`，**不产出 pass**。这是刻意的保守——宁可承认不知道。
+- **冻结**：`freeze` 把 `accept` 的摘要 **和断言文件（pytest 收集到、不在 scope 内的文件）的摘要** 一起写进
+  `docs/specs/<topic>.lock.json`（**必须提交**）。这一步是 E14 的全部意义：`accept` 由 agent 现场决定时，
+  "把断言写宽一点"和"把代码修对"在结果上无法区分；冻结之后，改断言必须由人重新 `freeze`，于是它必然出现在审查面上。
+
+`spec-check` 永不执行命令（秒级，可进 pre-commit）；`check` 默认 `--level l2` 也不执行——
+它跑在生命周期钩子里，钩子超时会把 agent 卡住。要全量验收就用 `review` 或 `check --level l3`（放 CI）。
+
+### 一次改动的完整流程
+
+```bash
+python planctl.py spec-check                    # 结构：条目写对了吗
+python planctl.py bind --write                  # 索引
+python planctl.py freeze --topic refund         # 人：跑一遍 accept，冻结摘要（提交 lock.json）
+# …agent 改代码…
+python planctl.py review                        # 跑 L3，产出 REVIEW.md
+python planctl.py check --level l3              # CI：任一 active 条目的 accept 失败即 rc=1
+```
+
+`REVIEW.md` 是人唯一需要通读的东西：第 1 段是条目级差异（不是行级），第 3 段是未验证清单，
+第 6 段是冻结变更（应为空），第 7 段是四个数字——`ΔLOC`、`blast_ratio`、`unverified_ratio`、`review_surface_ratio`。
+
+**E11/E15/E16/E17/E18（越界、空 delta、回归、签名、预算）属 P3，尚未实现。** `REVIEW.md` 的第 4/5 段会显式写明
+"空 ≠ 安全，代表未检测"，不会假装检查过。注入式验证见 `inject_drift.py`（对照组 + 4 类漂移，5/5 符合预期）。
 
 ## 五分钟上手（仓库里已带现场）
 

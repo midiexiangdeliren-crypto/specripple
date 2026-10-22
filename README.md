@@ -2,9 +2,13 @@
 
 面向 AI 编程代理的"变更驱动多工件对齐"工具：你改需求，agent 列出带证据的影响集、传播编辑、与你逐题消解冲突，并用可执行验收把住完成关——而不是直接宣称"做完了"。
 
-产品是**一个技能**；底层由零 LLM 的确定性 CLI 负责检查。
+产品是**命令行工具 + 生命周期钩子**；全部判定零 LLM、可机械复核。
 
 ## 状态
+
+v0.4.0：`planctl` 的**证据层**（P2）落地。`docs/specs/` 里的条目除了声明 scope，还能声明验收命令；
+`freeze` 把这些断言与断言文件的内容摘要冻结进 `<topic>.lock.json`，`review` 真跑一遍并产出 `REVIEW.md`。
+跑绿了但没读过 scope 的条目标 `unverified`（E13），断言被改宽的报 E14——不在报告里出现，只可能因为没跑。
 
 v0.3.0：**纯 CLI + 生命周期钩子**。技能分发链（`build-skill`、`init --host`、内置运行时、自包含技能包）已整体移除——产品的接入点是命令行与 `Stop` 钩子，不再需要往宿主目录里装配技能。见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/architecture.md](docs/architecture.md)。
 

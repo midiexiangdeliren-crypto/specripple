@@ -685,3 +685,18 @@ def test_no_heartbeat_outside_a_governed_repository(tmp_path: Path):
     write(tmp_path / "README.md", "plain prose\n")
     assert run_hook(tmp_path) is None
     assert not (tmp_path / ".planctl-hook").exists()
+
+
+def test_vendored_copy_matches_the_source():
+    """The hook runs tools/planctl.py, so a stale copy is a silently old gate.
+
+    This is the tool's own thesis applied to itself: the artifact that actually
+    runs has to be provably the artifact that was reviewed.
+    """
+    repo = Path(__file__).resolve().parent.parent.parent
+    source = repo / "planctl" / "planctl.py"
+    vendored = repo / "tools" / "planctl.py"
+    assert vendored.is_file(), "run `planctl install-hooks` to regenerate the vendored copy"
+    assert vendored.read_bytes() == source.read_bytes(), (
+        "tools/planctl.py is stale; copy planctl/planctl.py over it"
+    )

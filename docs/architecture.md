@@ -18,6 +18,9 @@ specripple（本仓库）
 │   ├── demo.py                # 临时目录端到端示例
 │   └── legacy/                # 改造前旧技能的原文存档（历史数据，不参与运行）
 ├── planctl/                   # 生命周期门禁：单文件、零依赖、Stop 钩子触发
+│   ├── planctl.py             # 计划层 / 条目层 / 绑定层 / 证据层
+│   ├── inject_drift.py        # P2 的可证伪验证：对照组 + 4 类注入漂移
+│   └── tests/                 # 82 个用例（计划层 39 + 规格层 22 + 证据层 25，含 vendored 副本一致性）
 ├── tests/                     # pytest（含黄金快照与端到端子进程用例）
 └── docs/                      # 本文档 + development-plan / migration / roadmap + archive/
 ```
@@ -34,6 +37,19 @@ v0.2.0 曾把产品做成宿主技能（`build-skill` 打包 + `init --host` 装
    退出码 0 / 1 / 2 即结论。对别的仓库操作用 `--root`。
 2. **`planctl` 的 `Stop` / `SubagentStop` 钩子** — `python planctl/planctl.py install-hooks`
    写进 `.codebuddy` / `.workbuddy` 的项目配置，agent 宣布完成时自动对齐计划与规格。
+
+## planctl 的四层（都是机械判定）
+
+| 层 | 管什么 | 命令 | 是否 spawn 进程 |
+| --- | --- | --- | --- |
+| 计划 | 每个主题只有一份 active 计划，旧的有 `superseded_by` 指针 | `check`（E0–E8、W1–W4） | 否（除了 W2 查 git log） |
+| 条目 | `docs/specs/` 里每个 `## REQ-NNN` 的字段、唯一性、scope 存在性 | `spec-check`（E9/E10） | 否 |
+| 绑定 | 条目 ↔ 代码符号的行区间、同一符号不得两个 active owner | `bind` → `.specmap.json` | 否 |
+| 证据 | 验收命令真跑、真读 scope、断言没被改宽 | `review` / `check --level l3`（E12/E13/E14） | **是** |
+
+刻意的分工：**钩子里只跑不 spawn 进程的层**，全量验收放 CI。`check` 默认停在 `--level l2`，并在输出里
+明确打印"N active item(s) NOT verified"——"没跑过"必须读得出来，不能被当成通过。
+`freeze` 是人的动作：它把断言与断言文件的摘要冻结进 `docs/specs/<topic>.lock.json`，之后任何改动都要求人再冻一次。
 
 ## 分发
 

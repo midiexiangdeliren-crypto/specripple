@@ -3,6 +3,41 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
+## v0.4.0 (unreleased, in tree)
+
+The evidence layer: an item is no longer "verified" because it has an `accept`
+field. It is verified when a command ran, produced the expected result, and
+demonstrably read the code the item governs. Anything short of that is reported
+as `unverified`.
+
+### Added
+
+- Acceptance executor: fixed working directory, isolated environment, 120s
+  timeout (recorded as `rc=124`), concurrent runs (`--jobs`, default 4)
+- `freeze --topic <t>`: writes `docs/specs/<t>.lock.json` with each `accept`'s
+  digest, the scope entry, the body digest, symbol signature snapshots, and the
+  digests of the assertion files pytest collected. Refuses to freeze while an
+  accept fails (override with `--force`)
+- `review [--out REVIEW.md]`: runs L3 and writes the seven-section review
+  package, plus the four numbers (`ΔLOC`, `blast_ratio`, `unverified_ratio`,
+  `review_surface_ratio`)
+- E12 (accept fails / times out), E13 (no accept, or an accept that never
+  touches its scope ⇒ warning + `unverified`), E14 (accept digest or assertion
+  file digest differs from the frozen value)
+- `check --level l0|l1|l2|l3`; `--level l3` is the only one that spawns
+  processes, and `l2` now prints an explicit "N active item(s) NOT verified"
+- `inject_drift.py`: control case + four injected drifts, all detected
+- 25 tests in `tests/test_evidence.py`; `testpaths` now includes them
+
+### Changed
+
+- E12/E14/E16 are excluded from the baseline: they describe a present fact, so
+  exempting them would authorise a permanently violated spec
+- `parse_scalar` only unwraps a quote pair that encloses the whole value; a
+  shell command such as `"python.exe" -c "..."` was being silently corrupted
+- `tools/planctl.py` (the vendored copy the hook actually runs) is refreshed and
+  now guarded by a test that compares it byte-for-byte with the source
+
 ## v0.3.0 (2026-10-22)
 
 Distribution is CLI-only from here. The skill chain — self-contained package,
