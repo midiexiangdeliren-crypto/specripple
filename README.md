@@ -10,7 +10,9 @@ v0.5.0：`planctl` 的**变更入口**（P3）落地。`delta` 把"人改规格"
 条目的 `accept`/`scope` 变了才叫 `exec`（可以动代码），只是正文变了就是 `textual`（零代码改动），
 正文变了却没补断言是 `unsupported`（error）。钩子里跑 E11（改动越出 scope）、E15（没让它改它改了）、
 E17（公共签名被悄悄改）、E18（ΔLOC 超预算或整文件重写），全部基于一次 `git diff` 与一次 AST，毫秒级。
-scope 写窄了只能走 `expand` 申请，不能自行扩大改动面。
+scope 写窄了只能走 `expand` 申请，不能自行扩大改动面。同一版本起，仓库用这套门禁约束自己：
+`artifacts/` 与 `assertions.yaml` 在仓库根，`docs/specs/windows-encoding.md` 是首个真实主题，
+CI（`.github/workflows/ci.yml`）既跑产品测试也跑自举门禁。
 
 v0.4.0：**证据层**（P2）落地。`docs/specs/` 里的条目除了声明 scope，还能声明验收命令；
 `freeze` 把这些断言与断言文件的内容摘要冻结进 `<topic>.lock.json`，`review` 真跑一遍并产出 `REVIEW.md`。
@@ -83,6 +85,10 @@ cd specripple
 uv sync
 uv run pytest -q
 ```
+
+仓库自身的门禁：`uv run specripple index / detect --fail-on HIGH / verify`，以及
+`python tools/planctl.py spec-check`、`review`、`check --level l2`。CI 在
+`.github/workflows/ci.yml` 里按同样顺序跑一遍（ubuntu / windows / macos 三平台测试矩阵 + 一个自举作业）。
 
 无遥测、无网络调用（uv 安装依赖除外）。许可证：见 [docs/roadmap.md](docs/roadmap.md)（待维护者决策）。
 

@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Product and gate test suites
+        run: uv run --no-sync pytest -q
+  govern:
+    name: self-hosting gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Rebuild the artifact index
+        run: uv run --no-sync specripple index
+      - name: Detect dangling references and state violations
+        run: uv run --no-sync specripple detect --fail-on HIGH
+      - name: Run the spec acceptance commands (writes REVIEW.md)
+        run: uv run --no-sync python tools/planctl.py review
+      - name: Verify the documented assertions
+        run: uv run --no-sync specripple verify
+      - name: Spec items bind to real code
+        run: uv run --no-sync python tools/planctl.py spec-check
+      - name: Change-set gate (no hooks, no side effects)
+        run: uv run --no-sync python tools/planctl.py check --level l2

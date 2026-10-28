@@ -400,7 +400,7 @@ def last_git_change(root: Path, rel_path: str) -> str:
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "log", "-1", "--format=%cs", "--", rel_path],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, encoding="utf-8", timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -1212,7 +1212,7 @@ def git_output(root: Path, *args: str, timeout: float = 30) -> tuple[int, str]:
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), *args],
-            capture_output=True, text=True, timeout=timeout, errors="replace",
+            capture_output=True, text=True, encoding="utf-8", timeout=timeout, errors="replace",
         )
     except (OSError, subprocess.SubprocessError):
         return 127, ""
@@ -1805,7 +1805,7 @@ def git_delta_loc(root: Path) -> int | None:
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "diff", "HEAD", "--numstat"],
-            capture_output=True, text=True, timeout=30, errors="replace",
+            capture_output=True, text=True, encoding="utf-8", timeout=30, errors="replace",
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -2575,12 +2575,22 @@ def _hook_decide(root: Path, session: str, event: str) -> tuple[int, str]:
         "decision": "block",
         "reason": reason,
     }
-    print(json.dumps(decision, ensure_ascii=False))
+    print(json.dumps(decision, ensure_ascii=True))
     return 0, f"deny:new={len(fresh)}"
 
 
 def cmd_hook(args: argparse.Namespace) -> int:
     """Lifecycle hook body: one JSON decision on stdout, diagnostics on stderr."""
+    # A hook is read by the host as a UTF-8 stream, but a Windows process writes
+    # its locale code page by default (cp936). Reconfigure both streams before
+    # emitting anything so diagnostics cannot crash the host's reader thread.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
     try:
         payload = json.loads(sys.stdin.read() or "{}")
         if not isinstance(payload, dict):

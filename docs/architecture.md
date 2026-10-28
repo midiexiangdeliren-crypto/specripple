@@ -1,6 +1,6 @@
 # 架构
 
-更新日期：2026-10-22（v0.5.0，planctl v2 的 P1/P2/P3 全部落地）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
+更新日期：2026-10-28（v0.5.0；自举层入仓、`docs/specs/` 首个真实主题、CI 入树）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
 
 ## 定位
 
@@ -22,10 +22,18 @@ specripple（本仓库）
 │   ├── inject_drift.py        # P2 的可证伪验证：对照组 + 4 类断言漂移
 │   ├── inject_scope.py        # P3 的可证伪验证：对照组 + 7 类改动面漂移
 │   ├── demo/REVIEW.sample.md  # 由真实运行产出的 REVIEW 样例
-│   └── tests/                 # 115 个用例（计划 39 + 规格 22 + 证据 26 + 变更 28，含副本一致性）
-├── tests/                     # pytest（含黄金快照与端到端子进程用例）
+│   └── tests/                 # 计划 / 规格 / 证据 / 变更四组用例，外加 Windows 编码回归
+├── tests/                     # pytest（黄金快照、端到端子进程、发版事实一致性）
+├── artifacts/                 # 本仓库自己的条目仓库（REQ/TASK/RAT/CON）
+├── assertions.yaml            # 本仓库自己的验收断言（specripple verify 读它）
+├── docs/specs/                # 代码级条目（planctl 的 scope/accept 层）+ .lock.json
+├── REVIEW.md                  # planctl review 的产物：证据表与越界结论
 └── docs/                      # 本文档 + development-plan / migration / roadmap + archive/
 ```
+
+`.specmap.json`、`docs/specs/<topic>.lock.json` 与 `REVIEW.md` 由工具生成：前两个是
+`bind`/`freeze` 的产物，`REVIEW.md` 是 `review` 的产物。`index.json` 同样是派生物，
+被 `.gitignore` 排除，随时可重建。
 
 ## 接入方式（v0.3.0 起只有一条）
 
@@ -59,6 +67,21 @@ v0.2.0 曾把产品做成宿主技能（`build-skill` 打包 + `init --host` 装
 
 `freeze` 是人的动作：它把断言与断言文件的摘要冻结进 `docs/specs/<topic>.lock.json`，之后任何改动都要求人再冻一次。
 `expand` 也是：scope 只能申请扩大，批准后才写回文档——爆炸半径从"agent 的自由裁量"变成"一次可视的批准动作"。
+
+## 仓库自举（2026-10-28 起）
+
+本仓库现在用这两层约束自己，而不是只把工具发给别人：
+
+- `artifacts/` + `assertions.yaml` 在仓库根，`specripple index / detect / verify` 直接在这里跑；
+  断言里既有文档事实（README、CHANGELOG、迁移文档的说法），也有实现侧回归（demo、pytest 套件、
+  归档字节冻结脚本 `tools/check_archive_checksums.py`）。
+- `docs/specs/windows-encoding.md` 是第一个真实主题：两条 active 条目（Windows 解码、v0.5.0 版本事实），
+  scope 指向 `planctl/planctl.py` 的具体函数与整文件；`freeze` 之后由 `REVIEW.md` 给出证据表。
+- `.github/workflows/ci.yml` 跑两道门：三平台 pytest 矩阵，以及一个自举作业
+  （`index` → `detect --fail-on HIGH` → `planctl review` → `verify` → `spec-check` → `check --level l2`）。
+  CI 里没有钩子，门禁是显式命令，退出码即结论。
+
+历史快照 `spec-coding-migration/`（2026-10-19 提交 f94ea19）保留原样，只读不维护；现行版本以仓库根为准。
 
 ## 分发
 

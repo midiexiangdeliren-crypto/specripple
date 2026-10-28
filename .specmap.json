@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "generated_at": "2026-10-28T13:56:57",
+  "items": {
+    "SPEC-001": {
+      "doc": "docs/specs/windows-encoding.md",
+      "line": 11,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py#git_output",
+          "path": "planctl/planctl.py",
+          "symbol": "git_output",
+          "lines": [
+            1211,
+            1219
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#last_git_change",
+          "path": "planctl/planctl.py",
+          "symbol": "last_git_change",
+          "lines": [
+            399,
+            407
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#git_delta_loc",
+          "path": "planctl/planctl.py",
+          "symbol": "git_delta_loc",
+          "lines": [
+            1803,
+            1822
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#_hook_decide",
+          "path": "planctl/planctl.py",
+          "symbol": "_hook_decide",
+          "lines": [
+            2504,
+            2579
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#cmd_hook",
+          "path": "planctl/planctl.py",
+          "symbol": "cmd_hook",
+          "lines": [
+            2582,
+            2613
+          ]
+        },
+        {
+          "ref": "tools/planctl.py",
+          "path": "tools/planctl.py",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "planctl/tests/test_windows_encoding.py",
+          "path": "planctl/tests/test_windows_encoding.py",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    },
+    "SPEC-002": {
+      "doc": "docs/specs/windows-encoding.md",
+      "line": 42,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "pyproject.toml",
+          "path": "pyproject.toml",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "uv.lock",
+          "path": "uv.lock",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "CHANGELOG.md",
+          "path": "CHANGELOG.md",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "README.md",
+          "path": "README.md",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "tests/test_release_state.py",
+          "path": "tests/test_release_state.py",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    }
+  },
+  "symbols": {
+    "planctl/planctl.py#_hook_decide": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#cmd_hook": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#git_delta_loc": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#git_output": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#last_git_change": [
+      "SPEC-001"
+    ]
+  },
+  "active_symbols": {
+    "planctl/planctl.py#_hook_decide": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#cmd_hook": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#git_delta_loc": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#git_output": [
+      "SPEC-001"
+    ],
+    "planctl/planctl.py#last_git_change": [
+      "SPEC-001"
+    ]
+  },
+  "conflicts": {}
+}

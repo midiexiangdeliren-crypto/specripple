@@ -1,0 +1,59 @@
+{
+  "doc": "docs/specs/windows-encoding.md",
+  "frozen_at": "2026-10-28T13:57:00",
+  "items": {
+    "SPEC-001": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q planctl/tests/test_windows_encoding.py",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:0985916c4eeaad8a",
+      "body_digest": "sha256:66f4916c1f048545",
+      "owner": "human",
+      "scope": [
+        "planctl/planctl.py#git_output",
+        "planctl/planctl.py#last_git_change",
+        "planctl/planctl.py#git_delta_loc",
+        "planctl/planctl.py#_hook_decide",
+        "planctl/planctl.py#cmd_hook",
+        "tools/planctl.py",
+        "planctl/tests/test_windows_encoding.py"
+      ],
+      "signatures": {
+        "planctl/planctl.py#_hook_decide": "sha256:292856629c7303a2",
+        "planctl/planctl.py#cmd_hook": "sha256:33a6f81ff7ca360d",
+        "planctl/planctl.py#git_delta_loc": "sha256:96b86a6cc51d64cb",
+        "planctl/planctl.py#git_output": "sha256:824f73e26fec1f8c",
+        "planctl/planctl.py#last_git_change": "sha256:70e4d277c6e0e49e"
+      },
+      "status": "active"
+    },
+    "SPEC-002": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q tests/test_release_state.py",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:bbdaa594086dadaf",
+      "body_digest": "sha256:a74bfac3c729ba9c",
+      "owner": "human",
+      "scope": [
+        "pyproject.toml",
+        "uv.lock",
+        "CHANGELOG.md",
+        "README.md",
+        "tests/test_release_state.py"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "windows-encoding",
+  "version": 1,
+  "witnesses": {}
+}

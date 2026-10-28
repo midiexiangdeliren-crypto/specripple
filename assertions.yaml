@@ -1,0 +1,95 @@
+# 验收断言：align-kit 仓库自举层（文档一致性 + 实现侧回归）
+# 出处见 artifacts/spec/REQ-003/004/006/007/008/009.md；核对时间 2026-10-28。
+fail_to_pass:
+  # REQ-001（已退役）/ REQ-007 发版事实表述
+  - checker: file_not_contains
+    file: CHANGELOG.md
+    text: "git tag v0.2.0"
+  - checker: file_not_contains
+    file: README.md
+    text: "GitHub release"
+  - checker: file_not_contains
+    file: docs/migration.md
+    text: "GitHub release"
+  - checker: file_not_contains
+    file: docs/architecture.md
+    text: "从 release 取 zip"
+  - checker: file_not_contains
+    file: docs/development-plan.md
+    text: "未推送"
+  # REQ-002（已退役）销账已完成项
+  - checker: regex_match
+    file: docs/roadmap.md
+    pattern: '无遥测声明.*已完成'
+  - checker: regex_match
+    file: docs/development-plan.md
+    pattern: '无遥测、无网络调用.*已完成'
+  # REQ-003 文档清单与实际文件名一致（仓库内归档 README）
+  - checker: file_not_contains
+    file: docs/archive/pre-skill-product/README.md
+    text: "README.zh-CN.md"
+  # REQ-008 文档侧分发残影：迁移文档不教已删除命令，计划文档只保留带撤回标记的原件
+  - checker: file_not_contains
+    file: docs/migration.md
+    text: "build-skill"
+  - checker: file_not_contains
+    file: docs/migration.md
+    text: "dist/specripple-skill"
+  - checker: file_not_contains
+    file: docs/roadmap.md
+    text: "release 可下载技能包 zip"
+  - checker: file_contains
+    file: docs/development-plan.md
+    text: "~~分发副本一致性门禁"
+  # REQ-006 归档完整性可机器复核
+  # `uv run python` instead of bare `python`: assertions also run on CI hosts
+  # where only python3 is on PATH.
+  - checker: command
+    command: uv run --no-sync python tools/check_archive_checksums.py
+    timeout: 120
+  - checker: file_exists
+    file: docs/archive/pre-skill-product/CHECKSUMS.sha256
+  - checker: file_contains
+    file: docs/archive/pre-skill-product/README.md
+    text: '旧表述"sha256 与原件一致"停用'
+pass_to_pass:
+  # REQ-004 实现侧可重跑取证：端到端示例 + 仓库测试套件
+  - checker: command
+    command: 'uv run --no-sync specripple demo'
+    timeout: 120
+  - checker: command
+    command: 'uv run --no-sync pytest -q'
+    timeout: 300
+  # REQ-009 自举层与规格层随仓库版本化
+  - checker: file_exists
+    file: docs/specs/windows-encoding.md
+  - checker: file_exists
+    file: docs/specs/windows-encoding.lock.json
+  - checker: file_exists
+    file: .specmap.json
+  - checker: file_exists
+    file: REVIEW.md
+  # 与真值一致、不得被顺手改掉的既有事实
+  - checker: regex_match
+    file: CHANGELOG.md
+    pattern: '## v0\.5\.0'
+  - checker: regex_match
+    file: pyproject.toml
+    pattern: 'version = "0\.5\.0"'
+  - checker: file_contains
+    file: README.md
+    text: "纯 CLI + 生命周期钩子"
+  - checker: file_contains
+    file: CHANGELOG.md
+    text: "## v0.1.1 (git tag v0.1.1)"
+  - checker: file_contains
+    file: docs/development-plan.md
+    text: "标签仍为 v0.1.0/v0.1.1"
+  - checker: file_contains
+    file: docs/architecture.md
+    text: "悬空引用 CRITICAL"
+  - checker: file_contains
+    file: README.md
+    text: "无遥测、无网络调用"
+  - checker: file_exists
+    file: tests/fixtures/speckit-official/PROVENANCE.md

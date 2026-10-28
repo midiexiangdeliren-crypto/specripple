@@ -1,9 +1,9 @@
 # 路线图
 
-更新日期：2026-10-22。带优先级与触发条件；已完成项移入 `docs/development-plan.md`，历史设想见归档目录。
+更新日期：2026-10-28。带优先级与触发条件；已完成项移入 `docs/development-plan.md`，历史设想见归档目录。
 
 > **v0.3.0 变更（10-22）**：技能分发链已移除（`build-skill` / `init --host` / 自包含运行时 / 指纹清单）。
-> 下文提到"技能包""分发副本一致性"等条目属于 v0.2 时期的历史计划，不再执行。
+> v0.2 时期与技能包、分发副本相关的计划项已从下表撤回，撤回记录见本节末注。
 
 ## 方向声明
 
@@ -13,10 +13,20 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 
 | 项 | 内容 | 完成判据 |
 | --- | --- | --- |
-| 发版 | 维护者审阅本轮 Skill 产品化改造，提交、打标签、推 GitHub | release 可下载技能包 zip |
-| CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | 三平台全绿徽章 |
+| 发版 | 维护者审阅本轮改动，提交、打标签、推 GitHub | 标签 + release 附件（`uv build` 的 wheel/sdist） |
+| CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | 三平台全绿徽章（工作流已入树，首个远端跑绿后补徽章） |
 | LICENSE | 选型并补文件（维护者决策） | 仓库根有 LICENSE，README 引用 |
-| 分发副本一致性 | 构建后比对技能包/wheel 内嵌 README 与源文件（测试或 CI 步骤；见 development-plan 第 2 节） | 副本与源文件不一致即失败 |
+
+> **进展（2026-10-28）**：`.github/workflows/ci.yml` 已入树。除三平台 pytest 矩阵外，
+> 另有一个自举作业跑 `specripple index / detect --fail-on HIGH / verify` 与
+> `planctl review / spec-check / check --level l2`；工作流尚未在远端跑过，判据仍是
+> 首个推送后的三平台全绿。
+
+> **撤回（2026-10-28）**：原"分发副本一致性"一行随 v0.3 移除分发链一并撤回，原文为
+> ~~分发副本一致性 | 构建后比对技能包/wheel 内嵌 README 与源文件（测试或 CI 步骤；见 development-plan 第 2 节） | 副本与源文件不一致即失败~~。
+> 撤回理由：`build-skill`、自包含运行时与内置 `runtime/` 已不存在，wheel 也不再 force-include
+> 构建输入，没有"副本与源文件"这对对象可比对；发版判据同步由"zip 技能包"改为 wheel/sdist。
+> 裁决见 `artifacts/rationale/RAT-003.md`。
 
 ## 已移入 development-plan（已完成）
 

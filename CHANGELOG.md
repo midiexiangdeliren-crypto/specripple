@@ -34,6 +34,18 @@ many items changed.
   rather than staying silently empty
 - `inject_scope.py`: control case + seven injected drifts, all detected
 - 28 tests in `tests/test_change.py`
+- Self-hosting: `artifacts/`, `assertions.yaml` and `tools/check_archive_checksums.py`
+  now live in this repository, so `specripple index / detect / verify` run where
+  the code lives instead of in a directory git cannot see
+- `docs/specs/windows-encoding.md`: the repository's first real topic. Two items
+  (the Windows decoding contract, the v0.5.0 version facts) frozen after their
+  acceptance commands passed; `REVIEW.md` reports 2 verified, 0 unverified
+- `.github/workflows/ci.yml`: pytest on ubuntu / windows / macos, plus a
+  self-hosting job that runs `index`, `detect --fail-on HIGH`, `planctl review`,
+  `verify`, `spec-check` and `check --level l2`
+- Tests: `planctl/tests/test_windows_encoding.py` (three regressions, all red on
+  the pre-fix HEAD) and `tests/test_release_state.py` (pyproject, uv.lock and
+  CHANGELOG must agree on one version)
 
 ### Changed
 
@@ -48,6 +60,15 @@ many items changed.
   `git diff`; it falls back to the lock baseline, which is weaker but not wrong
 - `parse_unified_diff` resolves the path of a deleted file from its `---` header
   (a `+++ /dev/null` header carries no identity)
+
+### Fixed
+
+- Windows: `git_output` decodes git's UTF-8 output explicitly instead of using
+  the cp936 locale, so a Chinese spec body no longer looks changed and E15
+  stops firing on an untouched item
+- Windows: the hook's JSON decision is ASCII-safe and both hook streams are
+  reconfigured to UTF-8, so hosts and tests reading the pipe as UTF-8 no longer
+  hit `UnicodeDecodeError`
 
 ## v0.4.0 (unreleased, in tree)
 

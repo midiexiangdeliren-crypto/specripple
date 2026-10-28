@@ -1,0 +1,6 @@
+# The archived pre-skill-product bodies are byte-frozen: CHECKSUMS.sha256 and
+# tools/check_archive_checksums.py hash the *bytes*, and a checkout that rewrites
+# LF to CRLF would break the baseline on any Windows host with autocrlf=true.
+# `-text` tells git to store and check out these files verbatim.
+docs/archive/pre-skill-product/*.md -text
+docs/archive/pre-skill-product/CHECKSUMS.sha256 -text
