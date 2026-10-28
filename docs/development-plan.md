@@ -36,7 +36,8 @@
 - 三平台 CI（GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵）。**2026-10-28：已入树并跑过一轮**
   （`.github/workflows/ci.yml`，pytest 三平台矩阵 + 自举作业：`specripple index/detect/verify`、
   `planctl review/spec-check/check --level l2`）。首轮 run 40653184819 两处红（macOS 测试顺序、
-  自举作业浅克隆），修复见"已完成"首条；**下一次推送后的绿才算确认**。
+  自举作业浅克隆），修复见"已完成"首条；第二轮 run 40660474045 四作业全绿（三平台 pytest +
+  自举门禁），**已确认**。
 - LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。
 - ~~分发副本一致性门禁：`build-skill` 注入技能包的 `runtime/README.md`（以及 wheel 的 `specripple/_runtime_src/README.md`）是构建时快照，`dist/` 又被 `.gitignore` 排除，因此源文件改对后若不重建分发包，仓库全绿仍会照发旧说明（2026-10-09 实测命中一次：旧 zip 成员内含已删除的取包路径）。需要一条构建后比对"分发副本与源文件字节一致"的测试或 CI 步骤；比对逻辑可参考外部脚本 `Desktop/spec coding/check_dist_pkg_readme.py`，下沉为 `tests/` 用例。~~（2026-10-28 撤回，理由见下）
 

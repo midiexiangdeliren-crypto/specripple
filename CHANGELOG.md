@@ -115,9 +115,15 @@ While fixing those, four faults that only show up when the gate reviews itself:
 
 ### Tests
 
-- 222 green (`uv run --no-sync pytest -q`), up from 216. New: a macOS-shaped
+- 225 green (`uv run --no-sync pytest -q`), up from 216. New: a macOS-shaped
   discovery-order test, generated-report exclusion, prose before/after, the
-  `--affected-only` refusal and skip paths, and the per-item budget override.
+  `--affected-only` refusal and skip paths, the per-item budget override, and
+  dotfile path normalization.
+- CI: run 40660474405 is green on all four jobs (ubuntu / windows / macos
+  pytest + self-hosting gates). Two rounds were needed; the second fixed accepts
+  that used a nested `--basetemp` (pytest does not create missing parents, so
+  every fixture errored on a clean checkout) and `lstrip("./")`, which ate the
+  leading dot of `.gitignore` and `.github/...`.
 - `planctl/tests/test_planctl.py` lost 161 lines of duplicated tests: the hook
   helpers and five multi-project tests had been pasted twice, and the second
   copy silently shadowed the first (pytest only collects the last definition).
