@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 *.egg-info/
 .pytest_cache/
-.pytest-tmp/
+.pytest-tmp*/
 dist/
 
 # derived artifact: rebuild with `align index`

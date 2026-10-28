@@ -1,16 +1,16 @@
 {
   "doc": "docs/specs/windows-encoding.md",
-  "frozen_at": "2026-10-28T16:32:11",
+  "frozen_at": "2026-10-28T16:47:56",
   "items": {
     "SPEC-001": {
       "accept": [
         {
-          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-001 planctl/tests/test_windows_encoding.py",
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-001 planctl/tests/test_windows_encoding.py",
           "expect": "rc0",
           "id": "A1"
         }
       ],
-      "accept_digest": "sha256:bf18ba7289f0a579",
+      "accept_digest": "sha256:5083b7ef2783da83",
       "body_digest": "sha256:66f4916c1f048545",
       "owner": "human",
       "scope": [
@@ -34,12 +34,12 @@
     "SPEC-002": {
       "accept": [
         {
-          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-002 tests/test_release_state.py",
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-002 tests/test_release_state.py",
           "expect": "rc0",
           "id": "A1"
         }
       ],
-      "accept_digest": "sha256:31d0eb834aa2c6a5",
+      "accept_digest": "sha256:fd2cab0f60c2ce06",
       "body_digest": "sha256:a74bfac3c729ba9c",
       "owner": "human",
       "scope": [

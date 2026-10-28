@@ -19,7 +19,7 @@ scope:
   - .github/workflows/ci.yml
 accept:
   - id: A1
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-101 planctl/tests/test_planctl.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101 planctl/tests/test_planctl.py
     expect: rc0
 ```
 
@@ -45,7 +45,7 @@ scope:
   - planctl/tests/test_change.py
 accept:
   - id: A1
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-102 planctl/tests/test_change.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102 planctl/tests/test_change.py
     expect: rc0
 ```
 

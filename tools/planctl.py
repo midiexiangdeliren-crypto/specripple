@@ -1155,6 +1155,10 @@ GENERATED_FILES = {"REVIEW.md", "SPEC-DELTA.md"}
 # code change (E11) -- a documentation edit being blocked by a code-scope rule.
 PROSE_SUFFIXES = (".md", ".markdown", ".rst", ".txt")
 
+# Repository hygiene: these change how tools behave around the repo, not how the
+# program behaves. Editing .gitignore used to count as an unrequested code change.
+HYGIENE_FILES = {".gitignore", ".gitattributes", ".editorconfig"}
+
 PROTECTED_FILES = {
     "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "requirements-dev.txt",
     "package.json", "poetry.lock", "uv.lock", "Pipfile", "Pipfile.lock",
@@ -1218,11 +1222,25 @@ class ChangeSet:
     def touched_locks(self) -> list[str]:
         return [change.path for change in self.changes if change.path.endswith(LOCK_SUFFIX)]
 
+def _normalize_path(path: str) -> str:
+    """Strip a leading "./" and nothing else.
+
+    `lstrip("./")` was the previous idiom, and it ate the leading dot of every
+    dotfile: ".gitignore" became "gitignore", so HYGIENE_FILES never matched and
+    ".github/workflows/ci.yml" stopped looking like a protected prefix either.
+    """
+    normalized = path.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
+
+
 def is_code_path(path: str) -> bool:
-    normalized = path.replace("\\", "/").lstrip("./")
+    normalized = _normalize_path(path)
     if not normalized:
         return False
-    if normalized.rsplit("/", 1)[-1] in GENERATED_FILES:
+    name = normalized.rsplit("/", 1)[-1]
+    if name in GENERATED_FILES or name in HYGIENE_FILES:
         return False
     if normalized.lower().endswith(PROSE_SUFFIXES):
         return False
@@ -1232,7 +1250,7 @@ def is_code_path(path: str) -> bool:
 
 def protected_reason(path: str) -> str:
     """B4: paths that are read-only unless an item claims them explicitly."""
-    normalized = path.replace("\\", "/").lstrip("./")
+    normalized = _normalize_path(path)
     name = normalized.rsplit("/", 1)[-1]
     if name in PROTECTED_FILES:
         return "dependency manifest"

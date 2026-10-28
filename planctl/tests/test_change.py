@@ -732,3 +732,18 @@ def test_delta_loc_counts_code_only(tmp_path: Path):
     write(root / "README.md", "# readme\n\nprose that is not code\n")
     assert planctl.git_delta_loc(root) == 2
 
+
+def test_dotfiles_keep_their_leading_dot(tmp_path: Path):
+    """`.gitignore` is hygiene, `.github/` is protected -- both need the dot.
+
+    The old `lstrip("./")` turned ".gitignore" into "gitignore" and
+    ".github/workflows/ci.yml" into "github/...", so the hygiene exclusion never
+    matched and the protected-prefix rule silently stopped applying.
+    """
+    assert planctl.is_code_path(".gitignore") is False
+    assert planctl.is_code_path("./.gitignore") is False
+    assert planctl.is_code_path("src/app.py") is True
+    assert planctl.protected_reason(".github/workflows/ci.yml") == "CI or migration config"
+    assert planctl.protected_reason("./pyproject.toml") == "dependency manifest"
+
+
