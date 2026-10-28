@@ -445,116 +445,6 @@ def test_install_hooks_merges_and_preserves_existing_events(tmp_path: Path):
 PLANCTL = ROOT / "planctl.py"
 
 
-def run_hook(root: Path, session: str = "s1", dedupe: str = "0", event: str = "Stop") -> dict | None:
-    """Invoke the real hook entry point the way a lifecycle hook would."""
-    payload = {"hook_event_name": event, "cwd": str(root), "session_id": session}
-    env = dict(os.environ, PLANCTL_BLOCK_DEDUPE=dedupe)
-    proc = subprocess.run(
-        [sys.executable, str(PLANCTL), "hook"],
-        input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", env=env,
-    )
-    out = proc.stdout.strip()
-    return json.loads(out) if out else None
-
-
-def loose_plan(root: Path) -> Path:
-    """A plan document without frontmatter: one E1 finding, nothing else."""
-    path = root / "docs" / "plans" / "legacy.md"
-    write(path, "# legacy plan\n\nold notes\n")
-    return path
-
-
-def test_hook_creates_baseline_instead_of_blocking_existing_debt(tmp_path: Path):
-    loose_plan(tmp_path)
-    assert run_hook(tmp_path) is None
-    baseline = json.loads((tmp_path / ".planctl-hook" / "baseline.json").read_text(encoding="utf-8"))
-    assert len(baseline["known"]) == 1
-    # unchanged repo: still silent, because that finding is inherited debt
-    assert run_hook(tmp_path) is None
-
-
-def test_hook_blocks_a_new_dangling_reference(tmp_path: Path):
-    loose_plan(tmp_path)
-    run_hook(tmp_path)
-    write(tmp_path / "README.md", "See docs/plans/missing-thing.md for the plan.\n")
-    decision = run_hook(tmp_path)
-    assert decision is not None
-    assert decision["decision"] == "block"
-    assert decision["hookSpecificOutput"]["permissionDecision"] == "deny"
-    reason = decision["reason"]
-    assert "E7" in reason and "missing-thing.md" in reason
-    # the inherited E1 must not be repeated at the agent
-    assert "legacy.md" not in reason
-
-
-def test_hook_allows_once_the_new_reference_is_fixed(tmp_path: Path):
-    loose_plan(tmp_path)
-    run_hook(tmp_path)
-    (tmp_path / "README.md").write_text("no plan links here\n", encoding="utf-8")
-    assert run_hook(tmp_path) is None
-
-
-def test_hook_stops_blocking_after_the_limit_and_leaves_a_record(tmp_path: Path):
-    loose_plan(tmp_path)
-    run_hook(tmp_path)
-    write(tmp_path / "README.md", "See docs/plans/missing-thing.md.\n")
-    for _ in range(3):
-        assert run_hook(tmp_path) is not None
-    # fourth attempt must yield, otherwise the session can never end
-    assert run_hook(tmp_path) is None
-    record = (tmp_path / ".planctl-hook" / "OPEN.md").read_text(encoding="utf-8")
-    assert "missing-thing.md" in record
-
-
-def test_hook_dedupes_the_same_stop_fired_twice(tmp_path: Path):
-    loose_plan(tmp_path)
-    run_hook(tmp_path)
-    write(tmp_path / "README.md", "See docs/plans/missing-thing.md.\n")
-    run_hook(tmp_path, dedupe="30")
-    run_hook(tmp_path, dedupe="30")
-    state = json.loads((tmp_path / ".planctl-hook/sessions/s1.json").read_text(encoding="utf-8"))
-    assert state["blocks"] == 1
-
-
-def test_baseline_ratchet_shrinks_when_debt_is_fixed(tmp_path: Path):
-    path = loose_plan(tmp_path)
-    run_hook(tmp_path)
-    write(path, "---\nkind: topic\ntopic: legacy\nstatus: active\nversion: 1\nupdated: %s\n---\n# legacy\n" % TODAY)
-    assert run_hook(tmp_path) is None  # fixed -> baseline prunes to empty
-    baseline = json.loads((tmp_path / ".planctl-hook" / "baseline.json").read_text(encoding="utf-8"))
-    assert baseline["known"] == []
-    # breaking it again is a NEW finding, not a standing exemption
-    write(path, "# legacy plan again\n")
-    assert run_hook(tmp_path) is not None
-
-
-def test_hook_is_silent_in_a_repo_without_plans(tmp_path: Path):
-    write(tmp_path / "README.md", "See docs/plans/whatever.md\n")
-    assert run_hook(tmp_path) is None
-    assert not (tmp_path / ".planctl-hook").exists()
-
-
-def test_install_hooks_merges_and_preserves_existing_events(tmp_path: Path):
-    loose_plan(tmp_path)
-    settings = tmp_path / ".workbuddy" / "settings.json"
-    write(settings, json.dumps({
-        "sandbox": {"extraAllowWrite": ["/x"]},
-        "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "keep"}]}]},
-    }))
-    assert planctl.main(["--root", str(tmp_path), "install-hooks"]) == 0
-
-    data = json.loads(settings.read_text(encoding="utf-8"))
-    assert data["sandbox"] == {"extraAllowWrite": ["/x"]}
-    assert "PreToolUse" in data["hooks"]
-    for event in ("Stop", "SubagentStop"):
-        command = data["hooks"][event][0]["hooks"][0]["command"]
-        assert "hook" in command
-    assert (tmp_path / "tools" / "planctl.py").is_file()
-
-    assert planctl.main(["--root", str(tmp_path), "install-hooks", "--uninstall"]) == 0
-    data = json.loads(settings.read_text(encoding="utf-8"))
-    assert set(data["hooks"]) == {"PreToolUse"}
-
 
 # ------------------------------------------------- multiple projects per root
 
@@ -567,6 +457,10 @@ def test_root_without_plans_governs_the_projects_below_it(tmp_path: Path):
     errors = [f for f in report.errors if f.code == "E1"]
     assert len(errors) == 2
     assert {f.project for f in errors} == {"alpha", "beta"}
+    # ordering is part of the contract: os.walk returns whatever order the
+    # filesystem prefers, so an unsorted walk reorders the report between a
+    # laptop and CI (observed red on macos-latest, 2026-10-28)
+    assert [f.project for f in errors] == ["alpha", "beta"]
     # the project label must reach the user, not just the dataclass
     assert "alpha::docs/plans/one.md" in planctl.finding_location(errors[0])
 
@@ -607,57 +501,6 @@ def test_hook_governs_nested_projects(tmp_path: Path):
     assert decision is not None and decision["decision"] == "block"
     assert "beta::README.md" in decision["reason"]
 
-
-# ------------------------------------------------- multiple projects per root
-
-def test_root_without_plans_governs_the_projects_below_it(tmp_path: Path):
-    """A bench/workspace root owns no plans; the projects inside it still must be checked."""
-    write(tmp_path / "alpha/docs/plans/one.md", "# one\n")
-    write(tmp_path / "beta/docs/plans/two.md", "# two\n")
-
-    report = planctl.check_tree(tmp_path, check_drift=False)
-    errors = [f for f in report.errors if f.code == "E1"]
-    assert len(errors) == 2
-    assert {f.project for f in errors} == {"alpha", "beta"}
-    # the project label must reach the user, not just the dataclass
-    assert "alpha::docs/plans/one.md" in planctl.finding_location(errors[0])
-
-
-def test_nested_references_resolve_against_their_own_project(tmp_path: Path):
-    """docs/plans/x.md inside beta means beta/docs/plans/x.md, not <root>/docs/plans/x.md."""
-    write(tmp_path / "beta/docs/plans/keep.md", "---\nkind: topic\ntopic: keep\nstatus: active\nversion: 1\nupdated: %s\n---\n" % TODAY)
-    write(tmp_path / "beta/README.md", "See docs/plans/keep.md for the plan.\n")
-
-    report = planctl.check_tree(tmp_path, check_drift=False)
-    assert [f for f in report.findings if f.code == "E7"] == []
-
-
-def test_a_governed_root_does_not_scan_projects_below_it(tmp_path: Path):
-    """Conservative rule: if the root is a project, it is the only project."""
-    topic_doc(tmp_path, "refund")
-    write(tmp_path / "vendor/docs/plans/unmanaged.md", "# no frontmatter, must be ignored\n")
-
-    report = planctl.check_tree(tmp_path, check_drift=False)
-    assert report.errors == []
-
-
-def test_hook_stays_silent_when_no_project_exists_at_all(tmp_path: Path):
-    write(tmp_path / "README.md", "just a folder with prose\n")
-    assert run_hook(tmp_path) is None
-    assert not (tmp_path / ".planctl-hook").exists()
-
-
-def test_hook_governs_nested_projects(tmp_path: Path):
-    """Installing the gate on a workspace root must not be a no-op."""
-    write(tmp_path / "beta/docs/plans/one.md", "# chaos\n")
-    assert run_hook(tmp_path) is None  # baseline records the inherited E1
-    baseline = json.loads((tmp_path / ".planctl-hook/baseline.json").read_text(encoding="utf-8"))
-    assert len(baseline["known"]) == 1
-
-    write(tmp_path / "beta/README.md", "See docs/plans/gone.md\n")
-    decision = run_hook(tmp_path)
-    assert decision is not None and decision["decision"] == "block"
-    assert "beta::README.md" in decision["reason"]
 
 
 def test_every_invocation_leaves_a_heartbeat(tmp_path: Path):
@@ -700,3 +543,27 @@ def test_vendored_copy_matches_the_source():
     assert vendored.read_bytes() == source.read_bytes(), (
         "tools/planctl.py is stale; copy planctl/planctl.py over it"
     )
+
+
+def test_project_discovery_order_is_stable(tmp_path: Path):
+    """`os.walk` order is filesystem-defined; the report must not inherit it.
+
+    Created deliberately out of alphabetical order: on APFS (macos-latest) the
+    walk returns insertion order, so this fails on an unsorted traversal while
+    passing on ext4 -- which is how it went red only on macOS in CI.
+    """
+    for name in ("zeta", "alpha", "mike"):
+        write(tmp_path / name / "docs/plans/one.md", "# x\n")
+    assert [path.name for path in planctl.discover_projects(tmp_path)] == ["alpha", "mike", "zeta"]
+
+
+def test_project_discovery_order_is_stable(tmp_path: Path):
+    """`os.walk` order is filesystem-defined; the report must not inherit it.
+
+    Created deliberately out of alphabetical order: on APFS (macos-latest) the
+    walk returns insertion order, so this fails on an unsorted traversal while
+    passing on ext4 -- which is how it went red only on macOS in CI.
+    """
+    for name in ("zeta", "alpha", "mike"):
+        write(tmp_path / name / "docs/plans/one.md", "# x\n")
+    assert [path.name for path in planctl.discover_projects(tmp_path)] == ["alpha", "mike", "zeta"]

@@ -1,0 +1,45 @@
+{
+  "doc": "docs/specs/gate-portability.md",
+  "frozen_at": "2026-10-28T16:32:08",
+  "items": {
+    "SPEC-101": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-101 planctl/tests/test_planctl.py",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:2ceaaabad80084a7",
+      "body_digest": "sha256:e1f09845c65410be",
+      "owner": "human",
+      "scope": [
+        "planctl/planctl.py",
+        "planctl/tests/test_planctl.py",
+        ".github/workflows/ci.yml"
+      ],
+      "signatures": {},
+      "status": "active"
+    },
+    "SPEC-102": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-102 planctl/tests/test_change.py",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:92c448ed49c0a985",
+      "body_digest": "sha256:b6c53d2826bdccfe",
+      "owner": "human",
+      "scope": [
+        "planctl/tests/test_change.py"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "gate-portability",
+  "version": 1,
+  "witnesses": {}
+}

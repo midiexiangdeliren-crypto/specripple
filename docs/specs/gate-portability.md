@@ -1,0 +1,62 @@
+# gate-portability
+
+门禁自身在 CI 与跨平台环境下的确定性，以及变更入口的两处收口（v0.5.1）。
+
+背景：2026-10-28 首次真实 CI 运行三处红——macOS 上多项目发现顺序随文件系统变化、
+`verify` 的归档校验脚本在浅克隆里找不到历史提交、`review` 写出的 REVIEW.md 又被下一次
+`check` 判成越界改动。三处都不是"规则判错"，而是门禁把自己的输出或平台差异当成了事实。
+
+## SPEC-101 门禁在多项目与 CI 上的判定与平台无关
+
+```spec
+id: SPEC-101
+status: active
+owner: human
+budget: 600
+scope:
+  - planctl/planctl.py
+  - planctl/tests/test_planctl.py
+  - .github/workflows/ci.yml
+accept:
+  - id: A1
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-101 planctl/tests/test_planctl.py
+    expect: rc0
+```
+
+`discover_projects` 现在对遍历顺序排序：`os.walk` 返回的是文件系统偏好的顺序（APFS 是插入序、
+ext4 常常是目录序），不排序会让 findings 和它们的 `project::path` 前缀在笔记本与 CI 之间漂移。
+这条不是风格问题——测试按索引取第一条 finding，报告顺序不稳定就等于报告不可 diff。
+
+CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_archive_checksums.py`
+用 `git show 1dd3103` 取归档原文，浅克隆下必然 exit 2，而这正是本作业在 10-28 变红的第一因。
+
+`budget: 600` 是显式声明：本轮同时删掉了 `test_planctl.py` 里 161 行重复粘贴的测试块
+（同一批 `run_hook` 与 5 个测试被贴了两遍，后一份静默覆盖前一份），删除量远超"语义变化量"。
+按 `PLAN-spec-first.md` §6.3，机械性删除必须在一个被人审过的条目里申请额度，不能靠命令行绕过。
+
+## SPEC-102 变更入口只读前后不一致的部分
+
+```spec
+id: SPEC-102
+status: active
+owner: human
+budget: 200
+scope:
+  - planctl/tests/test_change.py
+accept:
+  - id: A1
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-102 planctl/tests/test_change.py
+    expect: rc0
+```
+
+三处收口，都服务于"人只读不一致的部分"：
+
+1. `GENERATED_FILES`：`REVIEW.md` 与 `SPEC-DELTA.md` 不算代码。它们是门禁自己的输出，
+   每次运行都会重写时间戳；把它们计入变更集，等于门禁因为自己写过报告而阻断自己（CI 实测）。
+2. `delta` 新增"正文变化（before / after）"段：`difflib` 行级 diff、`n=0`，只贴改动段落，
+   逐条列出。原来只有"正文变化"四个字，agent 拿不到可执行的任务，人也读不到差异。
+3. `review --affected-only`：未变更、且 scope 内文件本轮没动的条目不再重跑 accept，
+   在 REVIEW 第 3 段标记为"跳过"。这个开关**必须**同时给 `--native-tests`，否则直接返回 2：
+   没有独立 oracle 时，"跳过"等于"没看"，而不是"没问题"。
+
+`budget: 200` 覆盖新增的四条回归测试；断言本身验证的是上面三条行为，而不是它们的实现。

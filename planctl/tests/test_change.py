@@ -575,3 +575,160 @@ def test_expanded_scope_then_frozen_is_a_clean_exec_change(tmp_path: Path):
     report = planctl.Report()
     planctl.check_change_set(root, report)
     assert report.errors == [], [finding.message for finding in report.findings]
+
+
+# ------------------------------------------------- generated reports are not code
+
+def test_generated_reports_are_never_code(tmp_path: Path):
+    """`review` and `delta` rewrite their own outputs; those are not the turn's edits.
+
+    Observed in CI (2026-10-28): the `review` step ran, then the `check --level l2`
+    step that followed reported E11 against REVIEW.md -- the gate failing on its
+    own report. A generated file cannot be evidence of an unrequested change.
+    """
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    write(root / "REVIEW.md", "# REVIEW\n")
+    write(root / "SPEC-DELTA.md", "# SPEC DELTA\n")
+    commit(root)
+    freeze(root)
+    write(root / "REVIEW.md", "# REVIEW\n\nregenerated at a later timestamp\n")
+    write(root / "SPEC-DELTA.md", "# SPEC DELTA\n\nregenerated\n")
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert [change.path for change in bundle.code_changes()] == []
+    assert report.findings == [], [finding.message for finding in report.findings]
+
+
+# ------------------------------------------------------- delta: prose before/after
+
+def test_delta_shows_the_prose_diff_not_just_a_summary(tmp_path: Path):
+    """A reviewer must see the paragraph that moved, not the words "正文变化"."""
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD, textual=True))
+    commit(root)
+    freeze(root)
+    project(root, item(cmd=PASS_CMD, textual=True, prose="退款窗口为 60 天，边界含第 60 天。"))
+
+    classes = planctl.classify_items(root)
+    text = planctl.render_delta(root, planctl.check_change_set(root, planctl.Report()), classes)
+
+    assert "## 正文变化" in text
+    assert "-退款窗口为 60 天。" in text
+    assert "+退款窗口为 60 天，边界含第 60 天。" in text
+
+
+# ------------------------------------------------------------ affected-only subset
+
+def test_affected_only_is_refused_without_native_tests(tmp_path: Path, capsys):
+    """Skipping an item is only honest when something independent still runs."""
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+
+    rc = planctl.main(["--root", str(root), "review", "--jobs", "1", "--affected-only"])
+    assert rc == 2
+    assert "native-tests" in capsys.readouterr().err
+
+
+def test_affected_only_skips_unchanged_items_whose_files_did_not_move(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root,
+            item("REQ-001", cmd=PASS_CMD, scope="app/refund.py#compute_window"),
+            item("REQ-002", cmd=PASS_CMD, scope="app/other.py#helper"))
+    write(root / "app" / "other.py", "def helper():\n    return 1\n")
+    commit(root)
+    freeze(root)
+
+    # this turn: REQ-001's acceptance changed, and only its symbol moved
+    project(root,
+            item("REQ-001", accept_id="A2", cmd=PASS_CMD, scope="app/refund.py#compute_window"),
+            item("REQ-002", cmd=PASS_CMD, scope="app/other.py#helper"))
+    freeze(root)  # the human re-freezes after editing the acceptance (E14)
+    write(root / "app" / "refund.py", APP.replace("return 60", "return 30"))
+
+    rc = planctl.main(["--root", str(root), "review", "--jobs", "1", "--affected-only",
+                       "--native-tests", f'{PY} -c "import sys; sys.exit(0)"'])
+    assert rc == 0
+    text = (root / "REVIEW.md").read_text(encoding="utf-8")
+    assert "跳过" in text
+    assert "REQ-002" in text
+
+
+def test_an_item_may_declare_a_larger_budget_for_a_mechanical_edit(tmp_path: Path):
+    """A dedup or a rename moves more lines than the change of meaning justifies.
+
+    The override lives in the spec block, so the number is part of the diff a
+    human reviews -- not a CLI flag the hook would never pass.
+    """
+    root = repo(tmp_path)
+    small = item("REQ-001", cmd=PASS_CMD, scope="app/refund.py")
+    project(root, small.replace("```spec\n", "```spec\nbudget: 200\n", 1))
+    commit(root)
+    freeze(root)
+
+    # an exec change plus a mechanical shuffle worth more than the 40-line floor
+    project(root, item("REQ-001", accept_id="A2", cmd=PASS_CMD, scope="app/refund.py")
+            .replace("```spec\n", "```spec\nbudget: 200\n", 1))
+    write(root / "app" / "refund.py", APP + "\n" + "".join(
+        f"def step_{index}():\n    return {index}\n" for index in range(20)))
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert bundle.budget == 200
+    assert [finding.code for finding in report.findings] == [], \
+        [finding.message for finding in report.findings]
+
+
+
+def test_prose_is_not_code_wherever_it_lives(tmp_path: Path):
+    """A design note under planctl/ is documentation, not a code change.
+
+    Only the `docs/` prefix used to be excluded, so editing a `.md` next to the
+    tool produced E11 "not in any item's scope" -- a code-scope rule blocking a
+    documentation edit, which is the wrong layer answering the question.
+    """
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    write(root / "planctl" / "NOTES.md", "# notes\n")
+    commit(root)
+    freeze(root)
+    write(root / "planctl" / "NOTES.md", "# notes\n\none more paragraph\n")
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert [change.path for change in bundle.code_changes()] == []
+    assert report.findings == [], [finding.message for finding in report.findings]
+
+
+def test_prose_is_not_code_wherever_it_lives(tmp_path: Path):
+    """A design note under planctl/ is documentation, not a code change.
+
+    Only the `docs/` prefix used to be excluded, so editing a `.md` next to the
+    tool produced E11 "not in any item's scope" -- a code-scope rule blocking a
+    documentation edit, which is the wrong layer answering the question.
+    """
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    write(root / "planctl" / "NOTES.md", "# notes\n")
+    commit(root)
+    freeze(root)
+    write(root / "planctl" / "NOTES.md", "# notes\n\none more paragraph\n")
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert [change.path for change in bundle.code_changes()] == []
+    assert report.findings == [], [finding.message for finding in report.findings]
+
+
+def test_delta_loc_counts_code_only(tmp_path: Path):
+    """REVIEW.md reports one ΔLOC; sections 4 and 7 must not disagree."""
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    write(root / "app" / "refund.py", APP.replace("return 60", "return 30"))
+    write(root / "README.md", "# readme\n\nprose that is not code\n")
+    assert planctl.git_delta_loc(root) == 2
+

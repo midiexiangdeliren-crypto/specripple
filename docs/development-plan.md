@@ -8,6 +8,7 @@
 
 ## 已完成
 
+- **自举门禁上真机 + 首轮 CI 修复（10-28）**：`.github/workflows/ci.yml` 首次真实运行（run 40653184819）两处红——macOS 腿的测试顺序依赖（`os.walk` 在 APFS 返回插入序，`discover_projects` 未排序，`errors[0]` 因此漂移）、自举作业的 `specripple verify`（`tools/check_archive_checksums.py` 需要 `git show 1dd3103`，而 checkout 默认 depth=1）。修复：遍历与结果双重排序、自举作业 `fetch-depth: 0`。同轮修掉三处"门禁审自己"的缺陷：`REVIEW.md`/`SPEC-DELTA.md` 被当成代码（review 之后紧跟的 `check` 会报 E11）、镜像副本 `tools/planctl.py` 的双重声明（E11/E10 互锁）、并发执行 accept 时 `pytest.ini` 固定 basetemp 冲突（各条目改用独立 `--basetemp`）。新增条目级 `budget:`、`delta` 的正文 before/after、`review --affected-only`（强制要求 `--native-tests`）。测试 216 → 222，`planctl/tests/test_planctl.py` 清掉 161 行重复粘贴的测试块。
 - **自举入仓与首个真实主题（10-28）**：`artifacts/`、`assertions.yaml`、`tools/check_archive_checksums.py` 由仓库外的 `Desktop/spec coding` 根迁入本仓库，断言改为仓内可重跑——三个手工 fixture 仓的 verify 断言退役，改用 `specripple demo` + pytest（裁决见 `artifacts/rationale/RAT-004.md`）；新增 `docs/specs/windows-encoding.md`（SPEC-001 解码契约、SPEC-002 版本事实），`bind`/`freeze`/`review` 产出 `2 verified / 0 unverified`；`.github/workflows/ci.yml` 入树（三平台 pytest 矩阵 + 自举门禁作业）；Windows 编码修复补 `planctl/tests/test_windows_encoding.py`（三条断言在修复前的 HEAD 版本上实测全红）。
 - **v0.1.1（已发布推送）**：schema v0 全命令、六规则检出、双组断言 + command 检查器、demo-project 带真代码、三宿主装配、import-speckit 黄金快照；维护轮（提交 6d996a4）统一 verify 退出语义、配置校验收紧、Spec Kit 官方格式兼容、`detect --fail-on` 门禁、安装命令统一 git 直装。
 - **导入边界修复（09-20）**：`##`/`###` 级 Acceptance Scenarios 标题在故事边界判断前识别，验收内容不再落入"规格概览"；新增二级/三级标题与后续故事隔离测试。
@@ -32,9 +33,10 @@
 
 ### 2. 分发卫生（小工作量，先做）
 
-- 三平台 CI（GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵）。**2026-10-28：工作流已入树**
+- 三平台 CI（GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵）。**2026-10-28：已入树并跑过一轮**
   （`.github/workflows/ci.yml`，pytest 三平台矩阵 + 自举作业：`specripple index/detect/verify`、
-  `planctl review/spec-check/check --level l2`）；尚未在远端跑过，首个推送后确认。
+  `planctl review/spec-check/check --level l2`）。首轮 run 40653184819 两处红（macOS 测试顺序、
+  自举作业浅克隆），修复见"已完成"首条；**下一次推送后的绿才算确认**。
 - LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。
 - ~~分发副本一致性门禁：`build-skill` 注入技能包的 `runtime/README.md`（以及 wheel 的 `specripple/_runtime_src/README.md`）是构建时快照，`dist/` 又被 `.gitignore` 排除，因此源文件改对后若不重建分发包，仓库全绿仍会照发旧说明（2026-10-09 实测命中一次：旧 zip 成员内含已删除的取包路径）。需要一条构建后比对"分发副本与源文件字节一致"的测试或 CI 步骤；比对逻辑可参考外部脚本 `Desktop/spec coding/check_dist_pkg_readme.py`，下沉为 `tests/` 用例。~~（2026-10-28 撤回，理由见下）
 

@@ -24,7 +24,7 @@ scope:
   - planctl/tests/test_windows_encoding.py
 accept:
   - id: A1
-    cmd: uv run --no-sync pytest -q planctl/tests/test_windows_encoding.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-001 planctl/tests/test_windows_encoding.py
     expect: rc0
 ```
 
@@ -53,7 +53,7 @@ scope:
   - tests/test_release_state.py
 accept:
   - id: A1
-    cmd: uv run --no-sync pytest -q tests/test_release_state.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp/spec-002 tests/test_release_state.py
     expect: rc0
 ```
 

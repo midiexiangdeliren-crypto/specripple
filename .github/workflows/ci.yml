@@ -28,7 +28,13 @@ jobs:
     name: self-hosting gates
     runs-on: ubuntu-latest
     steps:
+      # Full history on purpose: `verify` runs tools/check_archive_checksums.py,
+      # which resolves the archived files with `git show <commit>`. A depth-1
+      # checkout turns that into exit 2 ("commit not found") on the first run,
+      # which is exactly how this job went red on 2026-10-28.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
