@@ -1,6 +1,6 @@
 # 开发计划
 
-更新日期：2026-10-28。承接历史执行记录（v0.1.1 之前 D1—D14 与 §八/§九回填，见 `docs/archive/pre-skill-product/对齐层-开发执行计划.md`）；本文件只记当前状态与后续计划。
+更新日期：2026-10-30。承接历史执行记录（v0.1.1 之前 D1—D14 与 §八/§九回填，见 `docs/archive/pre-skill-product/对齐层-开发执行计划.md`）；本文件只记当前状态与后续计划。
 
 > **v0.3.0 变更（10-22）**：技能分发链整体移除——`build-skill`、`init --host`、自包含运行时、
 > 指纹清单、`src/specripple/skills/` 均删除，产品只剩 CLI 与 `planctl` 生命周期钩子。
@@ -8,14 +8,15 @@
 
 ## 已完成
 
+- **首次完整闭环（10-30）**：`docs/plans/` 入仓，`check --level l2` 不再返回 E0 警告。三条真实缺陷各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审：REVIEW 标题默认取 `pyproject.toml` 的 `[project].name`（SPEC-201）、根目录 `.specmap.json` 归入门禁生成物（SPEC-102 扩写）、引用扫描尊重 `.planctlignore` 与隐藏目录（SPEC-301）。测试 225 → 232；`check --level l2` 从 448 条 E7 降到 0 error / 0 warning；`review` 6 verified / 0 unverified；任务归档在 `docs/plans/archive/`。已知问题：`close` 把结论里的全角左括号当成未填占位符，本轮以改写措辞绕过。
 - **自举门禁上真机 + 首轮 CI 修复（10-28）**：`.github/workflows/ci.yml` 首次真实运行（run 40653184819）两处红——macOS 腿的测试顺序依赖（`os.walk` 在 APFS 返回插入序，`discover_projects` 未排序，`errors[0]` 因此漂移）、自举作业的 `specripple verify`（`tools/check_archive_checksums.py` 需要 `git show 1dd3103`，而 checkout 默认 depth=1）。修复：遍历与结果双重排序、自举作业 `fetch-depth: 0`。同轮修掉三处"门禁审自己"的缺陷：`REVIEW.md`/`SPEC-DELTA.md` 被当成代码（review 之后紧跟的 `check` 会报 E11）、镜像副本 `tools/planctl.py` 的双重声明（E11/E10 互锁）、并发执行 accept 时 `pytest.ini` 固定 basetemp 冲突（各条目改用独立 `--basetemp`）。新增条目级 `budget:`、`delta` 的正文 before/after、`review --affected-only`（强制要求 `--native-tests`）。测试 216 → 222，`planctl/tests/test_planctl.py` 清掉 161 行重复粘贴的测试块。
 - **自举入仓与首个真实主题（10-28）**：`artifacts/`、`assertions.yaml`、`tools/check_archive_checksums.py` 由仓库外的 `Desktop/spec coding` 根迁入本仓库，断言改为仓内可重跑——三个手工 fixture 仓的 verify 断言退役，改用 `specripple demo` + pytest（裁决见 `artifacts/rationale/RAT-004.md`）；新增 `docs/specs/windows-encoding.md`（SPEC-001 解码契约、SPEC-002 版本事实），`bind`/`freeze`/`review` 产出 `2 verified / 0 unverified`；`.github/workflows/ci.yml` 入树（三平台 pytest 矩阵 + 自举门禁作业）；Windows 编码修复补 `planctl/tests/test_windows_encoding.py`（三条断言在修复前的 HEAD 版本上实测全红）。
-- **v0.1.1（已发布推送）**：schema v0 全命令、六规则检出、双组断言 + command 检查器、demo-project 带真代码、三宿主装配、import-speckit 黄金快照；维护轮（提交 6d996a4）统一 verify 退出语义、配置校验收紧、Spec Kit 官方格式兼容、`detect --fail-on` 门禁、安装命令统一 git 直装。
+- **v0.1.1（已发布推送）**：schema v0 全命令、六规则检出、双组断言 + command 检查器、demo-project 带真代码、三宿主装配、import-speckit 黄金快照；维护轮（提交 6d996a4）统一 verify 退出语义、配置校验收紧、Spec Kit 官方格式兼容、`detect --fail-on` 门禁、安装命令统一 git 直装。（2026-10-30 核对：旧仓已删，当前仓库重建于 2026-10-21，远端无 v0.1.x 标签与 Release；本地标签仍在，发布时需按新仓重打。）
 - **导入边界修复（09-20）**：`##`/`###` 级 Acceptance Scenarios 标题在故事边界判断前识别，验收内容不再落入"规格概览"；新增二级/三级标题与后续故事隔离测试。
 - **Skill 产品化改造（09-20）**：三技能合并为单一 `specripple` 技能（SKILL.md + run.py 自包含入口 + references + templates）；`build-skill` 构建自包含分发包（runtime 内置仓库源码与锁文件，专用缓存虚拟环境）；init 重写（内容指纹清单、旧技能迁移：未改则移除、改过则保留并报冲突）；首次接入流程（onboarding）；旧技能目录移除（原文存档 `src/specripple/legacy/`）；旧规划文档归档 `docs/archive/pre-skill-product/`。
 - **安装与文档修复（09-20 复审后）**：init 重装对照上一份清单指纹——用户改过的受管文件保留并逐个报冲突，未改的才升级（新增重装保护/指纹升级/无清单未知内容三组测试）；init 随装完整 runtime（与 `build-skill` 共用 `runtime_file_plan` 装配计划，纯 init 安装无全局 CLI 也可运行，新增端到端测试）；旧技能迁移识别覆盖全部已发版本文（e49998a/6d996a4 变体注册表，原文经 `git show` 字节级提取）；修正参考文档行为错误（`index.json` 在项目根、`command` 检查器不看空 stdout）、README×2/migration 的 zip 解压路径、architecture 的 `uvx specripple` 表述，并按修正后说明真实安装验证一次（zip 顶层 `specripple/` → 复制 → run.py detect 0 findings）。
 - **wheel 普通安装随装 runtime（09-20）**：wheel 以 `specripple/_runtime_src/` 包数据强包含 runtime 构建输入（pyproject/uv.lock/README），init 装配回退链扩为"源码检出 → 已装技能自带 runtime → wheel 载荷"，普通 `pip/uv pip install` 后 init 同样产出可独立运行的 runtime。验收走真实分发路径并有回归钉住（`tests/test_distribution.py`：构建 wheel → 全新 venv 安装 → init 临时业务项目 → 安装后 `run.py` 成功/门禁失败/配置错误退出码 0/1/2）。
-- **v0.2.0 版本检查点（09-20）**：上述全部工作以单提交形成检查点（提交 1dd3103，已随后续提交推送至 main，见第 1 节）；新增 CHANGELOG.md，版本 0.1.1 → 0.2.0；标签仍为 v0.1.0/v0.1.1，v0.2.0 标签与 release 由维护者执行。
+- **v0.2.0 版本检查点（09-20）**：上述全部工作以单提交形成检查点（提交 1dd3103，已随后续提交推送至 main，见第 1 节）；新增 CHANGELOG.md，版本 0.1.1 → 0.2.0；标签仍为 v0.1.0/v0.1.1，v0.2.0 标签与 release 由维护者执行。（2026-10-30 核对：远端当前无标签，v0.1.x 仅本地。）
 - **README 单语化收尾（09-20）**：仓库只保留中文 README——维护者删除英文版并精简中文内容（移除"不发布 PyPI"行），文件定名 `README.md`；配套修复分发链——pyproject `readme` 与 wheel force-include 指向 `README.md`，`REQUIRED_RUNTIME_FILES` 与 `tests/test_distribution.py`/`tests/test_skill_package.py` 同步，去掉失效英文链接行；`uv build` 从 hatchling readme 缺失报错恢复，150 测试全绿（含真实分发 e2e），dist 技能包重建。
 - **无遥测声明（09-20 核对销账）**：`README.md` 已明确声明无遥测、无网络调用（uv 安装依赖除外），本项已完成，从第 2 节"分发卫生"待办移入本节；CI 与 LICENSE 仍为待办。
 
@@ -36,8 +37,10 @@
 - 三平台 CI（GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵）。**2026-10-28：已入树并跑过一轮**
   （`.github/workflows/ci.yml`，pytest 三平台矩阵 + 自举作业：`specripple index/detect/verify`、
   `planctl review/spec-check/check --level l2`）。首轮 run 40653184819 两处红（macOS 测试顺序、
-  自举作业浅克隆），修复见"已完成"首条；第二轮 run 40660474045 四作业全绿（三平台 pytest +
-  自举门禁），**已确认**。
+  自举作业浅克隆），修复见"已完成"首条；第二轮 run ~~40660474045~~ 40660474405（提交 acdcdd1）四作业全绿（三平台 pytest +
+  自举门禁），**已确认**（2026-10-30 校正：40660474045 经 GitHub API 返回 404，确认是笔误；
+  40660474405 与记录这轮修复的提交 `3a0e2b5` 自身的 run 40661178292 均为四作业 success，
+  以 API 结果为准）。
 - LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。
 - ~~分发副本一致性门禁：`build-skill` 注入技能包的 `runtime/README.md`（以及 wheel 的 `specripple/_runtime_src/README.md`）是构建时快照，`dist/` 又被 `.gitignore` 排除，因此源文件改对后若不重建分发包，仓库全绿仍会照发旧说明（2026-10-09 实测命中一次：旧 zip 成员内含已删除的取包路径）。需要一条构建后比对"分发副本与源文件字节一致"的测试或 CI 步骤；比对逻辑可参考外部脚本 `Desktop/spec coding/check_dist_pkg_readme.py`，下沉为 `tests/` 用例。~~（2026-10-28 撤回，理由见下）
 

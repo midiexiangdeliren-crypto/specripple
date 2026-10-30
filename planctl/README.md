@@ -24,7 +24,7 @@ agent 每执行一次就写一份计划，效果不好就再写一份，旧的�
 | --- | --- |
 | 这个主题现在以哪份为准？ | `docs/plans/<topic>.md`，`status: active`，全局唯一 |
 | 旧的那份哪去了？ | `docs/plans/archive/`，带 `superseded_by` 指针 |
-| 还有谁在引用旧文档？ | `check` 的 E6/E7/E8，扫 md/py/ts/yaml/sha256 里的路径引用（含相对路径），报到具体行号 |
+| 还有谁在引用旧文档？ | `check` 的 E6/E7/E8，扫 md/py/ts/yaml/sha256 里的路径引用（含相对路径），报到具体行号。隐藏目录不算活文件；项目根 `.planctlignore` 声明的根相对前缀跳过（只影响扫描与项目发现，`docs/plans`、`docs/specs` 永远加载） |
 | 文档是不是已经和代码脱节了？ | `check` 的 W2，用 `git log` 比对 `updated` 与 target 文件变更时间 |
 | 有没有人开了计划不收口？ | `check` 的 W1，open 超过 14 天的任务计划报警 |
 | 有些引用必须保留旧路径怎么办？ | 行内写 `planctl:allow <理由>`，只豁免该行 |
@@ -75,9 +75,9 @@ docs/specs/                     ← 可选，有它才启用 v2
 | `hook` | 钩子入口，由运行时调用；stdin 收 payload，stdout 只出决策 JSON |
 | `spec-init --topic <t> [--force]` | 在 `docs/specs/` 建一份规格骨架（条目 + 验收的填写位置） |
 | `spec-check [--json]` | 只跑规格层（L1/L2）：字段、唯一性、scope 指向的代码是否存在。**从不执行验收命令** |
-| `bind [--write] [--json]` | 重建 `.specmap.json`：条目 → 符号 → 行区间，供后续越界检查使用 |
+| `bind [--write] [--json]` | 重建 `.specmap.json`：条目 → 符号 → 行区间，供后续越界检查使用。根目录这份是门禁产物，变更集不把它算作代码改动 |
 | `freeze --topic <t> [--no-run] [--force]` | **人**执行：把每条 `accept` 的摘要与断言文件摘要写进 `<t>.lock.json`。默认先跑一遍，失败就拒绝冻结 |
-| `review [--out REVIEW.md] [--no-run] [--native-tests "<cmd>"]` | 跑 L3，生成 `REVIEW.md`：条目级规格 diff、证据表、未验证清单、越界与超预算、回归栅栏、冻结变更、四个数字 |
+| `review [--out REVIEW.md] [--no-run] [--native-tests "<cmd>"] [--title "<name>"]` | 跑 L3，生成 `REVIEW.md`：条目级规格 diff、证据表、未验证清单、越界与超预算、回归栅栏、冻结变更、四个数字。标题默认取 `pyproject.toml` 的 `[project].name`，没有则用检出目录名，`--title` 优先 |
 | `delta [--since <ref>] [--out SPEC-DELTA.md] [--no-slices]` | 生成 **`SPEC-DELTA.md`**：本轮改了哪些条目（exec / textual / unsupported）、允许改哪些符号、预算多少、scope 内代码切片 |
 | `expand --item <id> --add <sym> --reason "…"` | 申请扩大某条目的 scope。默认只记提案；`--apply` 才写回文档，`--list` 查待批准 |
 

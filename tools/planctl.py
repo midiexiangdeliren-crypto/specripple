@@ -358,12 +358,18 @@ def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
     report nobody can diff.
     """
     root = root.resolve()
+    ignored = load_scan_ignore(root)
     found: list[Path] = []
     for dirpath, dirnames, _ in os.walk(root):
         current = Path(dirpath)
         try:
             depth = len(current.relative_to(root).parts)
         except ValueError:
+            dirnames[:] = []
+            continue
+        rel = current.relative_to(root).as_posix()
+        if rel != "." and _scan_ignored(rel, ignored):
+            # A tree the project declared non-live is not a project to govern.
             dirnames[:] = []
             continue
         dirnames[:] = sorted(
@@ -688,9 +694,36 @@ def record_move(root: Path, old: str, new: str) -> None:
     path.write_text(json.dumps(moves, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+SCAN_IGNORE = ".planctlignore"
+
+def load_scan_ignore(root: Path) -> list[str]:
+    """Root-relative prefixes the project declares non-live in `.planctlignore`.
+
+    A gate that reads its own test fixtures and experiment substrates as live
+    references cannot be switched on in a repository that keeps any -- observed
+    on 2026-10-30, the first day docs/plans existed at this repository's root.
+    Only the reference scan and project discovery consult this file; the plan
+    and spec trees are always read, because an authoritative document cannot be
+    ignored.
+    """
+    try:
+        text = (root / SCAN_IGNORE).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    prefixes: list[str] = []
+    for line in text.splitlines():
+        entry = line.split("#", 1)[0].strip().strip("/")
+        if entry:
+            prefixes.append(entry)
+    return prefixes
+
+def _scan_ignored(rel: str, prefixes: list[str]) -> bool:
+    return any(rel == prefix or rel.startswith(prefix + "/") for prefix in prefixes)
+
 def iter_text_files(root: Path):
-    """Yield (rel, text) for every scannable file outside skip/archive dirs."""
+    """Yield (rel, text) for every scannable live file outside skip/archive dirs."""
     root = root.resolve()
+    ignored = load_scan_ignore(root)
     for path in root.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in SCAN_SUFFIXES:
             continue
@@ -704,7 +737,11 @@ def iter_text_files(root: Path):
                 rel = path.resolve().relative_to(root).as_posix()
             except ValueError:
                 continue
-        if rel.startswith(ARCHIVE + "/"):
+        # Hidden directories are local state: .git, .venv, .pytest-tmp*, .workbuddy.
+        # A file inside one of them is never a live reference.
+        if any(part.startswith(".") for part in rel.split("/")[:-1]):
+            continue
+        if rel.startswith(ARCHIVE + "/") or _scan_ignored(rel, ignored):
             continue
         try:
             yield rel, path.read_text(encoding="utf-8")
@@ -1157,7 +1194,7 @@ PROSE_SUFFIXES = (".md", ".markdown", ".rst", ".txt")
 
 # Repository hygiene: these change how tools behave around the repo, not how the
 # program behaves. Editing .gitignore used to count as an unrequested code change.
-HYGIENE_FILES = {".gitignore", ".gitattributes", ".editorconfig"}
+HYGIENE_FILES = {".gitignore", ".gitattributes", ".editorconfig", ".planctlignore"}
 
 PROTECTED_FILES = {
     "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "requirements-dev.txt",
@@ -1238,6 +1275,13 @@ def _normalize_path(path: str) -> str:
 def is_code_path(path: str) -> bool:
     normalized = _normalize_path(path)
     if not normalized:
+        return False
+    # `bind --write` rewrites the root binding index the same way `review`
+    # rewrites REVIEW.md: it is the gate's own output, so it cannot be evidence
+    # of an unrequested edit. Observed locally (2026-10-30): `bind` after adding
+    # an item, then `check --level l2` -> E11 against .specmap.json. Only the
+    # repository-root file is excluded -- planctl never writes a nested copy.
+    if normalized == SPEC_MAP:
         return False
     name = normalized.rsplit("/", 1)[-1]
     if name in GENERATED_FILES or name in HYGIENE_FILES:
@@ -2865,7 +2909,7 @@ def cmd_install_hooks(args: argparse.Namespace) -> int:
     # *activation*, not to trust the file it just wrote.
     heartbeat = (_hook_path(root) / "heartbeat.log").relative_to(root).as_posix()
     print("installed is not the same as running. verify activation, do not assume it:")
-    print("  1. add a deliberate defect, e.g. a link to a non-existent docs/plans/x.md")
+    print("  1. add a deliberate defect, e.g. a link to a non-existent docs/plans/<topic>.md")
     print("  2. finish the turn — a deny with the finding list means the gate executed")
     print(f"  3. whether it blocks or not, every invocation appends a line to {heartbeat}")
     print("     (a clean repository and a gate that never ran look identical in the transcript)")
@@ -3520,6 +3564,31 @@ def cmd_freeze(args: argparse.Namespace) -> int:
     print("commit the lock file: it is the thing E14 compares against")
     return 0
 
+def project_title(root: Path) -> str:
+    """Stable name for evidence headers: pyproject `[project].name`, else the checkout dir.
+
+    The checkout directory is a property of *this* clone, not of the project: the
+    same commit reviewed locally (`align-kit`) and in CI (`specripple`) would
+    otherwise produce REVIEW headers that cannot be diffed line by line.
+    """
+    pyproject = root / "pyproject.toml"
+    try:
+        lines = pyproject.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return root.name
+    in_project = False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            in_project = stripped == "[project]"
+            continue
+        if not in_project:
+            continue
+        match = re.match(r"""name\s*=\s*(["'])(.*?)\1\s*(?:#.*)?$""", stripped)
+        if match:
+            return match.group(2)
+    return root.name
+
 def cmd_review(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     if not (root / SPECS).is_dir():
@@ -3556,7 +3625,7 @@ def cmd_review(args: argparse.Namespace) -> int:
                             native_tests=args.native_tests,
                             skipped=skip)
     changes = item_changes(root, args.since)
-    text = render_review(root, bundle, changes, report, args.title or root.name, change_set)
+    text = render_review(root, bundle, changes, report, args.title or project_title(root), change_set)
 
     out = Path(args.out) if args.out else Path("REVIEW.md")
     target = out if out.is_absolute() else root / out

@@ -483,6 +483,43 @@ def test_a_governed_root_does_not_scan_projects_below_it(tmp_path: Path):
     assert report.errors == []
 
 
+def test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan(tmp_path: Path):
+    """A dangling plan reference in a declared non-live tree is not a live reference.
+
+    Observed on 2026-10-30: the first day docs/plans existed at the repository
+    root, the reference scan reported every experiment substrate and test fixture
+    as a dangling plan reference. Fixtures are data, not the project's documents.
+    """
+    topic_doc(tmp_path)
+    write(tmp_path / ".planctlignore", "# test fixtures\nfixtures/\n")
+    write(tmp_path / "fixtures" / "README.md", "the old plan was docs/plans/gone.md\n")
+    write(tmp_path / "README.md", "the live plan moved to docs/plans/gone.md\n")
+
+    report = planctl.check(tmp_path, check_drift=False)
+    where = {f.where for f in report.findings if f.code == "E7"}
+    assert where == {"README.md:1"}, "the ignore file must only silence the fixture tree"
+
+
+def test_hidden_directories_are_not_scanned(tmp_path: Path):
+    """Local state -- .git, .pytest-tmp*, .workbuddy -- is not a live reference."""
+    topic_doc(tmp_path)
+    write(tmp_path / ".pytest-tmp-run" / "README.md", "see docs/plans/gone.md\n")
+    write(tmp_path / ".workbuddy" / "notes.md", "see docs/plans/gone.md\n")
+
+    report = planctl.check(tmp_path, check_drift=False)
+    assert [f for f in report.findings if f.code == "E7"] == []
+
+
+def test_discover_projects_honours_planctlignore(tmp_path: Path):
+    """An ignored tree is not a project to govern, even when it owns docs/plans."""
+    write(tmp_path / "fixtures" / "docs" / "plans" / "old.md", "# no frontmatter\n")
+    write(tmp_path / ".planctlignore", "fixtures/\n")
+
+    assert planctl.discover_projects(tmp_path) == []
+    (tmp_path / ".planctlignore").unlink()
+    assert planctl.discover_projects(tmp_path) == [tmp_path / "fixtures"]
+
+
 def test_hook_stays_silent_when_no_project_exists_at_all(tmp_path: Path):
     write(tmp_path / "README.md", "just a folder with prose\n")
     assert run_hook(tmp_path) is None

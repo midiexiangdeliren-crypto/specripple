@@ -123,10 +123,53 @@ While fixing those, four faults that only show up when the gate reviews itself:
   pytest + self-hosting gates). Two rounds were needed; the second fixed accepts
   that used a nested `--basetemp` (pytest does not create missing parents, so
   every fixture errored on a clean checkout) and `lstrip("./")`, which ate the
-  leading dot of `.gitignore` and `.github/...`.
+  leading dot of `.gitignore` and `.github/...`. The commit that recorded the
+  run (3a0e2b5) also passed all four jobs: run 40661178292, checked through the
+  GitHub API on 2026-10-30.
 - `planctl/tests/test_planctl.py` lost 161 lines of duplicated tests: the hook
   helpers and five multi-project tests had been pasted twice, and the second
   copy silently shadowed the first (pytest only collects the last definition).
+
+### First plan → spec → code → evidence loop (2026-10-30)
+
+`docs/plans/` now exists at this repository's root for the first time, so
+`check --level l2` stopped returning the E0 "no plan documents" warning and
+started reading the plan tree. That activation exposed three real faults; each
+was fixed behind a frozen item and its own red-then-green test.
+
+- `REVIEW.md` title (SPEC-201): `review` used to take the checkout directory
+  name, so the same commit produced `# REVIEW — align-kit` locally and
+  `# REVIEW — specripple` in CI, and the two files could not be diffed. The
+  default is now the `[project].name` from `pyproject.toml`, falling back to
+  the directory name; an explicit `--title` still wins. Red proof: one failing
+  and two passing tests against the pre-fix code.
+- Generated binding index (SPEC-102 widened): `bind --write` rewrites
+  `.specmap.json` at the root, then the `check --level l2` that follows reported
+  E11 against it — the same mistake `REVIEW.md` and `SPEC-DELTA.md` had made.
+  The root file is now classified as generated output; a nested copy of the same
+  name is still ordinary code, because planctl only maintains the root index.
+- Reference scan scope (SPEC-301): E6/E7/E8 read fixtures, the historical
+  `spec-coding-migration/` snapshot, test data, ignored `.pytest-tmp*` and
+  `.workbuddy` trees, and doc examples — 448 E7 errors on the first run. Hidden
+  directories are no longer live files, and a root `.planctlignore` declares
+  root-relative prefixes the project considers non-live (`#` comments, one
+  entry per line). The ignore file affects only the reference scan and project
+  discovery; `docs/plans` and `docs/specs` are always loaded, because an
+  authoritative document cannot be ignored. `install-hooks` no longer prints a
+  literal example plan path that the scan itself would flag.
+- `HYGIENE_FILES` now includes `.planctlignore`: the gate's own configuration
+  is not an unrequested code edit.
+- Result: `check --level l2` went from 448 errors to 0 errors / 0 warnings;
+  `spec-check` 6 items, 0 errors; `review` 6 verified, 0 unverified, native
+  pytest PASS; `specripple verify` PASS 29 assertions.
+- Tests: 232 green (`uv run --no-sync pytest -q`), up from 225. New: the three
+  title tests, the `.specmap.json` exclusion, the ignore-file scan, the hidden
+  directory scan, and `discover_projects` honouring the ignore file.
+- Three tasks closed with `planctl close --outcome merged` and archived under
+  `docs/plans/archive/`; the three topic documents are at version 2.
+- Known issue, not fixed in this round: `cmd_close` treats any full-width left
+  parenthesis in the 结论 section as an unfilled placeholder and refuses to
+  close. The workaround was to write the conclusions without that character.
 
 ## v0.4.0 (unreleased, in tree)
 

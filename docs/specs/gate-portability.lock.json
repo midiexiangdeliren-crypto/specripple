@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/gate-portability.md",
-  "frozen_at": "2026-10-28T16:47:53",
+  "frozen_at": "2026-10-30T14:37:59",
   "items": {
     "SPEC-101": {
       "accept": [
@@ -30,12 +30,15 @@
         }
       ],
       "accept_digest": "sha256:b49e1b1e5499f101",
-      "body_digest": "sha256:b6c53d2826bdccfe",
+      "body_digest": "sha256:51ad7839e4182d84",
       "owner": "human",
       "scope": [
+        "planctl/planctl.py#is_code_path",
         "planctl/tests/test_change.py"
       ],
-      "signatures": {},
+      "signatures": {
+        "planctl/planctl.py#is_code_path": "sha256:29c8a59281ce0b13"
+      },
       "status": "active"
     }
   },

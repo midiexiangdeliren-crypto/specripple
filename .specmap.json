@@ -1,7 +1,183 @@
 {
   "version": 1,
-  "generated_at": "2026-10-28T13:56:57",
+  "generated_at": "2026-10-30T14:44:40",
   "items": {
+    "SPEC-101": {
+      "doc": "docs/specs/gate-portability.md",
+      "line": 9,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py",
+          "path": "planctl/planctl.py",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "",
+          "lines": null
+        },
+        {
+          "ref": ".github/workflows/ci.yml",
+          "path": ".github/workflows/ci.yml",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    },
+    "SPEC-102": {
+      "doc": "docs/specs/gate-portability.md",
+      "line": 37,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py#is_code_path",
+          "path": "planctl/planctl.py",
+          "symbol": "is_code_path",
+          "lines": [
+            1275,
+            1293
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_change.py",
+          "path": "planctl/tests/test_change.py",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    },
+    "SPEC-201": {
+      "doc": "docs/specs/review-title.md",
+      "line": 8,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py#cmd_review",
+          "path": "planctl/planctl.py",
+          "symbol": "cmd_review",
+          "lines": [
+            3592,
+            3650
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#project_title",
+          "path": "planctl/planctl.py",
+          "symbol": "project_title",
+          "lines": [
+            3567,
+            3590
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_evidence.py",
+          "path": "planctl/tests/test_evidence.py",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    },
+    "SPEC-301": {
+      "doc": "docs/specs/scan-scope.md",
+      "line": 11,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py#iter_text_files",
+          "path": "planctl/planctl.py",
+          "symbol": "iter_text_files",
+          "lines": [
+            723,
+            749
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#discover_projects",
+          "path": "planctl/planctl.py",
+          "symbol": "discover_projects",
+          "lines": [
+            345,
+            383
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#load_scan_ignore",
+          "path": "planctl/planctl.py",
+          "symbol": "load_scan_ignore",
+          "lines": [
+            699,
+            718
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#_scan_ignored",
+          "path": "planctl/planctl.py",
+          "symbol": "_scan_ignored",
+          "lines": [
+            720,
+            721
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#cmd_install_hooks",
+          "path": "planctl/planctl.py",
+          "symbol": "cmd_install_hooks",
+          "lines": [
+            2857,
+            2916
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#HYGIENE_FILES",
+          "path": "planctl/planctl.py",
+          "symbol": "HYGIENE_FILES",
+          "lines": [
+            1197,
+            1197
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan",
+          "lines": [
+            486,
+            500
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_hidden_directories_are_not_scanned",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_hidden_directories_are_not_scanned",
+          "lines": [
+            503,
+            510
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_discover_projects_honours_planctlignore",
+          "lines": [
+            513,
+            520
+          ]
+        },
+        {
+          "ref": ".planctlignore",
+          "path": ".planctlignore",
+          "symbol": "",
+          "lines": null
+        }
+      ]
+    },
     "SPEC-001": {
       "doc": "docs/specs/windows-encoding.md",
       "line": 11,
@@ -13,8 +189,8 @@
           "path": "planctl/planctl.py",
           "symbol": "git_output",
           "lines": [
-            1211,
-            1219
+            1307,
+            1315
           ]
         },
         {
@@ -22,8 +198,8 @@
           "path": "planctl/planctl.py",
           "symbol": "last_git_change",
           "lines": [
-            399,
-            407
+            420,
+            428
           ]
         },
         {
@@ -31,8 +207,8 @@
           "path": "planctl/planctl.py",
           "symbol": "git_delta_loc",
           "lines": [
-            1803,
-            1822
+            1905,
+            1931
           ]
         },
         {
@@ -40,8 +216,8 @@
           "path": "planctl/planctl.py",
           "symbol": "_hook_decide",
           "lines": [
-            2504,
-            2579
+            2684,
+            2759
           ]
         },
         {
@@ -49,8 +225,8 @@
           "path": "planctl/planctl.py",
           "symbol": "cmd_hook",
           "lines": [
-            2582,
-            2613
+            2762,
+            2793
           ]
         },
         {
@@ -107,11 +283,26 @@
     }
   },
   "symbols": {
+    "planctl/planctl.py#HYGIENE_FILES": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#_hook_decide": [
       "SPEC-001"
     ],
+    "planctl/planctl.py#_scan_ignored": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#cmd_hook": [
       "SPEC-001"
+    ],
+    "planctl/planctl.py#cmd_install_hooks": [
+      "SPEC-301"
+    ],
+    "planctl/planctl.py#cmd_review": [
+      "SPEC-201"
+    ],
+    "planctl/planctl.py#discover_projects": [
+      "SPEC-301"
     ],
     "planctl/planctl.py#git_delta_loc": [
       "SPEC-001"
@@ -119,16 +310,52 @@
     "planctl/planctl.py#git_output": [
       "SPEC-001"
     ],
+    "planctl/planctl.py#is_code_path": [
+      "SPEC-102"
+    ],
+    "planctl/planctl.py#iter_text_files": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#last_git_change": [
       "SPEC-001"
+    ],
+    "planctl/planctl.py#load_scan_ignore": [
+      "SPEC-301"
+    ],
+    "planctl/planctl.py#project_title": [
+      "SPEC-201"
+    ],
+    "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore": [
+      "SPEC-301"
+    ],
+    "planctl/tests/test_planctl.py#test_hidden_directories_are_not_scanned": [
+      "SPEC-301"
+    ],
+    "planctl/tests/test_planctl.py#test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan": [
+      "SPEC-301"
     ]
   },
   "active_symbols": {
+    "planctl/planctl.py#HYGIENE_FILES": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#_hook_decide": [
       "SPEC-001"
     ],
+    "planctl/planctl.py#_scan_ignored": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#cmd_hook": [
       "SPEC-001"
+    ],
+    "planctl/planctl.py#cmd_install_hooks": [
+      "SPEC-301"
+    ],
+    "planctl/planctl.py#cmd_review": [
+      "SPEC-201"
+    ],
+    "planctl/planctl.py#discover_projects": [
+      "SPEC-301"
     ],
     "planctl/planctl.py#git_delta_loc": [
       "SPEC-001"
@@ -136,8 +363,29 @@
     "planctl/planctl.py#git_output": [
       "SPEC-001"
     ],
+    "planctl/planctl.py#is_code_path": [
+      "SPEC-102"
+    ],
+    "planctl/planctl.py#iter_text_files": [
+      "SPEC-301"
+    ],
     "planctl/planctl.py#last_git_change": [
       "SPEC-001"
+    ],
+    "planctl/planctl.py#load_scan_ignore": [
+      "SPEC-301"
+    ],
+    "planctl/planctl.py#project_title": [
+      "SPEC-201"
+    ],
+    "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore": [
+      "SPEC-301"
+    ],
+    "planctl/tests/test_planctl.py#test_hidden_directories_are_not_scanned": [
+      "SPEC-301"
+    ],
+    "planctl/tests/test_planctl.py#test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan": [
+      "SPEC-301"
     ]
   },
   "conflicts": {}

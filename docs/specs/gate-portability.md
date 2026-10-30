@@ -42,6 +42,7 @@ status: active
 owner: human
 budget: 200
 scope:
+  - planctl/planctl.py#is_code_path
   - planctl/tests/test_change.py
 accept:
   - id: A1
@@ -53,10 +54,13 @@ accept:
 
 1. `GENERATED_FILES`：`REVIEW.md` 与 `SPEC-DELTA.md` 不算代码。它们是门禁自己的输出，
    每次运行都会重写时间戳；把它们计入变更集，等于门禁因为自己写过报告而阻断自己（CI 实测）。
+   2026-10-30 补上同类漏项：`bind --write` 写出的根目录 `.specmap.json` 同样是产物，
+   `is_code_path` 对它返回 False（嵌套目录里的同名文件仍按普通文件处理），否则"新增条目 →
+   `bind` → `check --level l2`"在提交前必然报 E11，和上面是同一个错误。
 2. `delta` 新增"正文变化（before / after）"段：`difflib` 行级 diff、`n=0`，只贴改动段落，
    逐条列出。原来只有"正文变化"四个字，agent 拿不到可执行的任务，人也读不到差异。
 3. `review --affected-only`：未变更、且 scope 内文件本轮没动的条目不再重跑 accept，
    在 REVIEW 第 3 段标记为"跳过"。这个开关**必须**同时给 `--native-tests`，否则直接返回 2：
    没有独立 oracle 时，"跳过"等于"没看"，而不是"没问题"。
 
-`budget: 200` 覆盖新增的四条回归测试；断言本身验证的是上面三条行为，而不是它们的实现。
+`budget: 200` 覆盖上述行为的回归测试；断言本身验证的是这些行为，而不是它们的实现。

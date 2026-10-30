@@ -1,0 +1,22 @@
+# Trees the reference scan (E6/E7/E8) must not read. One root-relative prefix
+# per line; '#' starts a comment. Only the reference scan and project discovery
+# consult this file -- docs/plans and docs/specs are always loaded.
+#
+# These trees are data, not live documents:
+#   - experiment3/            experiment substrate (its own docs/plans fixtures)
+#   - migration/              migration transcript fixture
+#   - spec-coding-migration/  frozen historical snapshot (read-only, 2026-10-19)
+#   - planctl/demo/           demo workspaces with their own docs/plans
+#   - planctl/tests/          test fixtures that deliberately contain dangling refs
+experiment3/
+migration/
+spec-coding-migration/
+planctl/demo/
+planctl/tests/
+#
+# Product docs and research prose whose examples name plan files that are not
+# meant to exist in this repository.
+planctl/README.md
+planctl/DESIGN.md
+paper/
+RESEARCH.md

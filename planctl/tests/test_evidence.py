@@ -279,6 +279,29 @@ def test_review_numbers_are_present(tmp_path: Path):
     assert "`review_surface_ratio` =" in text
 
 
+def test_review_title_defaults_to_pyproject_name(tmp_path: Path):
+    project(tmp_path, item("REQ-001", accept=accept(PASS_CMD)))
+    write(tmp_path / "pyproject.toml", '[project]\nname = "specripple"\nversion = "0.5.0"\n')
+    assert planctl.main(["--root", str(tmp_path), "review", "--jobs", "1"]) == 0
+    text = (tmp_path / "REVIEW.md").read_text(encoding="utf-8")
+    assert text.startswith("# REVIEW — specripple\n"), "title must come from [project].name"
+
+
+def test_review_title_falls_back_to_checkout_dir(tmp_path: Path):
+    project(tmp_path, item("REQ-001", accept=accept(PASS_CMD)))
+    assert planctl.main(["--root", str(tmp_path), "review", "--jobs", "1"]) == 0
+    text = (tmp_path / "REVIEW.md").read_text(encoding="utf-8")
+    assert text.startswith(f"# REVIEW — {tmp_path.name}\n")
+
+
+def test_review_title_flag_beats_pyproject(tmp_path: Path):
+    project(tmp_path, item("REQ-001", accept=accept(PASS_CMD)))
+    write(tmp_path / "pyproject.toml", '[project]\nname = "specripple"\nversion = "0.5.0"\n')
+    assert planctl.main(["--root", str(tmp_path), "review", "--jobs", "1", "--title", "custom"]) == 0
+    text = (tmp_path / "REVIEW.md").read_text(encoding="utf-8")
+    assert text.startswith("# REVIEW — custom\n"), "--title must still win"
+
+
 # ------------------------------------------------------------- levels / baseline
 
 def test_l3_executes_accepts_and_l2_does_not(tmp_path: Path):

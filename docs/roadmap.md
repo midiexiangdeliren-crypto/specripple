@@ -1,6 +1,6 @@
 # 路线图
 
-更新日期：2026-10-28。带优先级与触发条件；已完成项移入 `docs/development-plan.md`，历史设想见归档目录。
+更新日期：2026-10-30。带优先级与触发条件；已完成项移入 `docs/development-plan.md`，历史设想见归档目录。
 
 > **v0.3.0 变更（10-22）**：技能分发链已移除（`build-skill` / `init --host` / 自包含运行时 / 指纹清单）。
 > v0.2 时期与技能包、分发副本相关的计划项已从下表撤回，撤回记录见本节末注。
@@ -14,13 +14,29 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 | 项 | 内容 | 完成判据 |
 | --- | --- | --- |
 | 发版 | 维护者审阅本轮改动，提交、打标签、推 GitHub | 标签 + release 附件（`uv build` 的 wheel/sdist） |
-| CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | 三平台全绿徽章（工作流已入树，首个远端跑绿后补徽章） |
+| CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | ~~三平台全绿徽章（工作流已入树，首个远端跑绿后补徽章）~~ → 三平台 + 自举作业全绿（run 40660474405 对应 acdcdd1；当前 HEAD 3a0e2b5 的 run 40661178292 亦四作业全绿，2026-10-28）。不挂徽章：私有仓的 GitHub 徽章需要带 token 才渲染，而带 token 的 URL 不能进仓库；状态以 run 记录与 CHANGELOG 为准 |
 | LICENSE | 选型并补文件（维护者决策） | 仓库根有 LICENSE，README 引用 |
 
 > **进展（2026-10-28）**：`.github/workflows/ci.yml` 已入树。除三平台 pytest 矩阵外，
 > 另有一个自举作业跑 `specripple index / detect --fail-on HIGH / verify` 与
-> `planctl review / spec-check / check --level l2`；工作流尚未在远端跑过，判据仍是
-> 首个推送后的三平台全绿。
+> `planctl review / spec-check / check --level l2`；~~工作流尚未在远端跑过，判据仍是
+> 首个推送后的三平台全绿。~~
+>
+> **更新（2026-10-30）**：首轮 run 40653184819 两处红（macOS 遍历顺序、浅克隆取不到归档
+> 提交），修复后第二轮 run 40660474405（提交 acdcdd1）四作业全绿（ubuntu / windows / macos
+> pytest + 自举门禁），记录这轮修复的提交 3a0e2b5 自身也跑出全绿的 run 40661178292，判据已满足；
+> "补徽章"这一形式要求随私有仓的 token 限制撤回，理由见 CI 行。
+> 判决记录见 `docs/development-plan.md` 第 1 节与 `CHANGELOG.md` v0.5.0。
+>
+> 另经 GitHub API 核对：当前仓库创建于 2026-10-21（旧仓已删），远端目前没有标签和 Release；
+> v0.1.x 标签只存在于本地，发布时需按新仓重新打。
+
+> **进展（2026-10-30，首次完整闭环）**：`docs/plans/` 已入仓，`check --level l2` 不再返回
+> E0 警告。三条真实缺陷——REVIEW 标题随检出目录漂移、`bind` 产物被判为代码、计划层首启后
+> 引用扫描扫进夹具与历史快照——各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审，
+> 任务已归档到 `docs/plans/archive/`，主题文档为 v2。这同时满足 v0.2 的验收条款
+> （见下节）。已知问题：`planctl close` 把结论里任何全角左括号当成未填占位符而拒绝关闭，
+> 本轮以改写措辞绕过，修复待排期。
 
 > **撤回（2026-10-28）**：原"分发副本一致性"一行随 v0.3 移除分发链一并撤回，原文为
 > ~~分发副本一致性 | 构建后比对技能包/wheel 内嵌 README 与源文件（测试或 CI 步骤；见 development-plan 第 2 节） | 副本与源文件不一致即失败~~。
@@ -35,6 +51,9 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 ## v0.2：最小变更追踪
 
 见 `docs/development-plan.md` 第 3 节全文（Git 基线 diff、代码/测试文件映射、候选三态落盘、PASS_TO_PASS 基线保护、统一报告区分"通过/证据不足"）。验收：在 specripple 自身迭代中真实使用一个完整周期。
+
+> **2026-10-30**：验收条款已满足。`docs/plans/` 下的三条任务完成了一次完整周期，
+> 判决见 `CHANGELOG.md` v0.5.0 的「First plan → spec → code → evidence loop」一节。
 
 ## 收益验证实验（扩张的门槛）
 

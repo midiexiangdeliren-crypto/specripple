@@ -1,0 +1,44 @@
+{
+  "doc": "docs/specs/scan-scope.md",
+  "frozen_at": "2026-10-30T14:44:50",
+  "items": {
+    "SPEC-301": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-301 planctl/tests/test_planctl.py -k \"planctlignore or hidden_directories\"",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:c32f733da5205495",
+      "body_digest": "sha256:67a156fa147ed3d9",
+      "owner": "human",
+      "scope": [
+        "planctl/planctl.py#iter_text_files",
+        "planctl/planctl.py#discover_projects",
+        "planctl/planctl.py#load_scan_ignore",
+        "planctl/planctl.py#_scan_ignored",
+        "planctl/planctl.py#cmd_install_hooks",
+        "planctl/planctl.py#HYGIENE_FILES",
+        "planctl/tests/test_planctl.py#test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan",
+        "planctl/tests/test_planctl.py#test_hidden_directories_are_not_scanned",
+        "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore",
+        ".planctlignore"
+      ],
+      "signatures": {
+        "planctl/planctl.py#_scan_ignored": "sha256:f1ff6bcbb59ce873",
+        "planctl/planctl.py#cmd_install_hooks": "sha256:cda018582e7e2e84",
+        "planctl/planctl.py#discover_projects": "sha256:37fa639800e3625d",
+        "planctl/planctl.py#iter_text_files": "sha256:b71f54541fda44ae",
+        "planctl/planctl.py#load_scan_ignore": "sha256:edff15de1ee0c8fc",
+        "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore": "sha256:689cb74ff36a2948",
+        "planctl/tests/test_planctl.py#test_hidden_directories_are_not_scanned": "sha256:0e79567577d282b8",
+        "planctl/tests/test_planctl.py#test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan": "sha256:acd40744158b8156"
+      },
+      "status": "active"
+    }
+  },
+  "topic": "scan-scope",
+  "version": 1,
+  "witnesses": {}
+}

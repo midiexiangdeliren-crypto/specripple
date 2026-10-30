@@ -1,6 +1,6 @@
 # 架构
 
-更新日期：2026-10-28（v0.5.0；自举层入仓、`docs/specs/` 首个真实主题、CI 入树）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
+更新日期：2026-10-30（v0.5.0；`docs/plans/` 入仓并完成首次完整闭环、`.planctlignore` 扫描范围）。本文描述当前实现；历史规划见 `docs/archive/pre-skill-product/`。
 
 ## 定位
 
@@ -26,14 +26,21 @@ specripple（本仓库）
 ├── tests/                     # pytest（黄金快照、端到端子进程、发版事实一致性）
 ├── artifacts/                 # 本仓库自己的条目仓库（REQ/TASK/RAT/CON）
 ├── assertions.yaml            # 本仓库自己的验收断言（specripple verify 读它）
+├── docs/plans/                # 计划层：主题计划 + tasks/ 与 archive/
 ├── docs/specs/                # 代码级条目（planctl 的 scope/accept 层）+ .lock.json
+├── .planctlignore             # 声明非活文件前缀：只影响引用扫描与项目发现
 ├── REVIEW.md                  # planctl review 的产物：证据表与越界结论
 └── docs/                      # 本文档 + development-plan / migration / roadmap + archive/
 ```
 
 `.specmap.json`、`docs/specs/<topic>.lock.json` 与 `REVIEW.md` 由工具生成：前两个是
 `bind`/`freeze` 的产物，`REVIEW.md` 是 `review` 的产物。`index.json` 同样是派生物，
-被 `.gitignore` 排除，随时可重建。
+被 `.gitignore` 排除，随时可重建。生成物不进入变更集：根目录的 `.specmap.json`、
+`REVIEW.md`、`SPEC-DELTA.md` 都是门禁自己的输出。
+
+`.planctlignore` 是项目声明"非活文件"的根相对前缀清单，只被 E6–E8 引用扫描与项目发现读取；
+隐藏目录（`.git`、`.venv`、`.pytest-tmp*`、`.workbuddy`）默认不算活文件。`docs/plans` 与
+`docs/specs` 永远加载——权威文档不能被忽略掉。
 
 ## 接入方式（v0.3.0 起只有一条）
 
@@ -80,6 +87,9 @@ v0.2.0 曾把产品做成宿主技能（`build-skill` 打包 + `init --host` 装
 - `.github/workflows/ci.yml` 跑两道门：三平台 pytest 矩阵，以及一个自举作业
   （`index` → `detect --fail-on HIGH` → `planctl review` → `verify` → `spec-check` → `check --level l2`）。
   CI 里没有钩子，门禁是显式命令，退出码即结论。
+- 2026-10-30 起 `docs/plans/` 也在仓库根：三个主题（`review-title`、`gate-generated-outputs`、
+  `gate-scan-scope`）各走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审，任务归档在
+  `docs/plans/archive/`。计划层第一次真正运行，`check --level l2` 不再返回 E0 警告。
 
 历史快照 `spec-coding-migration/`（2026-10-19 提交 f94ea19）保留原样，只读不维护；现行版本以仓库根为准。
 

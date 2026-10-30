@@ -601,6 +601,26 @@ def test_generated_reports_are_never_code(tmp_path: Path):
     assert report.findings == [], [finding.message for finding in report.findings]
 
 
+def test_generated_spec_map_is_never_code(tmp_path: Path):
+    """`bind --write` rewrites .specmap.json; the binding file is output, not an edit.
+
+    Observed locally (2026-10-30): after adding a spec item, `bind` refreshed the
+    binding file, and the next `check --level l2` reported E11 against it -- the
+    same self-blocking the generated reports had in CI, one layer down.
+    """
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    write(root / ".specmap.json", '{"version": 1, "items": {}}\n')
+    commit(root)
+    freeze(root)
+    write(root / ".specmap.json", '{"version": 1, "items": {}, "generated_at": "later"}\n')
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert [change.path for change in bundle.code_changes()] == []
+    assert report.findings == [], [finding.message for finding in report.findings]
+
+
 # ------------------------------------------------------- delta: prose before/after
 
 def test_delta_shows_the_prose_diff_not_just_a_summary(tmp_path: Path):
