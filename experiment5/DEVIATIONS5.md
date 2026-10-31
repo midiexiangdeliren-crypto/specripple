@@ -24,3 +24,8 @@
   `/dev/null`，codex 在等 EOF。已停止该轮，给 `run_turn` 的 `subprocess.run` 加
   `stdin=subprocess.DEVNULL`；没有产生任何完成的运行，重新冻结后重启矩阵（启动命令加 `-u`
   以便实时落盘日志）。
+- 2026-10-31：复现性修补（运行结束后，不影响数据）：`freeze5.py` 的排除表只含 `.pytest-tmp`，
+  没排除 `base/.pytest_cache`，冻结清单因此收了 5 个被 `.gitignore` 忽略的 pytest 缓存文件。
+  在干净克隆里这些文件不存在，`--check` 会误报 MISMATCH。处理：把 `.pytest_cache` 加入排除表
+  并重新生成 `freeze5.json`（45 → 40 条）；核对确认只删除这 5 条缓存，真实输入的 40 个哈希
+  全部未变，矩阵与判定不受影响。

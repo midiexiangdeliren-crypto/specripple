@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 FREEZE = HERE / "freeze5.json"
 INCLUDE_DIRS = ["base", "tasks", "prompts", "hidden", "gate"]
 INCLUDE_FILES = ["PROTOCOL5.md", "run5.py"]
-SKIP_PARTS = {".pytest-tmp", "__pycache__", ".git"}
+SKIP_PARTS = {".pytest-tmp", ".pytest_cache", "__pycache__", ".git"}
 
 
 def sha(path: Path) -> str:
@@ -62,7 +62,8 @@ def main() -> int:
         print(f"freeze ok ({len(current)} files)")
         return 0
 
-    FREEZE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    with FREEZE.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(current, ensure_ascii=False, indent=2))
     print(f"froze {len(current)} files -> {FREEZE.name}")
     return 0
 
