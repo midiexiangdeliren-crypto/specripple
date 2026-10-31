@@ -4,3 +4,8 @@
 # `-text` tells git to store and check out these files verbatim.
 docs/archive/pre-skill-product/*.md -text
 docs/archive/pre-skill-product/CHECKSUMS.sha256 -text
+
+# experiment5/freeze5.json freezes every input by raw sha256. Keep the whole
+# subtree verbatim; otherwise a Windows checkout with autocrlf=true rewrites
+# LF to CRLF and `freeze5.py --check` refuses to run.
+experiment5/** -text
