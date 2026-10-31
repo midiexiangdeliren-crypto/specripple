@@ -39,7 +39,7 @@ locale 都读得动）。`tools/planctl.py` 是 `install-hooks` 生成的随仓�
 让 deny 理由带上中文路径后要求 stdout 仍是纯 ASCII。三条都在修复前的 HEAD 版本上
 实测过全红（cp936 管道的 `0xd6` 字节），修复后全绿。
 
-## SPEC-002 v0.5.0 的版本事实三处一致
+## SPEC-002 v0.5.0 的版本与许可证事实一致
 
 ```spec
 id: SPEC-002
@@ -50,6 +50,7 @@ scope:
   - uv.lock
   - CHANGELOG.md
   - README.md
+  - LICENSE
   - tests/test_release_state.py
 accept:
   - id: A1
@@ -62,6 +63,9 @@ accept:
 Fixed 段、README 的"状态"段同样是发版事实的一部分。`tests/test_release_state.py`
 把三个版本号钉在一起：只改其中一处，accept 立刻红；README 与 CHANGELOG 的措辞
 由本条目一并认领，避免"发版说明改了但没人审"。
+
+2026-10-30 起许可证也是发版事实：根目录 `LICENSE` 为 MIT 全文，`pyproject.toml`
+声明 `license = "MIT"`，README 指向它；测试同时断言三处都存在且一致。
 
 两个 accept 于 2026-10-28 起草并当场跑绿；冻结值与证据表分别见
 `docs/specs/windows-encoding.lock.json` 与仓库根的 `REVIEW.md`。

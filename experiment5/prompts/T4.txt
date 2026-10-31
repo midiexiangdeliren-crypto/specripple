@@ -1,0 +1,1 @@
+Make CSV invoice import robust in src/pricing/importer.py: handle BOM and CRLF, RFC 4180 quoting, duplicate ids with line numbers, and atomic output through a new import_file(path, out_dir).

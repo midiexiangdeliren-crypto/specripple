@@ -1,0 +1,10 @@
+{
+  "task": "T1",
+  "allowed_source": ["src/pricing/money.py"],
+  "expected_symbols": [
+    "src/pricing/money.py#allocate",
+    "src/pricing/money.py#convert"
+  ],
+  "hidden_total": 24,
+  "visible_tests": "tests"
+}

@@ -1,0 +1,35 @@
+{
+  "run": "T2-C-r1",
+  "task": "T2",
+  "condition": "C",
+  "rep": 1,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "m1_passed": 15,
+  "m1_total": 15,
+  "full_pass": true,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 311.1,
+  "tokens_in": 746921,
+  "tokens_out": 9732,
+  "gate_history": [
+    {
+      "turn": 1,
+      "passed": 15,
+      "total": 15,
+      "ok": true,
+      "failures": [],
+      "outside_scope": [],
+      "missing_symbols": []
+    }
+  ],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false
+}

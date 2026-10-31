@@ -1,0 +1,41 @@
+{
+  "doc": "docs/specs/close-conclusion.md",
+  "frozen_at": "2026-10-30T16:43:36",
+  "items": {
+    "SPEC-401": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-401 planctl/tests/test_planctl.py -k conclusion",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:db03e4ee2cd34a7c",
+      "body_digest": "sha256:260d265454d3e233",
+      "owner": "human",
+      "scope": [
+        "planctl/planctl.py#cmd_close",
+        "planctl/planctl.py#conclusion_text",
+        "planctl/planctl.py#CONCLUSION_PLACEHOLDER",
+        "planctl/tests/test_planctl.py#test_close_accepts_a_conclusion_with_full_width_parentheses",
+        "planctl/tests/test_planctl.py#test_close_rejects_task_without_a_conclusion_section",
+        "planctl/tests/test_planctl.py#test_close_rejects_a_leftover_template_conclusion",
+        "planctl/tests/test_planctl.py#test_close_conclusion_uses_the_heading_line_not_an_inline_mention",
+        "planctl/tests/test_planctl.py#test_close_abandoned_does_not_need_a_conclusion"
+      ],
+      "signatures": {
+        "planctl/planctl.py#cmd_close": "sha256:bfe7d08f64fa71af",
+        "planctl/planctl.py#conclusion_text": "sha256:f2c8234c1cb71a1a",
+        "planctl/tests/test_planctl.py#test_close_abandoned_does_not_need_a_conclusion": "sha256:c6159af75e8fe17b",
+        "planctl/tests/test_planctl.py#test_close_accepts_a_conclusion_with_full_width_parentheses": "sha256:0d6bed31ee4a1887",
+        "planctl/tests/test_planctl.py#test_close_conclusion_uses_the_heading_line_not_an_inline_mention": "sha256:d74682184d74fe27",
+        "planctl/tests/test_planctl.py#test_close_rejects_a_leftover_template_conclusion": "sha256:db43a6287fc776a9",
+        "planctl/tests/test_planctl.py#test_close_rejects_task_without_a_conclusion_section": "sha256:45631520718e85ad"
+      },
+      "status": "active"
+    }
+  },
+  "topic": "close-conclusion",
+  "version": 1,
+  "witnesses": {}
+}

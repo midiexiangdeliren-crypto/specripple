@@ -66,7 +66,7 @@ docs/specs/                     ← 可选，有它才启用 v2
 | `init` | 建 `docs/plans/{,tasks,archive}` 与说明文件 |
 | `new-topic --topic <t> [--targets …]` | 新建主题文档（同 topic 已存在则拒绝） |
 | `new-task --topic <t> [--task <id>] [--targets …]` | 新建任务计划 |
-| `close --task <id> --outcome merged\|abandoned [--summary …]` | 收口：merged 会 bump 版本、写变更记录、归档任务；abandoned 只归档 |
+| `close --task <id> --outcome merged\|abandoned [--summary …]` | 收口：merged 要求结论已写（缺段、为空、仍是模板占位符会被拒；标点不限），会 bump 版本、写变更记录、归档任务；abandoned 只归档 |
 | `adopt --file <p> --topic <t> --disposition keep\|superseded [--superseded-by <p>]` | 迁移遗留文档：留一份当权威，其余归档并指向它；**已在 archive 目录里的文件会被拒绝搬动** |
 | `check [--json] [--strict] [--stale-days N] [--no-drift] [--level l0\|l1\|l2\|l3] [--since <ref>] [--loc-budget N]` | 机械门禁：错误 rc=1；`--strict` 时警告也 rc=1。`l2`（默认）含 E11/E15/E17/E18，`l3` 才执行验收命令 |
 | `list` | 列出所有文档及其状态 |
@@ -282,7 +282,7 @@ agent 侧纪律见 `AGENTS-snippet.md`；设计取舍与已知局限见 `DESIGN.
 ## 测试
 
 ```bash
-python -m pytest -q      # 115 tests，覆盖 E1–E18 / W1–W4 / close / adopt / 豁免 / 归档 / 钩子与基线 / 证据层 / 变更集
+python -m pytest -q      # 覆盖 E1–E18 / W1–W4 / close / adopt / 豁免 / 归档 / 钩子与基线 / 证据层 / 变更集
 ```
 
 两组注入式验证可以直接跑，它们建真实 git 仓库、注入一处漂移、检查门禁有没有点名：

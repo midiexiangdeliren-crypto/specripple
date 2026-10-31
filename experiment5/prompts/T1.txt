@@ -1,0 +1,1 @@
+Add exact multi-currency support to the pricing library: parsing must not silently round over-precise input, add allocate(amount, weights) to split an amount across weights, and add convert(amount, rate, from_currency, to_currency) to convert between currencies at a given rate. Implement all of it in src/pricing/money.py and keep the existing behaviour for valid inputs.

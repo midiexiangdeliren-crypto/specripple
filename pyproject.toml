@@ -3,6 +3,7 @@ name = "specripple"
 version = "0.5.0"
 description = "Change-driven multi-artifact alignment for AI coding agents (deterministic core CLI)."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7",

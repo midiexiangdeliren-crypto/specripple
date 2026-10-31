@@ -1,0 +1,1 @@
+Add correct proration for partial billing periods in src/pricing/proration.py, using calendar days and clamping the requested interval to the billing period.

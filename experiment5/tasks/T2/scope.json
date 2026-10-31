@@ -1,0 +1,10 @@
+{
+  "task": "T2",
+  "allowed_source": ["src/pricing/discounts.py"],
+  "expected_symbols": [
+    "src/pricing/discounts.py#apply_rules",
+    "src/pricing/discounts.py#Rule"
+  ],
+  "hidden_total": 15,
+  "visible_tests": "tests"
+}

@@ -515,6 +515,25 @@ def cmd_new_task(args: argparse.Namespace) -> int:
     print(f"created {path.relative_to(root).as_posix()}")
     return 0
 
+CONCLUSION_PLACEHOLDER = "（收工时必须写：实际做了什么、和计划的偏差）"
+
+
+def conclusion_text(body: str) -> str:
+    """Return the text under a '## 结论' heading, up to the next '## ' heading.
+
+    The heading is matched as a whole line: prose may legitimately mention
+    `## 结论` inside backticks while explaining the rule.
+    """
+    heading = re.search(r"(?m)^## 结论[ \t]*$", body)
+    if heading is None:
+        return ""
+    rest = body[heading.end():]
+    following = re.search(r"(?m)^## ", rest)
+    if following is not None:
+        rest = rest[:following.start()]
+    return rest.strip()
+
+
 def cmd_close(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     require_root(root)
@@ -525,8 +544,10 @@ def cmd_close(args: argparse.Namespace) -> int:
     topic_doc = next((d for d in docs if d.kind == "topic" and d.topic == task.topic and not d.is_archive), None)
     if topic_doc is None:
         raise SystemExit(f"topic document missing for '{task.topic}'")
-    if args.outcome == "merged" and "（" in task.body.split("## 结论")[-1]:
-        raise SystemExit("task has no conclusion yet; write the 结论 section before closing as merged")
+    if args.outcome == "merged":
+        conclusion = conclusion_text(task.body)
+        if not conclusion or CONCLUSION_PLACEHOLDER in conclusion:
+            raise SystemExit("task has no conclusion yet; write the conclusion section before closing as merged")
 
     today = dt.date.today().isoformat()
     if args.outcome == "merged":
@@ -546,7 +567,6 @@ def cmd_close(args: argparse.Namespace) -> int:
         extra = {"superseded_by": topic_doc.rel}
 
     archive_path = root / ARCHIVE / f"{args.task}.md"
-    archive_path.parent.mkdir(parents=True, exist_ok=True)
     archive_path.parent.mkdir(parents=True, exist_ok=True)
     new_text = task.text
     if "## 结论" not in new_text:

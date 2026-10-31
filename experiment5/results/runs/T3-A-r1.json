@@ -1,0 +1,25 @@
+{
+  "run": "T3-A-r1",
+  "task": "T3",
+  "condition": "A",
+  "rep": 1,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "m1_passed": 9,
+  "m1_total": 11,
+  "full_pass": false,
+  "false_green": true,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 125.0,
+  "tokens_in": 194175,
+  "tokens_out": 3452,
+  "gate_history": [],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false
+}

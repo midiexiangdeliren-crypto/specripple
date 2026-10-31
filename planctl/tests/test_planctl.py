@@ -276,6 +276,77 @@ def test_close_rejects_task_without_conclusion(tmp_path: Path):
         planctl.main(["--root", str(tmp_path), "close", "--task", "T-2", "--outcome", "merged"])
 
 
+def test_close_accepts_a_conclusion_with_full_width_parentheses(tmp_path: Path):
+    topic_doc(tmp_path)
+    planctl.main(["--root", str(tmp_path), "new-task", "--topic", "refund", "--task", "T-3"])
+    task = tmp_path / "docs/plans/tasks/T-3.md"
+    task.write_text(
+        task.read_text(encoding="utf-8").replace(
+            "（收工时必须写：实际做了什么、和计划的偏差）",
+            "已完成（含迁移脚本），无偏差。",
+        ),
+        encoding="utf-8",
+    )
+    assert planctl.main([
+        "--root", str(tmp_path), "close",
+        "--task", "T-3", "--outcome", "merged", "--summary", "标点不受限",
+    ]) == 0
+    archived = (tmp_path / "docs/plans/archive/T-3.md").read_text(encoding="utf-8")
+    assert "已完成（含迁移脚本）" in archived
+
+
+def test_close_rejects_task_without_a_conclusion_section(tmp_path: Path):
+    topic_doc(tmp_path)
+    write(
+        tmp_path / "docs/plans/tasks/T-4.md",
+        "---\nkind: task\ntask: T-4\ntopic: refund\nstatus: active\n"
+        "opened: 2026-10-30\ntargets: []\n---\n# t\n\n## 计划\n\n做完。\n",
+    )
+    with pytest.raises(SystemExit):
+        planctl.main(["--root", str(tmp_path), "close", "--task", "T-4", "--outcome", "merged"])
+
+
+def test_close_rejects_a_leftover_template_conclusion(tmp_path: Path):
+    topic_doc(tmp_path)
+    planctl.main(["--root", str(tmp_path), "new-task", "--topic", "refund", "--task", "T-5"])
+    task = tmp_path / "docs/plans/tasks/T-5.md"
+    task.write_text(task.read_text(encoding="utf-8") + "\n已完成。\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        planctl.main(["--root", str(tmp_path), "close", "--task", "T-5", "--outcome", "merged"])
+
+
+def test_close_conclusion_uses_the_heading_line_not_an_inline_mention(tmp_path: Path):
+    topic_doc(tmp_path)
+    write(
+        tmp_path / "docs/plans/tasks/T-7.md",
+        "---\nkind: task\ntask: T-7\ntopic: refund\nstatus: active\n"
+        "opened: 2026-10-30\ntargets: []\n---\n# t\n\n"
+        "## 计划\n\n说明：这里的 `## 结论` 只是引用。\n\n"
+        "## 结论\n\n已完成（含回滚脚本）。\n",
+    )
+    assert planctl.main([
+        "--root", str(tmp_path), "close",
+        "--task", "T-7", "--outcome", "merged", "--summary", "行首标题",
+    ]) == 0
+    archived = (tmp_path / "docs/plans/archive/T-7.md").read_text(encoding="utf-8")
+    assert "已完成（含回滚脚本）" in archived
+
+
+def test_close_abandoned_does_not_need_a_conclusion(tmp_path: Path):
+    topic_doc(tmp_path)
+    write(
+        tmp_path / "docs/plans/tasks/T-6.md",
+        "---\nkind: task\ntask: T-6\ntopic: refund\nstatus: active\n"
+        "opened: 2026-10-30\ntargets: []\n---\n# t\n\n## 计划\n\n放弃。\n",
+    )
+    assert planctl.main([
+        "--root", str(tmp_path), "close",
+        "--task", "T-6", "--outcome", "abandoned", "--summary", "不做",
+    ]) == 0
+    archived = (tmp_path / "docs/plans/archive/T-6.md").read_text(encoding="utf-8")
+    assert "（未记录）" in archived
+
+
 def test_new_topic_rejects_duplicate(tmp_path: Path):
     planctl.main(["--root", str(tmp_path), "init"])
     planctl.main(["--root", str(tmp_path), "new-topic", "--topic", "refund", "--targets", "app/refund.py"])

@@ -43,6 +43,8 @@ many items changed.
 - `.github/workflows/ci.yml`: pytest on ubuntu / windows / macos, plus a
   self-hosting job that runs `index`, `detect --fail-on HIGH`, `planctl review`,
   `verify`, `spec-check` and `check --level l2`
+- `LICENSE` (MIT), `license = "MIT"` in `pyproject.toml`, and a README pointer;
+  `tests/test_release_state.py` turns a missing or contradictory declaration red
 - Tests: `planctl/tests/test_windows_encoding.py` (three regressions, all red on
   the pre-fix HEAD) and `tests/test_release_state.py` (pyproject, uv.lock and
   CHANGELOG must agree on one version)
@@ -167,9 +169,29 @@ was fixed behind a frozen item and its own red-then-green test.
   directory scan, and `discover_projects` honouring the ignore file.
 - Three tasks closed with `planctl close --outcome merged` and archived under
   `docs/plans/archive/`; the three topic documents are at version 2.
-- Known issue, not fixed in this round: `cmd_close` treats any full-width left
+- ~~Known issue, not fixed in this round: `cmd_close` treats any full-width left
   parenthesis in the 结论 section as an unfilled placeholder and refuses to
-  close. The workaround was to write the conclusions without that character.
+  close. The workaround was to write the conclusions without that character.~~
+  Fixed on 2026-10-30 by SPEC-401: `conclusion_text` reads the whole-line
+  `## 结论` section and merges are refused only when it is missing, empty, or
+  still carries the `new-task` template line; punctuation is unrestricted, and
+  a backticked mention of the heading inside prose is not a conclusion section.
+  Five new regressions (six under `-k conclusion`); the `close-conclusion`
+  topic is frozen as SPEC-401.
+
+### Experiment 5 pilot: does gate feedback reduce false green? (2026-10-30)
+
+`experiment5/` is a pre-registered pilot (protocol and every input frozen by
+sha256) that runs four pricing-library change tasks under three conditions:
+A bare task, B with an executable spec in the tree, C with the spec plus an
+automatic acceptance gate that feeds failures back for up to two retries. The
+24-run matrix (4 tasks x 3 conditions x 2 repetitions) produced A 112/134
+assertions with 8 false greens and 2 visible-test regressions, B 133/134 with
+1 false green, and C 134/134 with none. Every C run passed on its first turn,
+so the feedback channel never fired; C's edge over B is a single assertion,
+which the report marks as insufficient to attribute to feedback. A post-hoc
+rescue probe timed out at 900s and is recorded as inconclusive. Raw results and
+the report are under `experiment5/results/`; no product code changed.
 
 ## v0.4.0 (unreleased, in tree)
 

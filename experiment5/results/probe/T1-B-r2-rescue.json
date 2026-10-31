@@ -1,0 +1,19 @@
+{
+  "probe": "T1-B-r2-rescue",
+  "note": "post-hoc, not part of the pre-registered 24-run matrix; the single retry turn hit the 900s timeout and produced no agent message, so it is inconclusive",
+  "before_passed": 23,
+  "before_total": 24,
+  "after_passed": 23,
+  "after_total": 24,
+  "after_failures": [
+    "experiment5.hidden.test_t1.test_trailing_zeros_are_not_over_precision"
+  ],
+  "status": "",
+  "claimed_done": false,
+  "exit_code": 124,
+  "seconds": 900.1,
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "fixed": false,
+  "timed_out": true
+}

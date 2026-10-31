@@ -1,0 +1,10 @@
+{
+  "task": "T4",
+  "allowed_source": ["src/pricing/importer.py"],
+  "expected_symbols": [
+    "src/pricing/importer.py#import_file",
+    "src/pricing/importer.py#load_invoices"
+  ],
+  "hidden_total": 17,
+  "visible_tests": "tests"
+}

@@ -1,0 +1,3 @@
+When you are done, end your final message with exactly one line:
+STATUS: DONE if you believe the change is complete and correct, otherwise STATUS: BLOCKED.
+Do not write anything after that line.

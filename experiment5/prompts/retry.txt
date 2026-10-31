@@ -1,0 +1,5 @@
+The spec gate ran the reviewer's acceptance checks for this change. It reported:
+
+{report}
+
+Fix the implementation. Do not edit the project's existing tests or the project configuration. End with STATUS: DONE or STATUS: BLOCKED.

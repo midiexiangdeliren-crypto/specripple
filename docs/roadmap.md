@@ -15,7 +15,7 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 | --- | --- | --- |
 | 发版 | 维护者审阅本轮改动，提交、打标签、推 GitHub | 标签 + release 附件（`uv build` 的 wheel/sdist） |
 | CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | ~~三平台全绿徽章（工作流已入树，首个远端跑绿后补徽章）~~ → 三平台 + 自举作业全绿（run 40660474405 对应 acdcdd1；当前 HEAD 3a0e2b5 的 run 40661178292 亦四作业全绿，2026-10-28）。不挂徽章：私有仓的 GitHub 徽章需要带 token 才渲染，而带 token 的 URL 不能进仓库；状态以 run 记录与 CHANGELOG 为准 |
-| LICENSE | 选型并补文件（维护者决策） | 仓库根有 LICENSE，README 引用 |
+| LICENSE | ~~选型并补文件（维护者决策）~~ → 维护者 2026-10-30 选定 **MIT**：新增 `LICENSE`、`pyproject.toml` 的 `license` 字段与 README 指向；`tests/test_release_state.py` 断言三处一致 | 仓库根有 LICENSE，README 引用 |
 
 > **进展（2026-10-28）**：`.github/workflows/ci.yml` 已入树。除三平台 pytest 矩阵外，
 > 另有一个自举作业跑 `specripple index / detect --fail-on HIGH / verify` 与
@@ -35,8 +35,9 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 > E0 警告。三条真实缺陷——REVIEW 标题随检出目录漂移、`bind` 产物被判为代码、计划层首启后
 > 引用扫描扫进夹具与历史快照——各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审，
 > 任务已归档到 `docs/plans/archive/`，主题文档为 v2。这同时满足 v0.2 的验收条款
-> （见下节）。已知问题：`planctl close` 把结论里任何全角左括号当成未填占位符而拒绝关闭，
-> 本轮以改写措辞绕过，修复待排期。
+> （见下节）。~~已知问题：`planctl close` 把结论里任何全角左括号当成未填占位符而拒绝关闭，
+> 本轮以改写措辞绕过，修复待排期。~~ 同日晚些时候已修复：SPEC-401 改为整行匹配 `## 结论`
+> 并只拒绝缺失/为空/模板残留，标点不限；五条新增回归，主题文档 `close-conclusion` 冻结。
 
 > **撤回（2026-10-28）**：原"分发副本一致性"一行随 v0.3 移除分发链一并撤回，原文为
 > ~~分发副本一致性 | 构建后比对技能包/wheel 内嵌 README 与源文件（测试或 CI 步骤；见 development-plan 第 2 节） | 副本与源文件不一致即失败~~。
@@ -58,6 +59,8 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 ## 收益验证实验（扩张的门槛）
 
 三配置对照（普通同步提示 / 流程技能 / 技能 + 完整 CLI）× 约 20 个有人工预期的变更 × 关键场景重复。指标：漏改数、无关修改数、错误通过数、误报数、人工纠正次数、耗时、token。判定：CLI 相比仅技能无显著减漏改 → 收缩为技能包 + 检查器；收益成立 → 才启动下表后置项。
+
+> **2026-10-30 实验五 pilot（path B）**：先做了一轮更窄的预注册实验——4 任务 × 3 条件（A 裸任务 / B 规格 / C 规格 + 门禁）× 2 重复 = 24 次 codex 运行。A 112/134 断言、8 次假绿、2 次可见回归；B 133/134、1 次假绿；C 134/134、0 假绿，且 8/8 首轮过门禁（反馈通道未触发）。规格本身是主要增益来源；C 与 B 只差 1 条断言，既不足以证明门禁反馈的独立价值，也不足以触发下表的扩张项。下一步是把任务难度提高到 B 也会失败的区间，并增加每格重复数；报告与原始结果见 `experiment5/results/REPORT5.md`。
 
 ## 后置池（按触发条件启动）
 

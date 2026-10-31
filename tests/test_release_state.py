@@ -35,3 +35,12 @@ def changelog_version() -> str:
 
 def test_version_agrees_in_pyproject_lock_and_changelog() -> None:
     assert pyproject_version() == lock_version() == changelog_version()
+
+
+def test_license_is_mit_and_declared_everywhere() -> None:
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert license_text.startswith("MIT License")
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["license"] == "MIT"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "MIT" in readme

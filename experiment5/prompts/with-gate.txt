@@ -1,0 +1,1 @@
+After each of your turns, a spec gate runs the reviewer's acceptance checks for these requirements and reports failures back to you. You may be asked to fix them.

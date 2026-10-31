@@ -1,0 +1,7 @@
+{
+  "task": "T3",
+  "allowed_source": ["src/pricing/proration.py"],
+  "expected_symbols": ["src/pricing/proration.py#prorate"],
+  "hidden_total": 11,
+  "visible_tests": "tests"
+}

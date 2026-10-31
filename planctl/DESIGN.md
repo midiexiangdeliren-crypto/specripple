@@ -103,7 +103,7 @@ planctl close --task T-2026-10-18-x --outcome merged --summary "统一 30 天"
 planctl check                                  # 提交前必须 rc=0
 ```
 
-`close --outcome merged` 会一次性做完四件事：bump topic 的 version、写 `updated`、把任务号加进 `merged_from`、在 topic 的「变更记录」追加一行；然后把任务文件移到 archive 并写全指针。`--outcome abandoned` 只归档不合并（"想了但没做/做废了"也要留痕，否则它又会变成一堆没人管的旧文档）。
+`close --outcome merged` 会一次性做完四件事：bump topic 的 version、写 `updated`、把任务号加进 `merged_from`、在 topic 的「变更记录」追加一行；然后把任务文件移到 archive 并写全指针。merge 前要求任务结论真实填写：缺 `## 结论` 段、段内为空、或仍是 `new-task` 的模板占位符都会被拒；标点不受限制，正文里用反引号提到该标题也不算结论段。`--outcome abandoned` 只归档不合并（"想了但没做/做废了"也要留痕，否则它又会变成一堆没人管的旧文档）。
 
 ## 6 遗留堆积怎么处理：`adopt`
 

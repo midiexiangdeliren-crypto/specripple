@@ -90,7 +90,7 @@ uv run pytest -q
 `python tools/planctl.py spec-check`、`review`、`check --level l2`。CI 在
 `.github/workflows/ci.yml` 里按同样顺序跑一遍（ubuntu / windows / macos 三平台测试矩阵 + 一个自举作业）。
 
-无遥测、无网络调用（uv 安装依赖除外）。许可证：见 [docs/roadmap.md](docs/roadmap.md)（待维护者决策）。
+无遥测、无网络调用（uv 安装依赖除外）。许可证：[MIT](LICENSE)。
 
 ## 研究资料
 

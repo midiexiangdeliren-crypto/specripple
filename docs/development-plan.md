@@ -8,7 +8,9 @@
 
 ## 已完成
 
-- **首次完整闭环（10-30）**：`docs/plans/` 入仓，`check --level l2` 不再返回 E0 警告。三条真实缺陷各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审：REVIEW 标题默认取 `pyproject.toml` 的 `[project].name`（SPEC-201）、根目录 `.specmap.json` 归入门禁生成物（SPEC-102 扩写）、引用扫描尊重 `.planctlignore` 与隐藏目录（SPEC-301）。测试 225 → 232；`check --level l2` 从 448 条 E7 降到 0 error / 0 warning；`review` 6 verified / 0 unverified；任务归档在 `docs/plans/archive/`。已知问题：`close` 把结论里的全角左括号当成未填占位符，本轮以改写措辞绕过。
+- **实验五 pilot：规格门禁与假绿（10-30）**：`experiment5/` 按预注册协议跑完 4 任务 × 3 条件 × 2 重复 = 24 次 codex 运行（输入 sha256 冻结）。A 裸任务 112/134 断言、8 次假绿、2 次可见回归；B 仅有规格 133/134、1 次假绿；C 规格 + 门禁 134/134、0 假绿，且 8/8 首轮通过（门禁反馈在矩阵中从未触发）。机械判定按协议为"支持继续"（C 假绿 0 ≤ B 1 − 1），但 C 只比 B 多 1 条断言，差异不足以归因于反馈通道；扩展的前置条件是把任务难度提高到 B 也会失败的区间并增加每格重复数。原始结果与报告在 `experiment5/results/`；同轮事后救援探针在 900 秒超时，结论记为不可判定。
+- **收口与发布卫生（10-30）**：`close --outcome merged` 的结论判据改为整行匹配 `## 结论`，只拒绝缺失、为空、模板残留三种情况，标点不限（SPEC-401，五条新增回归，`-k conclusion` 计六条）；许可证选定 MIT（根目录 `LICENSE`、`pyproject.toml` 的 `license` 字段、README 指向），`tests/test_release_state.py` 断言三处一致，`uv build` 产出的元数据为 `License-Expression: MIT` / `License-File: LICENSE`。两条任务已归档，主题 `close-conclusion`、`windows-encoding` 已冻结；未改版本号，未打标签。
+- **首次完整闭环（10-30）**：`docs/plans/` 入仓，`check --level l2` 不再返回 E0 警告。三条真实缺陷各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审：REVIEW 标题默认取 `pyproject.toml` 的 `[project].name`（SPEC-201）、根目录 `.specmap.json` 归入门禁生成物（SPEC-102 扩写）、引用扫描尊重 `.planctlignore` 与隐藏目录（SPEC-301）。测试 225 → 232；`check --level l2` 从 448 条 E7 降到 0 error / 0 warning；`review` 6 verified / 0 unverified；任务归档在 `docs/plans/archive/`。~~已知问题：`close` 把结论里的全角左括号当成未填占位符，本轮以改写措辞绕过。~~ 当日已由 SPEC-401 修复，见上一条。
 - **自举门禁上真机 + 首轮 CI 修复（10-28）**：`.github/workflows/ci.yml` 首次真实运行（run 40653184819）两处红——macOS 腿的测试顺序依赖（`os.walk` 在 APFS 返回插入序，`discover_projects` 未排序，`errors[0]` 因此漂移）、自举作业的 `specripple verify`（`tools/check_archive_checksums.py` 需要 `git show 1dd3103`，而 checkout 默认 depth=1）。修复：遍历与结果双重排序、自举作业 `fetch-depth: 0`。同轮修掉三处"门禁审自己"的缺陷：`REVIEW.md`/`SPEC-DELTA.md` 被当成代码（review 之后紧跟的 `check` 会报 E11）、镜像副本 `tools/planctl.py` 的双重声明（E11/E10 互锁）、并发执行 accept 时 `pytest.ini` 固定 basetemp 冲突（各条目改用独立 `--basetemp`）。新增条目级 `budget:`、`delta` 的正文 before/after、`review --affected-only`（强制要求 `--native-tests`）。测试 216 → 222，`planctl/tests/test_planctl.py` 清掉 161 行重复粘贴的测试块。
 - **自举入仓与首个真实主题（10-28）**：`artifacts/`、`assertions.yaml`、`tools/check_archive_checksums.py` 由仓库外的 `Desktop/spec coding` 根迁入本仓库，断言改为仓内可重跑——三个手工 fixture 仓的 verify 断言退役，改用 `specripple demo` + pytest（裁决见 `artifacts/rationale/RAT-004.md`）；新增 `docs/specs/windows-encoding.md`（SPEC-001 解码契约、SPEC-002 版本事实），`bind`/`freeze`/`review` 产出 `2 verified / 0 unverified`；`.github/workflows/ci.yml` 入树（三平台 pytest 矩阵 + 自举门禁作业）；Windows 编码修复补 `planctl/tests/test_windows_encoding.py`（三条断言在修复前的 HEAD 版本上实测全红）。
 - **v0.1.1（已发布推送）**：schema v0 全命令、六规则检出、双组断言 + command 检查器、demo-project 带真代码、三宿主装配、import-speckit 黄金快照；维护轮（提交 6d996a4）统一 verify 退出语义、配置校验收紧、Spec Kit 官方格式兼容、`detect --fail-on` 门禁、安装命令统一 git 直装。（2026-10-30 核对：旧仓已删，当前仓库重建于 2026-10-21，远端无 v0.1.x 标签与 Release；本地标签仍在，发布时需按新仓重打。）
@@ -41,7 +43,7 @@
   自举门禁），**已确认**（2026-10-30 校正：40660474045 经 GitHub API 返回 404，确认是笔误；
   40660474405 与记录这轮修复的提交 `3a0e2b5` 自身的 run 40661178292 均为四作业 success，
   以 API 结果为准）。
-- LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。
+- ~~LICENSE 选型与补文件（维护者决策，建议 MIT 或 Apache-2.0）。~~ **2026-10-30 完成**：维护者选定 MIT，见"已完成"首条；门禁侧由 SPEC-002 与 `tests/test_release_state.py` 钉住。
 - ~~分发副本一致性门禁：`build-skill` 注入技能包的 `runtime/README.md`（以及 wheel 的 `specripple/_runtime_src/README.md`）是构建时快照，`dist/` 又被 `.gitignore` 排除，因此源文件改对后若不重建分发包，仓库全绿仍会照发旧说明（2026-10-09 实测命中一次：旧 zip 成员内含已删除的取包路径）。需要一条构建后比对"分发副本与源文件字节一致"的测试或 CI 步骤；比对逻辑可参考外部脚本 `Desktop/spec coding/check_dist_pkg_readme.py`，下沉为 `tests/` 用例。~~（2026-10-28 撤回，理由见下）
 
   > **撤回（2026-10-28）**：`build-skill`、自包含运行时与内置 `runtime/` 包数据在 v0.3 已删除，

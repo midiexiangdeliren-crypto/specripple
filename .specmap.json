@@ -1,7 +1,87 @@
 {
   "version": 1,
-  "generated_at": "2026-10-30T14:44:40",
+  "generated_at": "2026-10-30T16:41:22",
   "items": {
+    "SPEC-401": {
+      "doc": "docs/specs/close-conclusion.md",
+      "line": 9,
+      "status": "active",
+      "owner": "human",
+      "scope": [
+        {
+          "ref": "planctl/planctl.py#cmd_close",
+          "path": "planctl/planctl.py",
+          "symbol": "cmd_close",
+          "lines": [
+            537,
+            585
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#conclusion_text",
+          "path": "planctl/planctl.py",
+          "symbol": "conclusion_text",
+          "lines": [
+            521,
+            534
+          ]
+        },
+        {
+          "ref": "planctl/planctl.py#CONCLUSION_PLACEHOLDER",
+          "path": "planctl/planctl.py",
+          "symbol": "CONCLUSION_PLACEHOLDER",
+          "lines": [
+            518,
+            518
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_close_accepts_a_conclusion_with_full_width_parentheses",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_close_accepts_a_conclusion_with_full_width_parentheses",
+          "lines": [
+            279,
+            295
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_close_rejects_task_without_a_conclusion_section",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_close_rejects_task_without_a_conclusion_section",
+          "lines": [
+            298,
+            306
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_close_rejects_a_leftover_template_conclusion",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_close_rejects_a_leftover_template_conclusion",
+          "lines": [
+            309,
+            315
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_close_conclusion_uses_the_heading_line_not_an_inline_mention",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_close_conclusion_uses_the_heading_line_not_an_inline_mention",
+          "lines": [
+            318,
+            332
+          ]
+        },
+        {
+          "ref": "planctl/tests/test_planctl.py#test_close_abandoned_does_not_need_a_conclusion",
+          "path": "planctl/tests/test_planctl.py",
+          "symbol": "test_close_abandoned_does_not_need_a_conclusion",
+          "lines": [
+            335,
+            347
+          ]
+        }
+      ]
+    },
     "SPEC-101": {
       "doc": "docs/specs/gate-portability.md",
       "line": 9,
@@ -39,8 +119,8 @@
           "path": "planctl/planctl.py",
           "symbol": "is_code_path",
           "lines": [
-            1275,
-            1293
+            1295,
+            1313
           ]
         },
         {
@@ -62,8 +142,8 @@
           "path": "planctl/planctl.py",
           "symbol": "cmd_review",
           "lines": [
-            3592,
-            3650
+            3612,
+            3670
           ]
         },
         {
@@ -71,8 +151,8 @@
           "path": "planctl/planctl.py",
           "symbol": "project_title",
           "lines": [
-            3567,
-            3590
+            3587,
+            3610
           ]
         },
         {
@@ -94,8 +174,8 @@
           "path": "planctl/planctl.py",
           "symbol": "iter_text_files",
           "lines": [
-            723,
-            749
+            743,
+            769
           ]
         },
         {
@@ -112,8 +192,8 @@
           "path": "planctl/planctl.py",
           "symbol": "load_scan_ignore",
           "lines": [
-            699,
-            718
+            719,
+            738
           ]
         },
         {
@@ -121,8 +201,8 @@
           "path": "planctl/planctl.py",
           "symbol": "_scan_ignored",
           "lines": [
-            720,
-            721
+            740,
+            741
           ]
         },
         {
@@ -130,8 +210,8 @@
           "path": "planctl/planctl.py",
           "symbol": "cmd_install_hooks",
           "lines": [
-            2857,
-            2916
+            2877,
+            2936
           ]
         },
         {
@@ -139,8 +219,8 @@
           "path": "planctl/planctl.py",
           "symbol": "HYGIENE_FILES",
           "lines": [
-            1197,
-            1197
+            1217,
+            1217
           ]
         },
         {
@@ -148,8 +228,8 @@
           "path": "planctl/tests/test_planctl.py",
           "symbol": "test_planctlignore_keeps_fixture_trees_out_of_the_reference_scan",
           "lines": [
-            486,
-            500
+            557,
+            571
           ]
         },
         {
@@ -157,8 +237,8 @@
           "path": "planctl/tests/test_planctl.py",
           "symbol": "test_hidden_directories_are_not_scanned",
           "lines": [
-            503,
-            510
+            574,
+            581
           ]
         },
         {
@@ -166,8 +246,8 @@
           "path": "planctl/tests/test_planctl.py",
           "symbol": "test_discover_projects_honours_planctlignore",
           "lines": [
-            513,
-            520
+            584,
+            591
           ]
         },
         {
@@ -189,8 +269,8 @@
           "path": "planctl/planctl.py",
           "symbol": "git_output",
           "lines": [
-            1307,
-            1315
+            1327,
+            1335
           ]
         },
         {
@@ -207,8 +287,8 @@
           "path": "planctl/planctl.py",
           "symbol": "git_delta_loc",
           "lines": [
-            1905,
-            1931
+            1925,
+            1951
           ]
         },
         {
@@ -216,8 +296,8 @@
           "path": "planctl/planctl.py",
           "symbol": "_hook_decide",
           "lines": [
-            2684,
-            2759
+            2704,
+            2779
           ]
         },
         {
@@ -225,8 +305,8 @@
           "path": "planctl/planctl.py",
           "symbol": "cmd_hook",
           "lines": [
-            2762,
-            2793
+            2782,
+            2813
           ]
         },
         {
@@ -274,6 +354,12 @@
           "lines": null
         },
         {
+          "ref": "LICENSE",
+          "path": "LICENSE",
+          "symbol": "",
+          "lines": null
+        },
+        {
           "ref": "tests/test_release_state.py",
           "path": "tests/test_release_state.py",
           "symbol": "",
@@ -283,6 +369,9 @@
     }
   },
   "symbols": {
+    "planctl/planctl.py#CONCLUSION_PLACEHOLDER": [
+      "SPEC-401"
+    ],
     "planctl/planctl.py#HYGIENE_FILES": [
       "SPEC-301"
     ],
@@ -292,6 +381,9 @@
     "planctl/planctl.py#_scan_ignored": [
       "SPEC-301"
     ],
+    "planctl/planctl.py#cmd_close": [
+      "SPEC-401"
+    ],
     "planctl/planctl.py#cmd_hook": [
       "SPEC-001"
     ],
@@ -300,6 +392,9 @@
     ],
     "planctl/planctl.py#cmd_review": [
       "SPEC-201"
+    ],
+    "planctl/planctl.py#conclusion_text": [
+      "SPEC-401"
     ],
     "planctl/planctl.py#discover_projects": [
       "SPEC-301"
@@ -324,6 +419,21 @@
     ],
     "planctl/planctl.py#project_title": [
       "SPEC-201"
+    ],
+    "planctl/tests/test_planctl.py#test_close_abandoned_does_not_need_a_conclusion": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_accepts_a_conclusion_with_full_width_parentheses": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_conclusion_uses_the_heading_line_not_an_inline_mention": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_rejects_a_leftover_template_conclusion": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_rejects_task_without_a_conclusion_section": [
+      "SPEC-401"
     ],
     "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore": [
       "SPEC-301"
@@ -336,6 +446,9 @@
     ]
   },
   "active_symbols": {
+    "planctl/planctl.py#CONCLUSION_PLACEHOLDER": [
+      "SPEC-401"
+    ],
     "planctl/planctl.py#HYGIENE_FILES": [
       "SPEC-301"
     ],
@@ -345,6 +458,9 @@
     "planctl/planctl.py#_scan_ignored": [
       "SPEC-301"
     ],
+    "planctl/planctl.py#cmd_close": [
+      "SPEC-401"
+    ],
     "planctl/planctl.py#cmd_hook": [
       "SPEC-001"
     ],
@@ -353,6 +469,9 @@
     ],
     "planctl/planctl.py#cmd_review": [
       "SPEC-201"
+    ],
+    "planctl/planctl.py#conclusion_text": [
+      "SPEC-401"
     ],
     "planctl/planctl.py#discover_projects": [
       "SPEC-301"
@@ -377,6 +496,21 @@
     ],
     "planctl/planctl.py#project_title": [
       "SPEC-201"
+    ],
+    "planctl/tests/test_planctl.py#test_close_abandoned_does_not_need_a_conclusion": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_accepts_a_conclusion_with_full_width_parentheses": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_conclusion_uses_the_heading_line_not_an_inline_mention": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_rejects_a_leftover_template_conclusion": [
+      "SPEC-401"
+    ],
+    "planctl/tests/test_planctl.py#test_close_rejects_task_without_a_conclusion_section": [
+      "SPEC-401"
     ],
     "planctl/tests/test_planctl.py#test_discover_projects_honours_planctlignore": [
       "SPEC-301"

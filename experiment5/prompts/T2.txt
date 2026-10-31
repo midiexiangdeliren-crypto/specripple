@@ -1,0 +1,1 @@
+Support discount rules with per-rule caps and strict application order in src/pricing/discounts.py. apply_rules must return the final amount and the per-rule discounts, and must reject rules that cannot be applied as written.
