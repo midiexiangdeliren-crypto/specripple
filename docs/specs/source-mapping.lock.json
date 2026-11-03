@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/source-mapping.md",
-  "frozen_at": "2026-11-03T11:08:17",
+  "frozen_at": "2026-11-03T11:17:47",
   "items": {
     "SPEC-601": {
       "accept": [
@@ -16,14 +16,13 @@
         }
       ],
       "accept_digest": "sha256:ab3a19bba0044604",
-      "body_digest": "sha256:45c2f109ab9d738a",
+      "body_digest": "sha256:d2af67764361f7d6",
       "owner": "human",
       "scope": [
         "src/specripple/models.py",
         "src/specripple/detect.py",
         "src/specripple/impact.py",
         "src/specripple/index_build.py",
-        "src/specripple/cli.py",
         "tests/test_sources.py"
       ],
       "signatures": {},
@@ -34,6 +33,7 @@
   "version": 1,
   "witnesses": {
     "SPEC-601": {
+      "tests/test_candidates.py": "sha256:9e937068d83136d5",
       "tests/test_cli.py": "sha256:ffce5c58b175df7d",
       "tests/test_demo.py": "sha256:773be6d40c9b7456",
       "tests/test_detect.py": "sha256:5af44c90f53fc54c",

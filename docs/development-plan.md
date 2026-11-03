@@ -8,6 +8,12 @@
 
 ## 已完成
 
+- **P7 候选三态落盘与统一报告（11-03）**：`impact --record` 把 root 与 impact 节点并入
+  `.specmap/candidates.json`（新候选 `unconfirmed`，已有决定不重置）；`candidates --set ID=state --note`
+  记录 `changed`/`checked`，未知 id/状态与空 note 拒绝；`specripple report` 用
+  `failed` → `evidence-insufficient` → `passed` 的固定优先级给出统一结论，unconfirmed 与"记录里
+  已不存在的候选（vanished）"都不会被折成通过。设计见本文 §3.2，规格 SPEC-602，八条回归在
+  `tests/test_candidates.py`；全仓 285 passed。不做：从工作树推断状态、存时间线、写进可重建索引。
 - **P6 最小来源映射（11-03）**：条目可声明 `sources`（仓库根相对路径），`impact` 的 JSON 增加每节点
   `sources` 与顶层 `files`（`{path, via}`，root + impacts 并集），人读输出追加 `files (n)`；`index.json`
   的 entry 载荷同步带 `sources`。两条诊断只作用于显式声明：D7 `SOURCE_MISSING`（MEDIUM，路径过期）、
@@ -148,6 +154,60 @@ sources:
 3. `..` / 绝对路径 → D8 HIGH；不存在的路径 → D7 MEDIUM；两者都不影响其他条目的解析。
 4. 没有 `sources` 的项目：`impact` 的人读与 JSON 输出与加字段前一致（只是不打印 `files` 段），
    `detect` 不新增任何 finding；`index.json` 仅多出空 `sources` 键，这是唯一可见差异。
+
+#### 3.2 候选三态落盘与统一报告（第 3、5 条，2026-11-03 实施）
+
+**问题。** `impact` 给出候选集，但候选集只在终端里活一次。下一轮对话、下一次提交、换个人接手，都无法
+回答"上次那些候选，哪些改了、哪些看过确认不用改、哪些根本没看"。README 把三态写成流程纪律，工具却
+没有任何地方记它——纪律靠自觉，就等于没有。
+
+**落盘位置与格式。** `.specmap/candidates.json`（项目根，随仓库提交；`.specmap.json` 仍是可重建的索引，
+两者不混）。内容只记录决定，不记录推导：
+
+```json
+{
+  "version": 1,
+  "roots": ["REQ-001"],
+  "candidates": {
+    "TASK-001": {"state": "changed", "note": "窗口改 30 天", "at": "2026-11-03"},
+    "TASK-002": {"state": "checked", "note": "只读下游，无需改", "at": "2026-11-03"}
+  }
+}
+```
+
+三态取值固定为 `changed` / `checked` / `unconfirmed`，缺省 `unconfirmed`。`at` 是状态最后一次变化的
+日期，`note` 是人的解释；`unconfirmed` 不要求 note（还没看，没什么可解释），但 `report` 会点名。
+
+**命令**
+
+| 命令 | 行为 |
+| --- | --- |
+| `impact <ID> --record` | 把 root 与全部 impact 节点并入记录；新出现的写 `unconfirmed`，**已有状态原样保留**（重跑不重置人的判断），并把该 ID 记进 `roots` |
+| `candidates` | 列出记录；`--set ID=STATE --note "…"` 改一项；未知 id、未知状态、`note` 为空都拒绝 |
+| `report [--json]` | 统一报告：覆盖情况 + 冲突 + 测试结果 + 结论 |
+
+**判定（可机械复核，不含判断）**
+
+- `failed`：`detect` 有 CRITICAL/HIGH，或 `verify` 有失败。
+- `evidence-insufficient`：没有记录文件、存在 `unconfirmed`、或记录里有已不存在的条目 id（"消失的候选"）。
+- `passed`：以上都不成立。
+
+顺序是刻意的：`failed` 说明"现在就是错的"，先报；`evidence-insufficient` 只在没有硬失败时出现，
+用来防止"都绿了"被读成"都覆盖了"。`report` 从不把 `unconfirmed` 折叠成通过。
+
+**边界（明确不做）**
+
+- 不自动把 `state` 从代码 diff 推断出来：改了文件不等于覆盖了条目，工具不替人承认。
+- 不记录时间线（谁在什么时候改成什么）：那是版本库的职责，这里只存当前决定。
+- 不把记录写进 `.specmap.json`：索引是可重建的派生物，记录是不可重建的决定。
+
+**验收**
+
+1. `impact --record` 后文件里出现 root 与 impacts，全部 `unconfirmed`；再次 record 不覆盖已有 `checked`。
+2. `--set` 只接受三个状态；未知 id / 空 note 报错退出 2。
+3. `report` 在存在 `unconfirmed` 时给 `evidence-insufficient`，即使 detect/verify 全绿。
+4. `report` 在 verify 失败时给 `failed`，且列出失败的断言。
+5. 记录里出现已删除的条目 id 时，`report` 判 `evidence-insufficient` 并单列"已消失的候选"，不静默丢弃。
 
 
 ### 4. 增量收益验证（决定后续扩张方向）

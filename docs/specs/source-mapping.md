@@ -20,7 +20,6 @@ scope:
   - src/specripple/detect.py
   - src/specripple/impact.py
   - src/specripple/index_build.py
-  - src/specripple/cli.py
   - tests/test_sources.py
 accept:
   - id: A1
@@ -48,3 +47,7 @@ accept:
 边界：`sources` 不接进 `verify`（断言仍只认 `assertions.yaml` 与规格条目）；没有 `sources` 的项目
 行为不变，`index.json` 仅多出空 `sources` 键。八条回归在 `tests/test_sources.py`，其中"无来源项目
 输出不变"与"D8 不再重复报 D7"两条是负向用例。
+
+**2026-11-03 调整**：`src/specripple/cli.py` 从本条目移出。SPEC-602 在同一轮给 CLI 增加
+`candidates` / `report`，而 E10 要求一个文件只有一个 owner；本轮把命令面整体交给 SPEC-602，
+本条目只保留它真正拥有解析与影响计算的五个文件。`impact` 的 `--record` 参数属于命令面，随之下移。

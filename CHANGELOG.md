@@ -320,6 +320,32 @@ and the evidence disappears), and `sources` does not feed `verify`. Projects
 without the field behave as before; `index.json` gains an empty `sources` key.
 Eight regressions in `tests/test_sources.py`.
 
+### Candidate decisions are now a file, and the report will not call silence success (2026-11-03)
+
+`impact` produced a candidate set that only lived in the terminal, so "which
+candidates did anyone look at" was answerable by nobody. `impact --record`
+merges the set into `.specmap/candidates.json` with every new candidate
+`unconfirmed`; `candidates --set ID=changed|checked --note "…"` records a
+decision. Re-recording never resets an existing decision, and a state change
+without a note is refused.
+
+`specripple report` returns one verdict over three inputs, ordered on purpose:
+
+    failed                a HIGH/CRITICAL finding, or a failing assertion
+    evidence-insufficient no record, an unconfirmed candidate, an artifact
+                          that vanished from the record, or verify unavailable
+    passed                nothing wrong and every candidate decided
+
+`evidence-insufficient` exists so that a green `detect`/`verify` cannot be read
+as "everything was covered". A candidate whose artifact no longer exists is
+listed as `vanished` rather than dropped: silently forgetting is exactly the
+failure mode the record is meant to prevent.
+
+Not done: inferring states from the working tree (a modified file does not prove
+an artifact was covered), storing a timeline (that is the VCS's job), and
+writing decisions into the rebuildable `.specmap.json`. Eight regressions in
+`tests/test_candidates.py`; suite: 285 passed.
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`

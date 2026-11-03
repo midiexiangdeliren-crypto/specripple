@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
 import typer
 
+from .candidates import (
+    STATES,
+    coverage,
+    load_record,
+    record_impact,
+    save_record,
+    set_state,
+    state_path,
+)
 from .detect import SEVERITIES
 from .detect import detect as run_detect
 from .demo import prepare_demo_temp, run_demo
 from .impact import compute_impact
 from .index_build import build_index, write_index
 from .repo import load_entries
+from .report import build_report, format_report
 from .speckit_import import import_speckit
 from .verify import run_verify
 
@@ -50,6 +61,10 @@ def impact(
     entry_id: str = typer.Argument(..., help="Root artifact id, e.g. REQ-001."),
     root: Path = typer.Option(Path("."), "--root", help="Project root containing artifacts/."),
     json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+    record: bool = typer.Option(
+        False, "--record",
+        help="Merge this candidate set into .specmap/candidates.json, keeping existing decisions.",
+    ),
 ) -> None:
     """Compute the change impact closure of one artifact."""
     try:
@@ -60,8 +75,19 @@ def impact(
     except ValueError as exc:
         _fail(str(exc))
         return
+    merged = None
+    if record:
+        try:
+            merged = record_impact(root, entry_id, [node["id"] for node in result["impacts"]],
+                                   dt.date.today().isoformat())
+        except (ValueError, OSError) as exc:
+            _fail(str(exc))
+            return
     if json_out:
         typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+        if merged is not None:
+            typer.secho(f"recorded {merged['root']}: {merged['added']} new candidate(s), "
+                        f"{merged['total']} in the record", fg=typer.colors.CYAN, err=True)
         return
     typer.echo(
         f"impact of {result['root']}: {len(result['impacts'])} artifact(s), "
@@ -79,6 +105,9 @@ def impact(
             typer.echo(f"    {item['path'].ljust(width)}  {', '.join(item['via'])}")
     for ref in result["unresolved"]:
         typer.secho(f"  [unresolved] {ref}", fg=typer.colors.YELLOW)
+    if merged is not None:
+        typer.echo(f"recorded {merged['root']}: {merged['added']} new candidate(s), "
+                   f"{merged['total']} in the record")
 
 
 SEVERITY_COLORS = {
@@ -131,6 +160,86 @@ def detect(
         cutoff = SEVERITIES.index(threshold)
         if any(SEVERITIES.index(finding["severity"]) <= cutoff for finding in findings):
             raise typer.Exit(code=1)
+
+
+@app.command()
+def candidates(
+    root: Path = typer.Option(Path("."), "--root", help="Project root containing .specmap/."),
+    set_: str = typer.Option("", "--set", help="Set one candidate, as ID=changed|checked|unconfirmed."),
+    note: str = typer.Option("", "--note", help="Why the state changed (required with --set)."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+) -> None:
+    """List the three-state candidate record, or record one decision."""
+    try:
+        record = load_record(root)
+    except (ValueError, OSError) as exc:
+        _fail(str(exc))
+        return
+
+    if set_:
+        if "=" not in set_:
+            _fail(f"invalid --set {set_!r} (expected ID=state, e.g. REQ-002=checked)")
+            return
+        artifact_id, state = (part.strip() for part in set_.split("=", 1))
+        try:
+            set_state(record, artifact_id, state, note, dt.date.today().isoformat())
+        except KeyError:
+            _fail(f"{artifact_id} is not in the candidate record; record an impact set first")
+            return
+        except ValueError as exc:
+            _fail(str(exc))
+            return
+        save_record(root, record)
+        typer.echo(f"{artifact_id} -> {state}")
+        return
+
+    try:
+        known = [entry.id for entry in load_entries(root)]
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    covered = coverage(record, known)
+    if json_out:
+        payload = {"roots": sorted(set(record.get("roots", []))),
+                   "candidates": record.get("candidates", {}),
+                   "coverage": covered}
+        typer.echo(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+    if not record["candidates"]:
+        typer.echo(f"no candidate record at {state_path(root).as_posix()}; "
+                   f"run `specripple impact <ID> --record`")
+        return
+    typer.echo(f"candidates: {covered['total']} recorded, {len(covered['covered'])} decided, "
+               f"{len(covered['unconfirmed'])} unconfirmed")
+    for artifact_id, item in sorted(record["candidates"].items()):
+        mark = "?" if item["state"] == "unconfirmed" else "*"
+        suffix = f" ({item['note']})" if item["note"] else ""
+        typer.echo(f"  [{mark}] {artifact_id} {item['state']}{suffix}")
+    if covered["vanished"]:
+        typer.secho("  recorded but no longer present: " + ", ".join(covered["vanished"]),
+                    fg=typer.colors.YELLOW)
+
+
+@app.command()
+def report(
+    root: Path = typer.Option(Path("."), "--root", help="Project root."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+) -> None:
+    """One verdict over coverage, conflicts, and test results."""
+    try:
+        result = build_report(root)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    if json_out:
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        for line in format_report(result):
+            typer.echo(line)
+    # Both non-pass verdicts exit 1 (the exit-code contract has one "check did
+    # not pass"); `--json` is what tells failed from evidence-insufficient.
+    if result["verdict"] != "passed":
+        raise typer.Exit(code=1)
 
 
 @app.command()

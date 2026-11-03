@@ -48,13 +48,19 @@ python planctl/planctl.py install-hooks   # 挂进 .codebuddy / .workbuddy 的�
 
 ## 一次对齐怎么跑
 
-你改完需求，按一条固定链路调用：`specripple index` → `detect`（报告模式）+ `impact`（带证据链的影响候选集）→ 宿主编辑受影响工件与代码（每个候选必须落到三态之一：已修改 / 已检查无需修改 / 尚未确认——图上不可达不等于"不受影响"）→ 冲突一次一题消解并落 rationale 条目 → 门禁 `detect --fail-on HIGH` + `verify`（FAIL_TO_PASS / PASS_TO_PASS 断言，含跑真实测试的 `command` 检查器）→ 报告区分 passed / failed / evidence-insufficient 三种结论。
+你改完需求，按一条固定链路调用：`specripple index` → `detect`（报告模式）+ `impact --record`（带证据链的影响候选集，落盘到 `.specmap/candidates.json`）→ 宿主编辑受影响工件与代码，并把每个候选标成三态之一：`changed`（已修改）/ `checked`（已检查无需修改）/ `unconfirmed`（尚未确认——默认值，图上不可达不等于"不受影响"）→ 冲突一次一题消解并落 rationale 条目 → 门禁 `detect --fail-on HIGH` + `verify`（FAIL_TO_PASS / PASS_TO_PASS 断言，含跑真实测试的 `command` 检查器）→ `specripple report` 给出 `passed` / `failed` / `evidence-insufficient` 三种结论之一。
+
+三态不是提示词里的纪律，而是有文件的东西：`unconfirmed` 会一直留在记录里，`report` 会点名它，
+并把"记录里提到但条目已删除"的候选单列为 vanished，而不是让它悄悄消失。
 
 ## 确定性核心
 
 - `specripple index` — 解析 `artifacts/**/*.md`（YAML frontmatter：id / type / status / depends_on / links / sources），校验，重建 `index.json`。
 - `specripple impact <ID>` — 显式 links 出边加反向 `depends_on` 的 BFS 闭包，输出证据链；条目声明了 `sources` 时，再列出受影响条目声明的代码/测试文件路径与"谁声明的"。结果是候选集，不是结论。
 - `specripple detect` — 零 token 规则层 D1–D8（悬空引用、重复 id、状态机、结构、残留标记、术语，以及 D7 声明来源不存在 / D8 来源逃出仓库根），`--fail-on <级别>` 作完成门禁。理解 Spec Kit 官方标记（`**Acceptance Scenarios**:`、`[NEEDS CLARIFICATION: ...]`）。
+- `specripple impact <ID> --record` — 把候选集并入 `.specmap/candidates.json`，每个候选记 `changed` / `checked` / `unconfirmed`。重跑不重置已有决定。
+- `specripple candidates [--set ID=state --note "…"]` — 查看或记录一项决定；未知 id、未知状态、空 note 都拒绝。
+- `specripple report` — 统一结论：覆盖情况 + 冲突 + 测试结果。`failed` / `evidence-insufficient` / `passed` 三选一，**有未确认候选时不会说 passed**。
 - `specripple verify` — 按 `assertions.yaml` 执行 file_exists / file_contains / file_not_contains / regex_match / command 五种检查器；任何失败非零退出；配置严格校验。
 - `specripple import-speckit <src>` — Spec Kit spec/plan/tasks/constitution 转条目仓库（黄金快照保护；`##`/`###`/`####` 级验收标题与官方加粗标签都归一化并归属正确故事）。
 - `specripple demo` — 带真代码的端到端示例（复制到临时目录运行，不碰你的仓库）。
