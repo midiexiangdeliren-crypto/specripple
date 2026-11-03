@@ -16,7 +16,6 @@ budget: 400
 scope:
   - src/specripple/baseline.py
   - src/specripple/verify.py
-  - src/specripple/cli.py
   - src/specripple/report.py
   - tests/test_baseline.py
   - .specmap/assertions-baseline.json
@@ -55,3 +54,6 @@ accept:
 分支；按"命令面与统一报告由最近一次修改它的条目拥有"处理，SPEC-602 只留下它真正拥有的状态模块。
 先试过符号级 scope（`cli.py#verify` 之类），E11 会同时把 import 行和新增 helper 判成越界，
 比整文件移交更容易藏东西，因此没有采用。
+
+同日稍晚 `src/specripple/cli.py` 又移交给 SPEC-604（`changes` 与 `impact --since` 落在命令面上）。
+本条目保留 `baseline.py` / `verify.py` / `report.py` / 基线文件——它们才是"断言集冻结"这件事本身。

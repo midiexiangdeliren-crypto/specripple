@@ -56,7 +56,8 @@ python planctl/planctl.py install-hooks   # 挂进 .codebuddy / .workbuddy 的�
 ## 确定性核心
 
 - `specripple index` — 解析 `artifacts/**/*.md`（YAML frontmatter：id / type / status / depends_on / links / sources），校验，重建 `index.json`。
-- `specripple impact <ID>` — 显式 links 出边加反向 `depends_on` 的 BFS 闭包，输出证据链；条目声明了 `sources` 时，再列出受影响条目声明的代码/测试文件路径与"谁声明的"。结果是候选集，不是结论。
+- `specripple changes [--since REV]` — 把 `git diff` 的条目文件差异映射回条目：`added` / `modified` / `deleted`。新增条目通常未跟踪，会一并算进来。
+- `specripple impact <ID> [--since REV]` — 显式 links 出边加反向 `depends_on` 的 BFS 闭包，输出证据链；条目声明了 `sources` 时，再列出受影响条目声明的代码/测试文件路径与"谁声明的"。**条目已被删除时**回退到 `REV` 取出原文参与计算（上游取当前图、下游取旧图），并在输出里标注 `deleted at REV`。结果是候选集，不是结论。
 - `specripple detect` — 零 token 规则层 D1–D8（悬空引用、重复 id、状态机、结构、残留标记、术语，以及 D7 声明来源不存在 / D8 来源逃出仓库根），`--fail-on <级别>` 作完成门禁。理解 Spec Kit 官方标记（`**Acceptance Scenarios**:`、`[NEEDS CLARIFICATION: ...]`）。
 - `specripple impact <ID> --record` — 把候选集并入 `.specmap/candidates.json`，每个候选记 `changed` / `checked` / `unconfirmed`。重跑不重置已有决定。
 - `specripple candidates [--set ID=state --note "…"]` — 查看或记录一项决定；未知 id、未知状态、空 note 都拒绝。

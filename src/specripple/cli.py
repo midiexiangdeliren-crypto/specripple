@@ -21,6 +21,7 @@ from .candidates import (
 from .detect import SEVERITIES
 from .detect import detect as run_detect
 from .demo import prepare_demo_temp, run_demo
+from .gitbase import changed_artifacts, find_entry_at_revision
 from .impact import compute_impact
 from .index_build import build_index, write_index
 from .repo import load_entries
@@ -62,17 +63,31 @@ def impact(
     entry_id: str = typer.Argument(..., help="Root artifact id, e.g. REQ-001."),
     root: Path = typer.Option(Path("."), "--root", help="Project root containing artifacts/."),
     json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+    since: str = typer.Option("HEAD", "--since", help="Revision to fall back to when the id was deleted."),
     record: bool = typer.Option(
         False, "--record",
         help="Merge this candidate set into .specmap/candidates.json, keeping existing decisions.",
     ),
 ) -> None:
     """Compute the change impact closure of one artifact."""
+    entries = None
+    historical = None
     try:
-        result = compute_impact(load_entries(root), entry_id)
+        entries = load_entries(root)
+        result = compute_impact(entries, entry_id)
     except KeyError as exc:
-        _fail(str(exc.args[0]) if exc.args else str(exc))
-        return
+        if entries is None:
+            _fail(str(exc.args[0]) if exc.args else str(exc))
+            return
+        # The id is gone from the tree: use the baseline entry so its outgoing
+        # links still resolve, and let current entries supply the reverse edges.
+        old = find_entry_at_revision(root, since, entry_id)
+        if old is None:
+            _fail(str(exc.args[0]) if exc.args else f"{entry_id} is not in the tree or at {since}")
+            return
+        result = compute_impact(entries + [old], entry_id)
+        result["historical"] = {"rev": since, "deleted": True}
+        historical = since
     except ValueError as exc:
         _fail(str(exc))
         return
@@ -94,6 +109,11 @@ def impact(
         f"impact of {result['root']}: {len(result['impacts'])} artifact(s), "
         f"{len(result['unresolved'])} unresolved"
     )
+    if historical:
+        typer.secho(
+            f"  (deleted at {historical}; impact uses the baseline entry)",
+            fg=typer.colors.YELLOW,
+        )
     for node in result["impacts"]:
         segments = [node["path"][0]]
         for edge, nxt in zip(node["edges"], node["path"][1:]):
@@ -161,6 +181,28 @@ def detect(
         cutoff = SEVERITIES.index(threshold)
         if any(SEVERITIES.index(finding["severity"]) <= cutoff for finding in findings):
             raise typer.Exit(code=1)
+
+
+@app.command()
+def changes(
+    root: Path = typer.Option(Path("."), "--root", help="Project root (a git repository)."),
+    since: str = typer.Option("HEAD", "--since", help="Revision to compare the working tree against."),
+    json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+) -> None:
+    """Which artifact entries changed since a revision (added/modified/deleted)."""
+    try:
+        result = changed_artifacts(root, since)
+    except ValueError as exc:
+        _fail(str(exc))
+        return
+    if json_out:
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+        return
+    total = sum(len(items) for items in result.values())
+    typer.echo(f"changes since {since}: {total} entry file(s)")
+    for status, mark in (("added", "+"), ("modified", "~"), ("deleted", "-")):
+        for item in result[status]:
+            typer.echo(f"  [{mark}] {item['id']} {item['path']}")
 
 
 @app.command()

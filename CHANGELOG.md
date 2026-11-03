@@ -371,6 +371,28 @@ hashing the files the assertions point at (that is what running them is for),
 and rewriting the baseline from CI (every widening should be a human commit).
 Seven regressions in `tests/test_baseline.py`.
 
+### Entry changes come from a revision, and a deleted entry still has edges (2026-11-03)
+
+Every command read the working tree, so "which entries did this change touch"
+was a question for the human, and a deleted artifact made `impact` fail with
+`unknown artifact id` — precisely when "who still points at it" matters most.
+
+`changes [--since REV]` maps `git diff --name-status` over `artifacts/` back to
+entry ids as added/modified/deleted, and merges in `git ls-files --others`:
+a new entry is untracked, so `git diff` never mentions the most common case.
+Renames read as deleted + added, which is honest about which id stopped existing
+under its old path.
+
+`impact <ID> --since REV` falls back to the baseline copy when the id is gone.
+The computation needs both halves: outgoing links from the frozen entry, reverse
+`depends_on` edges from the current tree. Output marks `(deleted at REV; impact
+uses the baseline entry)` and the JSON carries `historical: {rev, deleted}`.
+
+Not done: reading code diffs (that is planctl's change set, and the two should
+not impersonate each other), following renames as one event, and guessing in a
+non-git directory — `changes` exits 2 there, `impact` keeps its old behaviour.
+Eight regressions in `tests/test_gitbase.py`.
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`

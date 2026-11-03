@@ -8,6 +8,14 @@
 
 ## 已完成
 
+- **P9 条目级 Git 基线（11-03）**：`changes [--since REV]` 把 `git diff --name-status` 的
+  `artifacts/**/*.md` 差异映射回条目（并上 `git ls-files --others`，否则新增条目这个最常见情形会被
+  漏掉）；`impact <ID> --since REV` 在条目已被删除时回退到基线原文——上游反向依赖取当前图、下游
+  links 取旧图——输出标注 `deleted at REV`，JSON 带 `historical`。设计见本文 §3.4，规格 SPEC-604，
+  八条回归在 `tests/test_gitbase.py`。不做：读代码 diff、把 rename 当单一事件、非 git 目录里猜测。
+  同轮修掉 planctl 的一个并发缺陷：E13 的 collect-only 探针会复用验收命令的 `--basetemp`，而 pytest
+  在 session 开始时清空该目录，导致正在跑的验收多出 1 个 session error（只在 `review --jobs 4` 下出现）；
+  探针现在改用 `X-collect`（SPEC-101/A4）。全仓 301 passed。
 - **P8 断言基线保护（11-03）**：断言集本身冻结进 `.specmap/assertions-baseline.json`，`verify` 先比对
   再执行：`added` 只打印、`removed`/`modified` 阻断并列出旧值 → 新值；身份是规范化字段元组而非行号，
   重排不算改。唯一出口是 `--freeze-baseline --reason "…"`。无基线不阻断但提示"未受保护"，`report`
@@ -285,7 +293,9 @@ sources:
 
 **输出约定**
 
-- `changes` 只报条目文件（`artifacts/**/*.md`）的增删改，不解释"业务上算不算变化"。
+- `changes` 只报条目文件（`artifacts/**/*.md`）的增删改，不解释"业务上算不算变化"。新增条目通常是
+untracked，`git diff` 根本不会提它，所以还要并上 `git ls-files --others --exclude-standard -- artifacts`
+——否则"加了一条"这个最常见的情形会被漏掉（planctl 的变更集在 10-31 撞过同一个坑）。
 - 回退计算时，人读输出在首行标注 `(deleted at REV; impact uses the baseline entry)`，JSON 增加
   `"historical": {"rev": ..., "deleted": true}`。目标已不存在时沿用既有的 `unresolved` 列表。
 
@@ -294,6 +304,9 @@ sources:
 - 不解析非条目文件的差异（代码改动由 `planctl` 的变更集负责，两套不要互相冒充）。
 - 不做跨仓比较、不跟随 rename：重命名会显示为删一条 + 加一条，这是可复核的诚实结果。
 - 不在没有 `.git` 的目录里猜测：无 git 时 `changes` 报配置错误（退出 2），`impact` 保持当前行为。
+- **要求项目根就是仓库根**（`git rev-parse --show-toplevel` 等于 `--root`），而不是"在某个仓库里面"。
+  否则放在别人 checkout 子目录里的项目会静默读到上游仓库的历史；这种情形宁可报错，也不给出
+  看起来正确、实际来自别处的差异。
 
 **验收**
 

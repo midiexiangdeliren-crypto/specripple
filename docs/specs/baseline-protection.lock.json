@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/baseline-protection.md",
-  "frozen_at": "2026-11-03T16:15:32",
+  "frozen_at": "2026-11-03T16:38:26",
   "items": {
     "SPEC-603": {
       "accept": [
@@ -16,12 +16,11 @@
         }
       ],
       "accept_digest": "sha256:c56e4ac3713f1a4d",
-      "body_digest": "sha256:865c4eb9d03444a8",
+      "body_digest": "sha256:576a41b67825078a",
       "owner": "human",
       "scope": [
         "src/specripple/baseline.py",
         "src/specripple/verify.py",
-        "src/specripple/cli.py",
         "src/specripple/report.py",
         "tests/test_baseline.py",
         ".specmap/assertions-baseline.json"

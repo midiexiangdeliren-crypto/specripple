@@ -9,9 +9,8 @@ import yaml
 from .models import Entry
 
 
-def parse_entry_file(path: Path) -> Entry:
-    """Parse one markdown entry file: YAML frontmatter + markdown body."""
-    text = path.read_text(encoding="utf-8")
+def parse_entry_text(text: str, path: Path) -> Entry:
+    """Parse one entry from its text. Shared with the git-baseline reader."""
     parts = text.split("---", 2)
     if len(parts) < 3 or parts[0].strip() != "":
         raise ValueError(f"{path}: missing YAML frontmatter (file must start with '---')")
@@ -27,6 +26,11 @@ def parse_entry_file(path: Path) -> Entry:
         return Entry(**meta)
     except Exception as exc:
         raise ValueError(f"{path}: {exc}") from exc
+
+
+def parse_entry_file(path: Path) -> Entry:
+    """Parse one markdown entry file: YAML frontmatter + markdown body."""
+    return parse_entry_text(path.read_text(encoding="utf-8"), path)
 
 
 def load_entries(project_root: Path) -> list[Entry]:

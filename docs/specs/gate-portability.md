@@ -27,6 +27,9 @@ accept:
   - id: A3
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a3-20261102 planctl/tests/test_evidence.py
     expect: rc0
+  - id: A4
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe
+    expect: rc0
 ```
 
 2026-11-02：用户明确要求补齐 L0 事务、accepted 证据门与白名单 runner 的人类规格并重新冻结。
@@ -35,6 +38,12 @@ A2/A3 把本轮所有产品测试纳入同一条目；`budget: 3000` 覆盖多�
 A2 原先是一条命令跑四个测试文件，在默认 120s accept 预算下会超时（实测 137.6s），
 于是按文件拆成 A2/A3：一条验收的时间必须落在默认预算内，否则 `freeze`/`review`
 每次都要靠人再加 `--accept-timeout` 才能通过，那等于把门禁的可用性交给命令行参数。
+
+2026-11-03：E13 的 collect-only 探针原来直接把 `--collect-only -q --rootdir=.` 追加到验收命令上，
+于是当验收命令自带 `--basetemp=X` 时，探针也拿到 `X`——而 pytest 在 session 开始时**清空** basetemp，
+正在跑的那次验收的目录被删掉，表现为"本来全绿、却多出 1 个 session error"。它只在并发 `review`
+下出现（首次观测是 SPEC-101/A2 在 `--jobs 4` 时红、单独跑绿），因此很容易被误当成偶发。
+现在探针把 basetemp 改成 `X-collect`，隔离到自己的目录（A4）。
 
 `discover_projects` 现在对遍历顺序排序：`os.walk` 返回的是文件系统偏好的顺序（APFS 是插入序、
 ext4 常常是目录序），不排序会让 findings 和它们的 `project::path` 前缀在笔记本与 CI 之间漂移。

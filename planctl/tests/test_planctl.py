@@ -732,3 +732,21 @@ def test_project_discovery_order_is_stable(tmp_path: Path):
     for name in ("zeta", "alpha", "mike"):
         write(tmp_path / name / "docs/plans/one.md", "# x\n")
     assert [path.name for path in planctl.discover_projects(tmp_path)] == ["alpha", "mike", "zeta"]
+
+
+def test_collect_probe_does_not_reuse_the_accept_basetemp():
+    """pytest empties --basetemp at session start.
+
+    Sharing the directory with the collect-only probe deletes the tree the real
+    run is using, which shows up as one session error in an otherwise green
+    suite -- observed as SPEC-101/A2 failing only under `review --jobs 4`.
+    """
+    assert planctl._probe_command(
+        "pytest -q --basetemp=.pytest-tmp-spec-101 planctl/tests/test_change.py").endswith(
+        "--basetemp=.pytest-tmp-spec-101-collect --collect-only -q --rootdir=."
+    )
+    assert planctl._probe_command("pytest -q --basetemp .pytest-tmp-x tests") == (
+        "pytest -q tests --basetemp=.pytest-tmp-x-collect --collect-only -q --rootdir=."
+    )
+    without = planctl._probe_command("pytest -q tests")
+    assert without == "pytest -q tests --collect-only -q --rootdir=."

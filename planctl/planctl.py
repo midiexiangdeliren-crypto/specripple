@@ -1892,6 +1892,23 @@ def _looks_like_pytest(cmd: str) -> bool:
         return True
     return re.search(r"(^|[\s;&|])(pytest|py\.test)(\s|$)", cmd) is not None
 
+def _probe_command(cmd: str) -> str:
+    """Build the collect-only probe without colliding with the real run.
+
+    pytest *empties* its `--basetemp` directory at session start. Reusing the
+    accept command's directory for the probe therefore deletes the tree the
+    real run is still using, which surfaces as a single session error in an
+    otherwise green suite -- intermittent, and very hard to attribute. The
+    probe gets its own directory next to it.
+    """
+    match = re.search(r"--basetemp(?:=|\s+)(\S+)", cmd)
+    if match:
+        base = match.group(1)
+        cmd = (cmd[:match.start()] + cmd[match.end():]).strip()
+        return " ".join(f"{cmd} --basetemp={base}-collect --collect-only -q --rootdir=.".split())
+    return f"{cmd} --collect-only -q --rootdir=."
+
+
 def _pytest_collected(root: Path, cmd: str, timeout: float,
                       runner: str = ACCEPT_RUNNER_DEFAULT) -> list[str]:
     """Ask pytest which files it would import -- the only honest coverage signal.
@@ -1903,7 +1920,7 @@ def _pytest_collected(root: Path, cmd: str, timeout: float,
     Paths are relative to pytest's rootdir, which is not necessarily the
     project root, so matching against the scope is done on path suffixes.
     """
-    rc, _, timed_out, output = run_accept(root, f"{cmd} --collect-only -q --rootdir=.", timeout, runner)
+    rc, _, timed_out, output = run_accept(root, _probe_command(cmd), timeout, runner)
     if timed_out:
         return []
     files: list[str] = []

@@ -1,0 +1,34 @@
+{
+  "doc": "docs/specs/git-baseline.md",
+  "frozen_at": "2026-11-03T16:40:11",
+  "items": {
+    "SPEC-604": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-604 tests/test_gitbase.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-604-a2 tests/test_gitbase.py tests/test_cli.py",
+          "expect": "rc0",
+          "id": "A2"
+        }
+      ],
+      "accept_digest": "sha256:6ce9910666087404",
+      "body_digest": "sha256:9b2f85925c9ff37e",
+      "owner": "human",
+      "scope": [
+        "src/specripple/gitbase.py",
+        "src/specripple/repo.py",
+        "src/specripple/cli.py",
+        "tests/test_gitbase.py"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "git-baseline",
+  "version": 1,
+  "witnesses": {}
+}
