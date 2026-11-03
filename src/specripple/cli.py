@@ -8,6 +8,7 @@ from pathlib import Path
 
 import typer
 
+from .baseline import describe_assertion, write_baseline
 from .candidates import (
     STATES,
     coverage,
@@ -25,7 +26,7 @@ from .index_build import build_index, write_index
 from .repo import load_entries
 from .report import build_report, format_report
 from .speckit_import import import_speckit
-from .verify import run_verify
+from .verify import load_assertions, run_verify
 
 app = typer.Typer(
     add_completion=False,
@@ -246,20 +247,36 @@ def report(
 def verify(
     root: Path = typer.Option(Path("."), "--root", help="Project root containing assertions.yaml."),
     json_out: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
+    freeze_baseline: bool = typer.Option(
+        False, "--freeze-baseline",
+        help="Record the current assertion set as the baseline. Needs --reason.",
+    ),
+    reason: str = typer.Option("", "--reason", help="Why the assertion set changed (with --freeze-baseline)."),
 ) -> None:
     """Run assertions.yaml (fail_to_pass / pass_to_pass) against the project."""
+    if freeze_baseline:
+        if not reason.strip():
+            _fail("--freeze-baseline needs --reason: a widened baseline must say why")
+            return
+        try:
+            write_baseline(root, load_assertions(root), dt.date.today().isoformat(), reason.strip())
+        except ValueError as exc:
+            _fail(str(exc))
+            return
     try:
-        report = run_verify(root)
+        result = run_verify(root)
     except ValueError as exc:
         _fail(str(exc))
         return
-    summary = report["summary"]
+    summary = result["summary"]
+    baseline = result["baseline"]
+    drift = bool(baseline["present"] and baseline["drift"])
     if json_out:
-        typer.echo(json.dumps(report, ensure_ascii=False, indent=2))
-        if summary["failed"]:
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+        if summary["failed"] or drift:
             raise typer.Exit(code=1)
         return
-    for group, items in report["groups"].items():
+    for group, items in result["groups"].items():
         for item in items:
             mark = "PASS" if item["status"] == "pass" else "FAIL"
             color = typer.colors.GREEN if item["status"] == "pass" else typer.colors.RED
@@ -269,10 +286,48 @@ def verify(
                 f"  [{mark}] {group} #{item['index'] + 1} {item['checker']} {target}{suffix}",
                 fg=color,
             )
+    if drift:
+        _print_baseline_drift(baseline["diff"], baseline.get("frozen_at", ""))
+    elif not baseline["present"]:
+        typer.secho(
+            "verify: no assertion baseline -- pass_to_pass is unprotected; "
+            "freeze it with `verify --freeze-baseline --reason \"...\"`",
+            fg=typer.colors.YELLOW,
+        )
     if summary["failed"]:
         typer.secho(f"verify: FAIL ({summary['failed']} of {summary['total']} failed)", fg=typer.colors.RED)
         raise typer.Exit(code=1)
+    if drift:
+        typer.secho("verify: FAIL (assertion set changed since the baseline)", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
     typer.secho(f"verify: PASS ({summary['total']} assertions)", fg=typer.colors.GREEN)
+
+
+def _print_baseline_drift(difference: dict, frozen_at: str) -> None:
+    """Print the diff a reviewer needs: what left, and what it became."""
+    when = f" (baseline {frozen_at})" if frozen_at else ""
+    typer.secho(
+        f"verify: assertion set drifted{when} -- "
+        f"{len(difference['removed'])} removed, {len(difference['modified'])} modified, "
+        f"{len(difference['added'])} added",
+        fg=typer.colors.RED,
+    )
+    for item in difference["removed"]:
+        typer.secho(
+            f"  [-{item['group']}] {describe_assertion(item['assertion'])}",
+            fg=typer.colors.RED,
+        )
+    for item in difference["modified"]:
+        typer.secho(
+            f"  [~{item['group']}] {describe_assertion(item['before'])}"
+            f"  ->  {describe_assertion(item['after'])}",
+            fg=typer.colors.RED,
+        )
+    for item in difference["added"]:
+        typer.secho(
+            f"  [+{item['group']}] {describe_assertion(item['assertion'])}",
+            fg=typer.colors.CYAN,
+        )
 
 
 @app.command()

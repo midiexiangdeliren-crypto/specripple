@@ -61,7 +61,7 @@ python planctl/planctl.py install-hooks   # 挂进 .codebuddy / .workbuddy 的�
 - `specripple impact <ID> --record` — 把候选集并入 `.specmap/candidates.json`，每个候选记 `changed` / `checked` / `unconfirmed`。重跑不重置已有决定。
 - `specripple candidates [--set ID=state --note "…"]` — 查看或记录一项决定；未知 id、未知状态、空 note 都拒绝。
 - `specripple report` — 统一结论：覆盖情况 + 冲突 + 测试结果。`failed` / `evidence-insufficient` / `passed` 三选一，**有未确认候选时不会说 passed**。
-- `specripple verify` — 按 `assertions.yaml` 执行 file_exists / file_contains / file_not_contains / regex_match / command 五种检查器；任何失败非零退出；配置严格校验。
+- `specripple verify` — 按 `assertions.yaml` 执行 file_exists / file_contains / file_not_contains / regex_match / command 五种检查器；任何失败非零退出；配置严格校验。它还会先比对断言基线：删掉或改松一条断言会退出 1 并打印旧值 → 新值，接受变化要显式 `--freeze-baseline --reason "…"`；没有基线文件时仍按结果退出，但会提示 `pass_to_pass` 未受保护。
 - `specripple import-speckit <src>` — Spec Kit spec/plan/tasks/constitution 转条目仓库（黄金快照保护；`##`/`###`/`####` 级验收标题与官方加粗标签都归一化并归属正确故事）。
 - `specripple demo` — 带真代码的端到端示例（复制到临时目录运行，不碰你的仓库）。
 

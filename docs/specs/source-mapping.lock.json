@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/source-mapping.md",
-  "frozen_at": "2026-11-03T11:17:47",
+  "frozen_at": "2026-11-03T16:15:24",
   "items": {
     "SPEC-601": {
       "accept": [
@@ -10,12 +10,12 @@
           "id": "A1"
         },
         {
-          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601-a2 tests",
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601-a2 tests/test_sources.py tests/test_index.py tests/test_detect.py",
           "expect": "rc0",
           "id": "A2"
         }
       ],
-      "accept_digest": "sha256:ab3a19bba0044604",
+      "accept_digest": "sha256:60e8ca3c6da661a2",
       "body_digest": "sha256:d2af67764361f7d6",
       "owner": "human",
       "scope": [
@@ -31,18 +31,5 @@
   },
   "topic": "source-mapping",
   "version": 1,
-  "witnesses": {
-    "SPEC-601": {
-      "tests/test_candidates.py": "sha256:9e937068d83136d5",
-      "tests/test_cli.py": "sha256:ffce5c58b175df7d",
-      "tests/test_demo.py": "sha256:773be6d40c9b7456",
-      "tests/test_detect.py": "sha256:5af44c90f53fc54c",
-      "tests/test_impact.py": "sha256:6b1f062a1aff3b59",
-      "tests/test_index.py": "sha256:c095c9ab6fa7febf",
-      "tests/test_release_state.py": "sha256:99d607aad3c3801d",
-      "tests/test_repo.py": "sha256:144719f82fafb808",
-      "tests/test_speckit_import.py": "sha256:d53fe1421eb04457",
-      "tests/test_verify.py": "sha256:a6b59122b67f28fc"
-    }
-  }
+  "witnesses": {}
 }

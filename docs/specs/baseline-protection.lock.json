@@ -1,0 +1,36 @@
+{
+  "doc": "docs/specs/baseline-protection.md",
+  "frozen_at": "2026-11-03T16:15:32",
+  "items": {
+    "SPEC-603": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-603 tests/test_baseline.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-603-a2 tests/test_baseline.py tests/test_cli.py",
+          "expect": "rc0",
+          "id": "A2"
+        }
+      ],
+      "accept_digest": "sha256:c56e4ac3713f1a4d",
+      "body_digest": "sha256:865c4eb9d03444a8",
+      "owner": "human",
+      "scope": [
+        "src/specripple/baseline.py",
+        "src/specripple/verify.py",
+        "src/specripple/cli.py",
+        "src/specripple/report.py",
+        "tests/test_baseline.py",
+        ".specmap/assertions-baseline.json"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "baseline-protection",
+  "version": 1,
+  "witnesses": {}
+}

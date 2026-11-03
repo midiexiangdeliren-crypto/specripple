@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/candidate-record.md",
-  "frozen_at": "2026-11-03T11:17:59",
+  "frozen_at": "2026-11-03T16:15:28",
   "items": {
     "SPEC-602": {
       "accept": [
@@ -10,18 +10,16 @@
           "id": "A1"
         },
         {
-          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-602-a2 tests",
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-602-a2 tests/test_candidates.py tests/test_cli.py",
           "expect": "rc0",
           "id": "A2"
         }
       ],
-      "accept_digest": "sha256:30f5b71b4315e44a",
-      "body_digest": "sha256:6b70f2a455ae3ef0",
+      "accept_digest": "sha256:0fdd9d8ca2ca22c7",
+      "body_digest": "sha256:20c6a63c16a5d8c0",
       "owner": "human",
       "scope": [
         "src/specripple/candidates.py",
-        "src/specripple/report.py",
-        "src/specripple/cli.py",
         "tests/test_candidates.py"
       ],
       "signatures": {},
@@ -30,18 +28,5 @@
   },
   "topic": "candidate-record",
   "version": 1,
-  "witnesses": {
-    "SPEC-602": {
-      "tests/test_cli.py": "sha256:ffce5c58b175df7d",
-      "tests/test_demo.py": "sha256:773be6d40c9b7456",
-      "tests/test_detect.py": "sha256:5af44c90f53fc54c",
-      "tests/test_impact.py": "sha256:6b1f062a1aff3b59",
-      "tests/test_index.py": "sha256:c095c9ab6fa7febf",
-      "tests/test_release_state.py": "sha256:99d607aad3c3801d",
-      "tests/test_repo.py": "sha256:144719f82fafb808",
-      "tests/test_sources.py": "sha256:996e9bb77123a9df",
-      "tests/test_speckit_import.py": "sha256:d53fe1421eb04457",
-      "tests/test_verify.py": "sha256:a6b59122b67f28fc"
-    }
-  }
+  "witnesses": {}
 }

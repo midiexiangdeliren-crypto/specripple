@@ -8,6 +8,14 @@
 
 ## 已完成
 
+- **P8 断言基线保护（11-03）**：断言集本身冻结进 `.specmap/assertions-baseline.json`，`verify` 先比对
+  再执行：`added` 只打印、`removed`/`modified` 阻断并列出旧值 → 新值；身份是规范化字段元组而非行号，
+  重排不算改。唯一出口是 `--freeze-baseline --reason "…"`。无基线不阻断但提示"未受保护"，`report`
+  判 `evidence-insufficient`；基线损坏退出 2（不当作无基线）。设计见本文 §3.3，规格 SPEC-603，
+  七条回归在 `tests/test_baseline.py`；仓库自身 29 条断言已冻结。
+  同轮修掉两处验收设计问题：一条"跑全量测试"的 accept 会把整个测试目录登记成 witness（SPEC-601 的
+  A2 因此被 E14 点名），改成各条目只跑自己那份；`--native-tests` 不该带固定 `--basetemp`——复用旧目录
+  会留下 pytest 无法清理的残留，第二次运行报 1 个 session error，看起来像产品测试坏了。
 - **P7 候选三态落盘与统一报告（11-03）**：`impact --record` 把 root 与 impact 节点并入
   `.specmap/candidates.json`（新候选 `unconfirmed`，已有决定不重置）；`candidates --set ID=state --note`
   记录 `changed`/`checked`，未知 id/状态与空 note 拒绝；`specripple report` 用
@@ -208,6 +216,91 @@ sources:
 3. `report` 在存在 `unconfirmed` 时给 `evidence-insufficient`，即使 detect/verify 全绿。
 4. `report` 在 verify 失败时给 `failed`，且列出失败的断言。
 5. 记录里出现已删除的条目 id 时，`report` 判 `evidence-insufficient` 并单列"已消失的候选"，不静默丢弃。
+
+#### 3.3 断言基线保护（第 4 条，2026-11-03 实施）
+
+**问题。** `verify` 每次都按*当前* `assertions.yaml` 判定。把一条断言删掉、或者把 `file_contains` 改松成
+`file_exists`，`verify` 依然全绿——"没有失败的断言"和"没有被削弱的断言"是两件事。第 4 条要的是后者的
+可审查差异，而现有实现只给了前者。
+
+**基线文件。** `.specmap/assertions-baseline.json`（随仓库提交），内容只有冻结的断言集与冻结理由：
+
+```json
+{
+  "version": 1,
+  "frozen_at": "2026-11-03",
+  "reason": "初始冻结",
+  "assertions": {"fail_to_pass": [{"checker": "...", "file": "..."}], "pass_to_pass": []}
+}
+```
+
+**身份。** 一条断言的身份是规范化后的字段元组（`checker/file/text/pattern/command/timeout`），
+不是它在 YAML 里的行号：重排不算改，改内容算改。
+
+**比对与判定。** `verify` 先比对基线，再执行断言：
+
+| 差异 | 报告 | 是否阻断 |
+| --- | --- | --- |
+| `added` | 新断言出现在当前文件里 | 不阻断，逐条打印 |
+| `removed` | 基线有、当前没有（断言被删） | **阻断**，退出 1 |
+| `modified` | 同一目标上的断言内容/检查器变了（被削弱或改强） | **阻断**，退出 1，打印旧值 → 新值 |
+
+阻断时的唯一出口是显式接受：`verify --freeze-baseline --reason "为什么放宽"`，理由写进基线文件，
+下次比对才有解释可查。
+
+**没有基线时。** `verify` 照常执行并按结果退出，但打印一行"pass_to_pass 未受基线保护"；`report` 判
+`evidence-insufficient`。基线**不会**在首次运行时自动生成——自动冻结等于自己给自己发通行证。
+
+**边界（明确不做）**
+
+- 不判断"这条断言够不够强"：环境判断不了语义强弱，只保证变化被看见、被解释。
+- 不比对被断言文件的内容：那是断言执行本身的职责，基线只保护断言集。
+- 不在 CI 里自动重写基线：任何一次 `--freeze-baseline` 都应该是一条人写的提交。
+
+**验收**
+
+1. 断言未变 → `verify` 通过，差异为空。
+2. 删掉一条 → 退出 1，`removed` 里点名该断言。
+3. `file_contains` 改成 `file_exists`（丢掉 `text`）→ 退出 1，`modified` 显示旧/新。
+4. 新增一条 → 退出 0，`added` 里打印但不算失败。
+5. `--freeze-baseline --reason` 后差异消失，理由出现在基线文件里。
+6. 无基线 → `verify` 按结果退出且提示未受保护；`report` 判 `evidence-insufficient`。
+7. 基线文件损坏 → 退出 2（配置错误），不静默当作"无基线"。
+
+#### 3.4 条目级 Git 基线（第 1 条，2026-11-03 实施）
+
+**问题。** 现在所有命令都只看工作树：谁是"这轮真的改过的条目"要靠人记；条目一旦删除，`impact`
+直接报 `unknown artifact id`——可是恰恰是删除，最需要知道"谁还指着它"。
+
+**命令**
+
+| 命令 | 行为 |
+| --- | --- |
+| `specripple changes [--since REV]` | 按 `git diff --name-status REV -- artifacts` 把文件级差异映射回条目：`added` / `modified` / `deleted`，附 id 与路径 |
+| `impact <ID> --since REV` | 当前图里没有这个 id 时，回退到 `REV` 取出该条目原文，用它参与影响计算 |
+
+**为什么用旧图。** 删除的条目不在当前图里，它的出边与"谁 depended-on 它"都必须从基线取：旧条目的
+`links`/`depends_on` 决定下游，当前图里的反向依赖决定上游。因此算法是"当前条目 + 基线版本的那一条"
+一起送进 `compute_impact`，而不是只看当前。
+
+**输出约定**
+
+- `changes` 只报条目文件（`artifacts/**/*.md`）的增删改，不解释"业务上算不算变化"。
+- 回退计算时，人读输出在首行标注 `(deleted at REV; impact uses the baseline entry)`，JSON 增加
+  `"historical": {"rev": ..., "deleted": true}`。目标已不存在时沿用既有的 `unresolved` 列表。
+
+**边界（明确不做）**
+
+- 不解析非条目文件的差异（代码改动由 `planctl` 的变更集负责，两套不要互相冒充）。
+- 不做跨仓比较、不跟随 rename：重命名会显示为删一条 + 加一条，这是可复核的诚实结果。
+- 不在没有 `.git` 的目录里猜测：无 git 时 `changes` 报配置错误（退出 2），`impact` 保持当前行为。
+
+**验收**
+
+1. 改一个条目 → `changes` 报 `modified` 且 id 正确；新增报 `added`；删除报 `deleted`。
+2. 删除条目后 `impact <该 id>` 仍能算出上游（当前条目里 depended-on 它的那些）与下游（它的旧 links）。
+3. `impact --json` 带 `historical.rev` 与 `deleted: true`；未删除时不带该字段。
+4. 非 git 目录：`changes` 退出 2；`impact` 对存在的 id 行为不变。
 
 
 ### 4. 增量收益验证（决定后续扩张方向）

@@ -9,6 +9,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
+from .baseline import diff, is_drift, load_baseline
+
 CHECKERS = ("file_exists", "file_contains", "file_not_contains", "regex_match", "command")
 
 ALLOWED_GROUPS = ("fail_to_pass", "pass_to_pass")
@@ -133,8 +135,21 @@ def _check(assertion: Assertion, project_root: Path) -> tuple[bool, str]:
 
 
 def run_verify(project_root: Path) -> dict:
-    """Execute every assertion; report per-item status and a summary."""
+    """Execute every assertion; report per-item status and a summary.
+
+    The baseline is compared *before* execution: a deleted or loosened
+    assertion can still pass its own check, so "no failures" alone cannot
+    prove the assertion set was not weakened.
+    """
     groups = load_assertions(project_root)
+    frozen = load_baseline(project_root)
+    if frozen is None:
+        baseline = {"present": False, "drift": False,
+                    "diff": {"added": [], "removed": [], "modified": []}}
+    else:
+        difference = diff(groups, frozen)
+        baseline = {"present": True, "drift": is_drift(difference), "diff": difference,
+                    "frozen_at": frozen["frozen_at"], "reason": frozen["reason"]}
     report_groups: dict[str, list[dict]] = {}
     total = 0
     failed = 0
@@ -159,4 +174,5 @@ def run_verify(project_root: Path) -> dict:
     return {
         "groups": report_groups,
         "summary": {"total": total, "passed": total - failed, "failed": failed},
+        "baseline": baseline,
     }

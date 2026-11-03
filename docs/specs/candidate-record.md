@@ -15,15 +15,13 @@ owner: human
 budget: 400
 scope:
   - src/specripple/candidates.py
-  - src/specripple/report.py
-  - src/specripple/cli.py
   - tests/test_candidates.py
 accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-602 tests/test_candidates.py
     expect: rc0
   - id: A2
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-602-a2 tests
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-602-a2 tests/test_candidates.py tests/test_cli.py
     expect: rc0
 ```
 
@@ -44,3 +42,8 @@ accept:
 
 八条回归在 `tests/test_candidates.py`，其中"再次 record 不重置决定""已消失候选计入总数而不被丢弃"
 "无记录时判 evidence-insufficient 而非 passed"三条是负向用例。
+
+**2026-11-03 归属调整**：`src/specripple/cli.py`、`src/specripple/report.py` 与 `tests/test_candidates.py`
+已移交 SPEC-603（断言基线保护）。E10 要求一个文件只有一个 owner，而这两个文件在那一轮又增加了基线
+漂移判定；按"命令面与统一报告由最近一次修改它的条目拥有"处理。本条目保留 `candidates.py`——
+状态模型本身，不再随命令面漂移。

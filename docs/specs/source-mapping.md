@@ -26,7 +26,7 @@ accept:
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601 tests/test_sources.py
     expect: rc0
   - id: A2
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601-a2 tests
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601-a2 tests/test_sources.py tests/test_index.py tests/test_detect.py
     expect: rc0
 ```
 

@@ -6,6 +6,7 @@ disappears without a decision, and a green run never reads as "covered".
 
 from pathlib import Path
 
+from specripple.baseline import write_baseline
 from specripple.candidates import (
     DEFAULT_STATE,
     coverage,
@@ -16,6 +17,7 @@ from specripple.candidates import (
     state_path,
 )
 from specripple.report import build_report
+from specripple.verify import load_assertions
 
 import pytest
 import yaml
@@ -27,7 +29,7 @@ def _entry(root: Path, folder: str, name: str, frontmatter: str, body: str = "")
     (target / name).write_text(f"---\n{frontmatter}\n---\n{body}\n", encoding="utf-8")
 
 
-def _project(root: Path, assertions: dict | None = None) -> None:
+def _project(root: Path, assertions: dict | None = None, freeze: bool = True) -> None:
     _entry(root, "spec", "REQ-001.md",
            "id: REQ-001\ntype: req\ntitle: Refund window\nstatus: active\n"
            "links:\n  - to: TASK-001\n    kind: realized-by\n")
@@ -40,6 +42,8 @@ def _project(root: Path, assertions: dict | None = None) -> None:
         "pass_to_pass": [],
     }
     (root / "assertions.yaml").write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    if freeze:
+        write_baseline(root, load_assertions(root), "2026-11-03", "fixture baseline")
 
 
 def test_record_starts_every_candidate_unconfirmed(tmp_path: Path):

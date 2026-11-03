@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "frozen_at": "2026-11-03",
+  "reason": "初始冻结：P8 引入基线保护前的断言集（29 条）",
+  "assertions": {
+    "fail_to_pass": [
+      {
+        "checker": "file_not_contains",
+        "file": "CHANGELOG.md",
+        "text": "git tag v0.2.0",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "README.md",
+        "text": "GitHub release",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/migration.md",
+        "text": "GitHub release",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/architecture.md",
+        "text": "从 release 取 zip",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/development-plan.md",
+        "text": "未推送",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "regex_match",
+        "file": "docs/roadmap.md",
+        "text": "",
+        "pattern": "无遥测声明.*已完成",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "regex_match",
+        "file": "docs/development-plan.md",
+        "text": "",
+        "pattern": "无遥测、无网络调用.*已完成",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/archive/pre-skill-product/README.md",
+        "text": "README.zh-CN.md",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/migration.md",
+        "text": "build-skill",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/migration.md",
+        "text": "dist/specripple-skill",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_not_contains",
+        "file": "docs/roadmap.md",
+        "text": "release 可下载技能包 zip",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "docs/development-plan.md",
+        "text": "~~分发副本一致性门禁",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "command",
+        "file": "",
+        "text": "",
+        "pattern": "",
+        "command": "uv run --no-sync python tools/check_archive_checksums.py",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_exists",
+        "file": "docs/archive/pre-skill-product/CHECKSUMS.sha256",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "docs/archive/pre-skill-product/README.md",
+        "text": "旧表述\"sha256 与原件一致\"停用",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      }
+    ],
+    "pass_to_pass": [
+      {
+        "checker": "command",
+        "file": "",
+        "text": "",
+        "pattern": "",
+        "command": "uv run --no-sync specripple demo",
+        "timeout": 120.0
+      },
+      {
+        "checker": "command",
+        "file": "",
+        "text": "",
+        "pattern": "",
+        "command": "uv run --no-sync pytest -q",
+        "timeout": 300.0
+      },
+      {
+        "checker": "file_exists",
+        "file": "docs/specs/windows-encoding.md",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_exists",
+        "file": "docs/specs/windows-encoding.lock.json",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_exists",
+        "file": ".specmap.json",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_exists",
+        "file": "REVIEW.md",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "regex_match",
+        "file": "CHANGELOG.md",
+        "text": "",
+        "pattern": "## v0\\.5\\.0",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "regex_match",
+        "file": "pyproject.toml",
+        "text": "",
+        "pattern": "version = \"0\\.5\\.0\"",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "README.md",
+        "text": "纯 CLI + 生命周期钩子",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "CHANGELOG.md",
+        "text": "## v0.1.1 (git tag v0.1.1)",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "docs/development-plan.md",
+        "text": "标签仍为 v0.1.0/v0.1.1",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "docs/architecture.md",
+        "text": "悬空引用 CRITICAL",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_contains",
+        "file": "README.md",
+        "text": "无遥测、无网络调用",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      },
+      {
+        "checker": "file_exists",
+        "file": "tests/fixtures/speckit-official/PROVENANCE.md",
+        "text": "",
+        "pattern": "",
+        "command": "",
+        "timeout": 120.0
+      }
+    ]
+  }
+}

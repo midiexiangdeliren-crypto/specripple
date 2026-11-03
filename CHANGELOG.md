@@ -346,6 +346,31 @@ an artifact was covered), storing a timeline (that is the VCS's job), and
 writing decisions into the rebuildable `.specmap.json`. Eight regressions in
 `tests/test_candidates.py`; suite: 285 passed.
 
+### The assertion set itself is now frozen, not just executed (2026-11-03)
+
+`verify` answered "is anything failing". It could not answer "did someone delete
+or loosen an assertion", because it always judged the current file. The set is
+now frozen in `.specmap/assertions-baseline.json` (committed), and `verify`
+compares before it executes:
+
+    added      a new assertion -- printed, not blocking
+    removed    frozen but gone -- blocking, exit 1
+    modified   same target, different content/checker (a loosening) -- blocking,
+               printed as `file_contains … -> file_exists …`
+
+Identity is the normalised field tuple, not the line number: reordering is not a
+change. The only way past a removal or modification is to say why:
+`verify --freeze-baseline --reason "…"`, which rewrites the baseline and stores
+the reason. A missing baseline does not fail the run (existing projects keep
+working) but prints that `pass_to_pass` is unprotected, and `report` calls that
+`evidence-insufficient`. A corrupt baseline is a configuration error (exit 2),
+never silently "no baseline" -- corruption is what tampering looks like.
+
+Not done: judging whether an assertion is strong enough (the tool cannot know),
+hashing the files the assertions point at (that is what running them is for),
+and rewriting the baseline from CI (every widening should be a human commit).
+Seven regressions in `tests/test_baseline.py`.
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`
