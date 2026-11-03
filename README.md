@@ -52,12 +52,22 @@ python planctl/planctl.py install-hooks   # 挂进 .codebuddy / .workbuddy 的�
 
 ## 确定性核心
 
-- `specripple index` — 解析 `artifacts/**/*.md`（YAML frontmatter：id / type / status / depends_on / links），校验，重建 `index.json`。
-- `specripple impact <ID>` — 显式 links 出边加反向 `depends_on` 的 BFS 闭包，输出证据链。结果是候选集，不是结论。
-- `specripple detect` — 零 token 规则层 D1–D6（悬空引用、重复 id、状态机、结构、残留标记、术语），`--fail-on <级别>` 作完成门禁。理解 Spec Kit 官方标记（`**Acceptance Scenarios**:`、`[NEEDS CLARIFICATION: ...]`）。
+- `specripple index` — 解析 `artifacts/**/*.md`（YAML frontmatter：id / type / status / depends_on / links / sources），校验，重建 `index.json`。
+- `specripple impact <ID>` — 显式 links 出边加反向 `depends_on` 的 BFS 闭包，输出证据链；条目声明了 `sources` 时，再列出受影响条目声明的代码/测试文件路径与"谁声明的"。结果是候选集，不是结论。
+- `specripple detect` — 零 token 规则层 D1–D8（悬空引用、重复 id、状态机、结构、残留标记、术语，以及 D7 声明来源不存在 / D8 来源逃出仓库根），`--fail-on <级别>` 作完成门禁。理解 Spec Kit 官方标记（`**Acceptance Scenarios**:`、`[NEEDS CLARIFICATION: ...]`）。
 - `specripple verify` — 按 `assertions.yaml` 执行 file_exists / file_contains / file_not_contains / regex_match / command 五种检查器；任何失败非零退出；配置严格校验。
 - `specripple import-speckit <src>` — Spec Kit spec/plan/tasks/constitution 转条目仓库（黄金快照保护；`##`/`###`/`####` 级验收标题与官方加粗标签都归一化并归属正确故事）。
 - `specripple demo` — 带真代码的端到端示例（复制到临时目录运行，不碰你的仓库）。
+
+`sources` 是可选声明字段，写仓库根相对路径：
+
+```yaml
+sources:
+  - src/refund.py
+  - tests/test_refund.py
+```
+
+它只声明"这个条目的真值落在这几个文件"，工具不会据此推断"谁实现了谁"；`impact` 用它把影响集落成文件清单，并在每个文件后面标出声明它的条目。路径逃出仓库根（绝对路径、盘符、`~`、`..`）报 D8（HIGH），文件不存在报 D7（MEDIUM）。没写 `sources` 的仓库行为不变。
 
 退出码统一：0 成功 / 1 检查未过 / 2 配置错误。
 

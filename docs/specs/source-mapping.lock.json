@@ -1,0 +1,48 @@
+{
+  "doc": "docs/specs/source-mapping.md",
+  "frozen_at": "2026-11-03T11:08:17",
+  "items": {
+    "SPEC-601": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601 tests/test_sources.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-601-a2 tests",
+          "expect": "rc0",
+          "id": "A2"
+        }
+      ],
+      "accept_digest": "sha256:ab3a19bba0044604",
+      "body_digest": "sha256:45c2f109ab9d738a",
+      "owner": "human",
+      "scope": [
+        "src/specripple/models.py",
+        "src/specripple/detect.py",
+        "src/specripple/impact.py",
+        "src/specripple/index_build.py",
+        "src/specripple/cli.py",
+        "tests/test_sources.py"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "source-mapping",
+  "version": 1,
+  "witnesses": {
+    "SPEC-601": {
+      "tests/test_cli.py": "sha256:ffce5c58b175df7d",
+      "tests/test_demo.py": "sha256:773be6d40c9b7456",
+      "tests/test_detect.py": "sha256:5af44c90f53fc54c",
+      "tests/test_impact.py": "sha256:6b1f062a1aff3b59",
+      "tests/test_index.py": "sha256:c095c9ab6fa7febf",
+      "tests/test_release_state.py": "sha256:99d607aad3c3801d",
+      "tests/test_repo.py": "sha256:144719f82fafb808",
+      "tests/test_speckit_import.py": "sha256:d53fe1421eb04457",
+      "tests/test_verify.py": "sha256:a6b59122b67f28fc"
+    }
+  }
+}

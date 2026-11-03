@@ -8,6 +8,11 @@
 
 ## 已完成
 
+- **P6 最小来源映射（11-03）**：条目可声明 `sources`（仓库根相对路径），`impact` 的 JSON 增加每节点
+  `sources` 与顶层 `files`（`{path, via}`，root + impacts 并集），人读输出追加 `files (n)`；`index.json`
+  的 entry 载荷同步带 `sources`。两条诊断只作用于显式声明：D7 `SOURCE_MISSING`（MEDIUM，路径过期）、
+  D8 `SOURCE_OUT_OF_ROOT`（HIGH，绝对路径/盘符/`~`/`..`，拒绝解析而非规范化）。设计见本文 §3.1，
+  规格 SPEC-601，八条回归在 `tests/test_sources.py`；全仓 277 passed。仍不做：反向推断、glob、接进 verify。
 - **P5 accepted 证据门（11-01）**：`review` 原子写 `.planctl-hook/evidence.json`，`check --level l2
   --require-accepted` 校验证据对当前 specs 与 active scope 代码仍新鲜、无 error、全部 active verified；
   缺证据/坏文件/过期/未冻结/未验证均报 E19，且 E19 不进 baseline。默认关闭，无 specs no-op；
@@ -89,6 +94,61 @@
 5. 统一报告：覆盖情况 + 未解决冲突 + 测试结果 + 整体结论，区分"通过"与"证据不足"。
 
 验收标准：在 specripple 自身迭代中使用；一个真实仓库的关键工作流全程三态可追溯。
+
+#### 3.1 来源映射（第 2 条，2026-11-03 实施）
+
+**问题。** `impact` 现在只回答"哪些条目受影响"，不回答"要动哪些文件"。使用者拿到 `[REQ-003] depth 2 via ...`
+之后仍要自己去找代码，于是"影响集"退回成人名表，而不是可执行的候选清单。第 2 条承诺的是
+**impact 输出文件路径与证据**——证据指"这个文件是被哪些条目声明为来源的"，而不是模型的推测。
+
+**Schema（可选字段，缺省 = 无来源声明，行为不变）。**
+
+```yaml
+sources:
+  - src/humanize/duration.py
+  - tests/test_duration.py
+```
+
+规则：仓库根相对路径、正斜杠；同一文件重复声明去重；不接受绝对路径、`~`、盘符与任何 `..` 段。
+字段是**声明**，不是发现：不做启发式匹配，不改 `depends_on` / `links` 的语义。
+
+**诊断（两条新规则，都只作用于显式声明）**
+
+| 规则 | 严重度 | 触发 |
+| --- | --- | --- |
+| D7 `SOURCE_MISSING` | MEDIUM | 声明的来源文件不存在（条目可能已经过期，或路径写错） |
+| D8 `SOURCE_OUT_OF_ROOT` | HIGH | 绝对路径、盘符、`~` 或含 `..`，即声明逃出仓库根 |
+
+为什么 D8 比 D7 更重：D7 是"文档过期"，人可以补；D8 是"影响集指向仓库外的文件"，`impact` 的输出会
+不再可复核，且在不同机器上指向不同内容。
+
+**输出**
+
+`impact` 的 JSON 增加两处：
+
+- 每个 impact 节点带 `sources`（该条目声明的文件）；
+- 顶层 `files`：`[{"path": ..., "via": [条目 id...]}]`，按路径排序。范围是 **root 与全部 impact 节点**
+  的 `sources` 并集——改动一个条目，通常也要动它自己声明的文件。`via` 就是"证据"：谁把它带进来的。
+
+人读输出在后追一段 `files (n)`，每个文件后面跟声明它的条目。没有 `sources` 时两处都为空，
+不打印该段（旧仓库的输出保持原样）。
+
+`index.json` 的 entry 载荷增加 `sources` 键（缺省空列表），使派生索引与解析结果一致。
+
+**边界（明确不做）**
+
+- 不做"代码 → 条目"的反向推断：文件存在不等于它实现了该条目，工具不替人下结论。
+- 不做 glob：`src/**/*.py` 这类声明会让"文件列表"变成一次检索结果，`via` 的证据强度随之消失。
+- 不把 `sources` 接进 `verify`：断言仍只认 `assertions.yaml` 与规格条目，来源映射只影响影响集。
+
+**验收**
+
+1. 声明了 `sources` 的条目，`impact --json` 的 `files[].via` 含该条目；未声明的条目出现但 `sources` 为空。
+2. 同一文件被两个条目声明时，`files` 里只出现一次，`via` 有两个 id，顺序稳定。
+3. `..` / 绝对路径 → D8 HIGH；不存在的路径 → D7 MEDIUM；两者都不影响其他条目的解析。
+4. 没有 `sources` 的项目：`impact` 的人读与 JSON 输出与加字段前一致（只是不打印 `files` 段），
+   `detect` 不新增任何 finding；`index.json` 仅多出空 `sources` 键，这是唯一可见差异。
+
 
 ### 4. 增量收益验证（决定后续扩张方向）
 

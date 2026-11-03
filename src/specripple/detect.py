@@ -49,6 +49,23 @@ def _acceptance_regions(body: str) -> list[str]:
     return regions
 
 
+def _source_escapes_root(source: str) -> bool:
+    """True when a declared source is not a plain path inside the repository.
+
+    Absolute paths, drive letters, `~`, and any `..` segment all make the
+    impact list point somewhere the reader cannot verify, so they are refused
+    outright rather than resolved.
+    """
+    text = source.strip().replace("\\", "/")
+    if not text or text.startswith("~"):
+        return True
+    if text.startswith("/"):
+        return True
+    if re.match(r"^[A-Za-z]:", text):
+        return True
+    return ".." in text.split("/")
+
+
 def detect(entries: list[Entry], project_root: Path) -> list[dict]:
     """Run the v0 rule set and return findings sorted by severity.
 
@@ -56,7 +73,9 @@ def detect(entries: list[Entry], project_root: Path) -> list[dict]:
     D3 done entry depending on unfinished upstream (HIGH), D4 active req
     without an Acceptance region containing Given/When/Then (MEDIUM), D5
     unresolved residue markers (HIGH), D6 bold terms missing from
-    glossary.md (LOW, only when glossary.md exists).
+    glossary.md (LOW, only when glossary.md exists), D7 declared source
+    missing (MEDIUM), D8 declared source outside the repository (HIGH).
+    D7/D8 only fire on sources an entry actually declares.
     """
     findings: list[dict] = []
     by_id: dict[str, list[Entry]] = {}
@@ -179,6 +198,31 @@ def detect(entries: list[Entry], project_root: Path) -> list[dict]:
                             entry.path.as_posix(),
                         )
                     )
+
+    # D7/D8 declared sources: stale paths, and paths that leave the repository
+    for entry in entries:
+        for source in entry.sources:
+            if _source_escapes_root(source):
+                findings.append(
+                    _finding(
+                        "D8",
+                        "HIGH",
+                        f"{entry.id} declares source {source!r}, which is not a repository-relative path",
+                        entry.id,
+                        entry.path.as_posix(),
+                    )
+                )
+                continue
+            if not (project_root / source).is_file():
+                findings.append(
+                    _finding(
+                        "D7",
+                        "MEDIUM",
+                        f"{entry.id} declares source {source!r}, which does not exist",
+                        entry.id,
+                        entry.path.as_posix(),
+                    )
+                )
 
     return sorted(
         findings,

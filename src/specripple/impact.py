@@ -51,4 +51,19 @@ def compute_impact(entries: list[Entry], root_id: str) -> dict:
         (node for node in visited.values() if node["id"] != root_id),
         key=lambda node: node["id"],
     )
-    return {"root": root_id, "impacts": impacts, "unresolved": sorted(unresolved)}
+    for node in visited.values():
+        entry = by_id[node["id"]]
+        node["sources"] = list(entry.sources)
+    # Files are a *union with provenance*: one path can be claimed by several
+    # artifacts, and the claim is the evidence. Root is included because
+    # changing an artifact usually means touching what it governs.
+    files: dict[str, list[str]] = {}
+    for node_id in [root_id] + [node["id"] for node in impacts]:
+        for source in by_id[node_id].sources:
+            files.setdefault(source, []).append(node_id)
+    return {
+        "root": root_id,
+        "impacts": impacts,
+        "files": [{"path": path, "via": files[path]} for path in sorted(files)],
+        "unresolved": sorted(unresolved),
+    }

@@ -35,6 +35,7 @@ def build_index(entries: list[Entry]) -> dict:
             "title": entry.title,
             "status": entry.status.value,
             "path": entry.path.as_posix(),
+            "sources": list(entry.sources),
             "summary": _summary(entry.body),
         }
         for entry in ordered

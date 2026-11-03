@@ -294,6 +294,32 @@ only. Per-entry `accept[].timeout` is not implemented — it would change the
 spec schema and the freeze semantics together. One regression. Suite: 269
 green.
 
+### Declared sources turn an impact set into a file list (2026-11-03)
+
+`impact` answered "which artifacts are affected" but not "which files do I
+touch", so the candidate set still had to be translated by hand. Entries may now
+declare the code and tests they govern:
+
+```yaml
+sources:
+  - src/refund.py
+  - tests/test_refund.py
+```
+
+`impact --json` gains per-node `sources` and a top-level `files` list of
+`{path, via}` — `via` names the artifacts that claimed the file, and the root
+item is included because changing an item usually touches what it governs. The
+human output appends a `files (n)` block. Two diagnostics cover the failure
+modes of a declaration: D7 `SOURCE_MISSING` (MEDIUM, the path is stale) and D8
+`SOURCE_OUT_OF_ROOT` (HIGH, absolute/drive/`~`/`..`, refused rather than
+resolved — an impact list that points outside the repository is not reviewable).
+
+This is a declaration, not a discovery: nothing infers that a file implements an
+entry, globs are not accepted (a glob turns the file list into a search result
+and the evidence disappears), and `sources` does not feed `verify`. Projects
+without the field behave as before; `index.json` gains an empty `sources` key.
+Eight regressions in `tests/test_sources.py`.
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`

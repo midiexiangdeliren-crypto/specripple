@@ -55,6 +55,11 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 
 > **2026-10-30**：验收条款已满足。`docs/plans/` 下的三条任务完成了一次完整周期，
 > 判决见 `CHANGELOG.md` v0.5.0 的「First plan → spec → code → evidence loop」一节。
+>
+> **2026-11-03 进展**：第 2 条（最小来源映射）已实施——条目用 `sources` 声明治理的代码/测试文件，
+> `impact` 输出文件清单与"谁声明了它"的证据，D7/D8 覆盖路径过期与逃出仓库根（SPEC-601，
+> `docs/development-plan.md` §3.1）。第 3–5 条（三态落盘、PASS_TO_PASS 基线、统一报告）仍未做：
+> 现有 `verify` 的 FAIL_TO_PASS/PASS_TO_PASS 是断言级，不是跨变更的基线比对。
 
 ## 收益验证实验（扩张的门槛）
 

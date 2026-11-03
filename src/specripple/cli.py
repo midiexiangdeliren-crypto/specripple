@@ -72,6 +72,11 @@ def impact(
         for edge, nxt in zip(node["edges"], node["path"][1:]):
             segments.append(f"--{edge}--> {nxt}")
         typer.echo(f"  [{node['id']}] depth {node['depth']} via " + " ".join(segments))
+    if result["files"]:
+        typer.echo(f"  files ({len(result['files'])}):")
+        width = min(max(len(item["path"]) for item in result["files"]), 48)
+        for item in result["files"]:
+            typer.echo(f"    {item['path'].ljust(width)}  {', '.join(item['via'])}")
     for ref in result["unresolved"]:
         typer.secho(f"  [unresolved] {ref}", fg=typer.colors.YELLOW)
 
