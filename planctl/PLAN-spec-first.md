@@ -603,4 +603,419 @@ C7 是 E14 的补丁：只比「spec 与 lock 是否一致」有个自洽漏洞�
    一个改动文件继承"允许文件"的 scope，条件是**改动前**两者已逐字节相同（是既有副本，不是把
    别人的文件覆盖成被允许的样子）且**改动后**仍然相同。
 
+---
+
+## 17 完成度复核与 P3.1 正确性补强（2026-10-31，设计先行）
+
+### 17.1 复核结论：主体已做，不等于全部做完
+
+P1–P3 的解析、绑定、证据、冻结、变更分类、diff 门禁、`delta`、`expand`、`review` 均有实际实现与测试，
+不是只有文档的桩。但对照本方案与仓库主开发计划，仍有四类未闭环事项：
+
+| 类别 | 复核结果 | 本轮是否处理 |
+| --- | --- | --- |
+| 已承诺规则的正确性 | E9 未校验块内 `id`；E11 把"区间相交"误当"范围被覆盖"；未跟踪文件不进入 change set；`check --native-tests` 已注册但未接到执行器 | **处理**，见 §17.2 |
+| 主 `specripple` 开发计划 | 最小来源映射、候选三态落盘、PASS_TO_PASS 基线与统一报告仍未完整落地 | 不在本轮扩张，避免同时改两套产品 |
+| P4 与收益验证 | 远端已完成 24 次主 pilot；本地追加 16 次反馈配对 probe。两轮都撞天花板：C 组首轮全过，G/R 单点修复均 8/8 | **已复核并补一项**，结论见 `experiment5/results/` |
+| 新语义与维护者决策 | `accepted` 持久状态、白名单 runner、L0 事务编辑、LICENSE 都没有足够明确或已批准的契约 | 不在本轮擅自补语义 |
+
+另有几项应保留为已知边界，而不是写成"已证明"：E16 当前发现的是"未变更条目现在失败"，并未做任务前/后的
+回归对照；E13 的 literal 命中只是命令文本证据，不等于实际 I/O；E17 仍只覆盖已跟踪 Python 文件的既有公共
+函数/类；无 specs 的 v1 兼容目前有 guard 与 smoke test，没有 v1 golden 字节级对比。
+
+### 17.2 本轮四项契约
+
+1. **E9：标题不是块内字段的替代品。** Markdown 标题继续提供索引键与显示位置，但 fenced block 必须显式
+   写出 `id`，且必须与标题一致。缺失或不匹配均为 E9 error；不改变 lock 格式与既有条目索引方式。
+2. **E11：授权的是范围包含，不是任意相交。** 一个 hunk 只有在其整个新侧行区间落入某个允许 scope 区间时
+   才可通过；从允许函数跨入相邻未授权函数的同一 hunk 必须报错。文件级 scope 仍覆盖整文件。
+   这里刻意采用保守判定：不把一个跨界 hunk 拆成语义上"可能安全"的几段。
+3. **change set：未跟踪不等于不存在。** 在仓库根的 `git diff <since>` 之外，用
+   `git ls-files --others --exclude-standard -z` 纳入未跟踪文件。它们与 tracked 新增文件一样进入 E11/E15/E18；
+   ignored 文件不纳入，文档/生成报告仍按既有 `is_code_path` 规则排除。文本文件以全文作为一个 added hunk，
+   空文件与二进制文件也保留文件级变化，不能因为 ΔLOC=0 就从 E11/E15 消失。枚举或读取失败时 `git_ok=False`，
+   明确报告"未评估"，不得拿 tracked 部分结果冒充完整通过。`git_delta_loc` 复用同一 change-set 口径。
+   本轮不扩展 E17 对 added 文件的既有跳过规则。
+4. **E16：接通已有 CLI 参数。** `check --level l3 --native-tests <cmd>` 必须把命令传到现有
+   `check_tree → check → check_evidence` 路径；失败产生 E16 与非零退出。默认空命令、L2 不执行测试的行为不变，
+   不猜测或自动发现项目测试命令。
+
+### 17.3 兼容边界与验收
+
+- 无 `docs/specs/` 时，`check_change_set` 仍在任何新增 git 枚举之前返回，L0 路径与默认钩子行为不变。
+- 不新增命令、配置字段、依赖或 lock schema；不改 `accept` 执行方式，不引入 accepted 门。
+- 必测反例：跨 scope hunk ⇒ E11；有 exec 时新增未授权未跟踪代码 ⇒ E11；无 exec 时新增未跟踪代码 ⇒ E15；
+  ignored/纯文档新增不误报；块内缺 `id` 或标题不匹配 ⇒ E9；CLI 原生测试失败 ⇒ E16。
+- 必测正例：完全位于 scope 内的 hunk 仍通过；文件级 scope 授权的未跟踪新增可通过；未传 `--native-tests`
+  不执行额外命令；无 specs 项目仍无 E9–E18 finding。
+- `planctl/planctl.py` 与 `tools/planctl.py` 继续逐字节一致。实现完成后运行 planctl 定向测试、全量 pytest、
+  镜像一致性检查与自举只读检查；测试环境的临时目录保护不能被当作产品失败，也不能靠删除旧目录绕过。
+
+### 17.4 实现记录（2026-10-31）
+
+| 位置 | 内容 |
+| --- | --- |
+| `SpecItem.declared_id` + `check_specs` | E9 要求 fenced block 显式写 `id`，并校验它与 `##` 标题一致；`id` 索引键不变 |
+| `_span_covered` | 从"区间相交"改为"整个 hunk 被某个允许区间包含"；E11 与 E17 共用这条判定 |
+| `_untracked_changes` / `collect_changes` | `git ls-files --others --exclude-standard -z` 纳入未跟踪文件；文本按 added hunk、空文件保留零行 hunk、二进制保留文件级变化；枚举/读取失败返回不完整证据 |
+| `git_delta_loc` | 直接复用 change set 口径，不再维护第二套 `git diff --numstat` 统计 |
+| `check_tree` / `cmd_check` | 接通 `--native-tests`；默认空命令、L2 不执行进程的语义不变 |
+| `tests/test_spec.py` / `test_change.py` / `test_evidence.py` | 新增 10 个回归：E9 缺 id/不一致、跨边界 hunk、未跟踪代码 E11/E15、空文件、二进制、ignored/散文、文件级授权、CLI E16 |
+
+验证结果：
+
+- 改实现前，7 个负向用例在旧代码上 **7 failed**；修复后连同 3 个正向用例 **10 passed**。
+- 合并远端时全仓测试 **248 passed**（本地 10 个回归与远端的计划层/发布测试共存）；加入 P5 的 8 个
+  回归、Hook 接入的 4 个回归与 runner 的 5 个回归后为 **265 passed**，`planctl/tests` **166 tests** 全绿。
+- `python planctl/inject_drift.py` → **5/5**；`python planctl/inject_scope.py` → **8/8**。
+- `spec-check` 对现有 **7 条 active 规格**为 **0 error / 0 warning**；`tools/planctl.py` 与源文件逐字节一致。
+- `experiment5` 主 pilot + 5B 反馈 probe 的冻结输入与结果均已复核：`freeze5` 40 files、`freeze5b` 40 files。
+
+诚实边界：本轮没有新增或冻结 human-owned 规格条目，所以对这份工作树跑自举 `check --level l2` 仍会红：
+E15（没有 exec 条目）、E11（改动文件未被本轮授权）、E17（`check_tree` 新增可选参数）与 E18（ΔLOC
+超过无授权时的 40 行下限）。这是门禁在按设计工作，不是测试失败——可选参数向后兼容，但 E17 只认签名
+文本，不替人判断兼容性。要让自举转绿，需由人把这些行为写进带 accept 的规格条目、给出对应 budget 并
+重新 `freeze`，不能由实现者给自己补断言。
+
+### 17.5 评测结论与后续优先级
+
+`experiment5` 的 24 次主 pilot 与 16 次 5B 反馈 probe 都撞了天花板：
+
+- 主 pilot：C 组 8/8 首轮全过，门禁反馈从未触发；C 仅比 B 多 1 条断言，不能归因于反馈。
+- 5B：单点隐藏失败下，generic 与 gate-report 均修复 **8/8**，假完成与回归均为 0；报告可能降低
+  定位时间（中位 116s vs 142s），但 n=2，不能作为稳定效应。
+
+因此不再扩大"单点注入 + 一句反馈"的同一设计。若继续评测，先做 **多故障/难以定位** 的难度校准；
+若目标是产品收益，则应转向更强制约（`evidence.json + accepted` 持久门、白名单 runner、L0 事务编辑），
+因为强模型 + 小任务下反馈提示的边际价值目前测不出来。任何方向都需要新契约与新预注册，不能把本轮
+结果包装成"反馈已证明有效"。
+
+---
+
+## 18 P5：把 review 证据变成可消费的 accepted 门（2026-11-01，设计先行）
+
+### 18.1 问题
+
+`review` 已经能把验收结果写进 `REVIEW.md`，但证据只存在于本次进程与报告中：
+Stop 钩子、pre-commit 或 CI 的下一次运行无法回答"这份报告是否对当前代码仍然成立"。
+于是"agent 说跑过了"仍然只能靠人相信，或者每个入口都重新跑一遍 L3。
+
+这一轮只补一个**可机械判定的消费端**，不改变 `review` 执行 accept 的方式，也不引入新的
+人工批准状态。
+
+### 18.2 `accepted` 的精确定义
+
+> 对启用 `docs/specs/` 的项目，`accepted` 表示：最近一次 `review` 生成的证据，对**当前规格**
+> 与**当前 scope 内代码**仍然新鲜，记录时没有 error，且每条 active 条目都是 `verified`；
+> 同时每条 active 条目都有 frozen lock，变更集检查实际执行过。
+
+逐条判据：
+
+1. `.planctl-hook/evidence.json` 存在、是 v1、由 `review` 写出；
+2. 当前 `docs/specs/**`（含 `.lock.json`）的摘要等于证据中的 `spec_digest`；
+3. 所有 active 条目 scope 指向的文件内容摘要等于 `scope_digest`；
+4. 证据记录时 `errors` 为空，且 `change_set.git_ok` 与 `frozen` 都为真；
+5. 当前每条 active 条目在证据里存在，`state == "verified"`、`frozen_state == "frozen"`；
+6. 至少有 1 条 active 条目；
+7. 证据里若记录 `native_tests`，其 `ok` 必须为真。
+
+`accepted` **不是**"人类已签字"，也**不是**防伪造：agent 仍可自己运行 `review`、自己写
+`evidence.json`。它只把"完成声明"从一句自然语言变成一份可复核、会因代码或规格变化而自动失效的
+证据。真正的人类批准仍是 `freeze` 与规格评审，二者都不在本轮改变。
+
+### 18.3 规则与接口
+
+新增 **E19**（error，永不进基线）：accepted 证据缺失、损坏、过期，或未满足 §18.2。
+它不是一条新的人类规则，而是"完成声明没有证据"的机械事实。
+
+新增开关：
+
+```bash
+planctl check --level l2 --require-accepted   # 钩子/CI 可消费；不执行 accept
+planctl review --native-tests "pytest -q"     # 生成证据
+```
+
+- 默认关闭，`check` 的行为与 v1、与当前 L2 完全一致。
+- 无 `docs/specs/` 时开关是 no-op，不产生 E19。
+- `review` 无论成功失败都写证据；失败时 `accepted=false`，供人看原因，但不会变成通过的证据。
+- 写文件用同目录临时文件 + `os.replace`，避免中断留下半个 JSON。
+- `.planctl-hook/evidence.json` 是本地状态，不提交；`review` 会确保它被本地 `.gitignore` 排除。
+
+### 18.4 证据格式（v1）
+
+```json
+{
+  "version": 1,
+  "kind": "planctl-evidence",
+  "generated_at": "2026-11-01T12:00:00",
+  "git_head": "…",
+  "spec_digest": "sha256:…",
+  "scope_digest": "sha256:…",
+  "diff_digest": "sha256:…",
+  "change_set": {"git_ok": true, "frozen": true, "exec_items": ["REQ-001"]},
+  "items": {
+    "REQ-001": {"state": "verified", "frozen_state": "frozen", "reason": ""}
+  },
+  "errors": [],
+  "findings": [],
+  "numbers": {},
+  "native_tests": {"cmd": "pytest -q", "rc": 0, "ok": true},
+  "accepted": true,
+  "reason": ""
+}
+```
+
+- `spec_digest`：`docs/specs` 下全部文件按相对路径 + 内容排序摘要。
+- `scope_digest`：所有 active scope 文件按相对路径 + 当前内容摘要；文件缺失写成 `MISSING`。
+- `diff_digest`：本次 review 的 change set 摘要，仅用于审计与人工比对，不作为新鲜度判据。
+  原因是 review 常在提交前执行，提交后 diff 变空不应让同一份代码失效。
+- 证据里只保存条目级状态与计数，不保存完整命令输出；完整表仍在 `REVIEW.md`。
+
+### 18.5 兼容与验收
+
+- 无 specs：`check --require-accepted` 直接返回，不读证据、不产生 E19。
+- 默认：`check` / hook / v1 行为逐字节不变；`review` 新增的只是一个本地文件，不改退出码。
+- 必测：缺证据、损坏 JSON、过期 spec、过期 scope 代码、存在 error、unverified、缺 lock、
+  无 active 条目 ⇒ E19；新鲜全绿证据 ⇒ 通过。
+- 必测：`review` 失败仍写 `accepted=false`；提交后 diff 为空但代码未变 ⇒ 仍 accepted；
+  修改 scope 内代码后再 check ⇒ 过期。
+- E19 不进入 baseline；`FIX_HINTS` 必须明确"重新 review，不要手写 evidence.json"。
+- 不实现：证据签名、可信执行、自动在 hook 里跑 L3、自动批准、白名单 runner。这些都需要独立契约；
+  本轮的 accepted 只解决"证据是否对当前代码仍成立"。
+
+### 18.6 实现记录（2026-11-01）
+
+| 位置 | 内容 |
+| --- | --- |
+| `spec_content_digest` / `scope_content_digest` | 规格与 lock 全量摘要、所有 active scope 文件内容摘要；不依赖本次 git diff |
+| `evidence_document` / `write_evidence` | `review` 原子写 `.planctl-hook/evidence.json`（v1），记录条目状态、errors、change-set、原生测试与四个数字 |
+| `accepted_problems` / `check_accepted` | E19：缺文件、坏 JSON、spec/scope 过期、change set 未评估、未冻结、有 error、active 未 verified、native 失败 |
+| `NO_BASELINE_CODES` / `FIX_HINTS` | E19 永不进 baseline；提示重新 `review`，禁止手写 evidence |
+| `check --require-accepted` | L2/L3 可消费证据，不执行 accept；默认关闭，无 specs 时 no-op |
+| `cmd_review` | 无论成功失败都写证据；`--json` 同时输出 accepted 与 reason |
+
+验证：
+
+- 新增 8 个回归：新鲜 accepted、提交后仍有效、缺证据、spec/scope 过期、失败 review、
+  未冻结/坏 JSON、v1 no-op、E19 不可基线化。
+- 加 Hook 接入后全仓 **260 passed**；加白名单 runner 后 **265 passed**；`planctl/tests` 166 tests；`spec-check` 7 active、0 error；镜像逐字节一致。
+- 仍未做：证据签名/可信执行、自动在 Hook 里跑 L3、自动批准、白名单 runner、L0 事务编辑。
+
+---
+
+## 19 P5.1：把 accepted 接到 Stop 钩子（2026-11-01，设计先行）
+
+### 19.1 目标与不变量
+
+让装好钩子的仓库能在每轮结束时消费 `accepted` 证据，而不是只把 `--require-accepted` 留给 CI。
+仍然遵守两条原有约束：
+
+1. **钩子不跑 L3**：只读 `.planctl-hook/evidence.json`，不执行 accept；
+2. **默认不变**：未显式开启时，钩子行为与现有 L2 完全一致。
+
+### 19.2 配置
+
+本地状态文件：
+
+```text
+.planctl-hook/config.json
+{"version": 1, "require_accepted": true}
+```
+
+- `install-hooks --require-accepted` 写入；不带该参数重新安装写 `false`（显式关闭）。
+- `hook` 每次启动读取；文件缺失/损坏/未知版本时按 `false` 处理，并向 stderr 报一行诊断，
+  不把损坏的配置当成通过证据。
+- `config.json` 与 `evidence.json` 一样是本地状态，不提交；安装/`review` 都会确保它在
+  `.planctl-hook/.gitignore` 中。
+
+### 19.3 安装时的安全闸
+
+`install-hooks --require-accepted` 在写任何设置前先调用 `accepted_problems(root)`：
+
+- 有 `docs/specs/` 且证据不新鲜/不完整 ⇒ **拒绝安装，rc=2**，提示先运行 `planctl review`；
+- 无 `docs/specs/` ⇒ 允许安装，但配置在无 specs 项目里是 no-op；
+- 普通 `install-hooks`（未开启）不检查证据，保持旧行为。
+
+拒绝安装的理由：钩子首跑在 baseline 缺失时会先建基线，若此时带着 E19，会出现"第一次放行、
+第二次才拦"的瞬时漏洞；在安装入口挡住比在 hook 里特判更清楚。
+
+### 19.4 钩子判定
+
+`hook` 读取配置后把 `require_accepted` 传给现有 `check_tree`。E19 与 E12/E14/E16 一样永不进基线，
+所以证据过期会作为 fresh finding 阻断；失败次数上限、去重、心跳与 OPEN.md 语义不变。
+
+### 19.5 验收
+
+- 未开启：`config` 不存在或为 false，现有 hook 测试逐字节/行为不变。
+- 开启且证据新鲜：hook 放行。
+- 开启但证据缺失/过期：安装被拒；若安装后证据被删或代码被改，hook 返回 deny，reason 含 E19。
+- 配置损坏：不崩、不误判为 accepted，按关闭处理并在 stderr 说明。
+- `--uninstall` 移除 hook 配置；不删除 `docs/specs` / lock / 证据文件。
+
+### 19.6 实现记录（2026-11-01）
+
+| 位置 | 内容 |
+| --- | --- |
+| `hook_config` / `save_hook_config` | 读写 `.planctl-hook/config.json`（v1）；坏文件按关闭处理并把诊断送 stderr |
+| `cmd_install_hooks --require-accepted` | 写任何设置前先 `accepted_problems`；证据未就绪返回 2，不安装一个立即阻断的钩子 |
+| `_hook_decide` / `cmd_hook` | 读取配置并把 `require_accepted` 传给现有 L2；E19 的 fresh/baseline 语义不变 |
+| `.planctl-hook/.gitignore` | 同时排除 `evidence.json` 与 `config.json`；卸载删除配置，不删证据 |
+| `tests/test_evidence.py` | 4 个新回归：未就绪拒绝安装、新鲜证据放行、改 scoped 代码后 E19 阻断、坏配置关闭、卸载清理 |
+
+验证：新增 4 个回归；全仓 **260 passed**，`planctl/tests` **161 tests**；镜像一致。
+
+---
+
+## 20 P5.2：accept 白名单 runner（2026-11-01，设计先行）
+
+### 20.1 问题
+
+当前 `run_accept` 用 `shell=True` 执行规格中的任意字符串。它能跑 `pytest`、`python -m`、`npm test`，
+也能跑 `curl | sh`、`rm -rf`、`bash -c ...`；accept 是唯一一个由规格驱动、会启动外部进程的入口，
+不能把“零依赖、机械可判”建立在一个任意 shell 上。
+
+### 20.2 契约
+
+默认执行器改为 **whitelist**：
+
+1. 用 `shlex` 拆成 argv（Windows 保留反斜杠，去掉包裹引号）；
+2. 拒绝空命令、shell 拼接 token（`&&`、`||`、`;`、`|`、`&`、`<`、`>`）；
+3. 只允许 basename 在以下集合中的可执行文件：
+   `python` / `python3` / `py` / `pytest` / `py.test` / `uv` / `npm` / `npx` / `pnpm` /
+   `yarn` / `node` / `cargo` / `go` / `make` / `tox` / `hatch` / `poetry` / `ruff` / `mypy`；
+4. 用 `subprocess.run(argv, shell=False)` 执行；
+5. 被拒绝的命令不启动进程，返回 `rc=126`，输出说明原因；现有 L3 把它记为 failed/E12。
+
+兼容开关：
+
+```bash
+planctl check --level l3 --accept-runner shell
+planctl review --accept-runner shell
+planctl freeze --accept-runner shell
+```
+
+`shell` 模式保留旧的 `shell=True` 语义，仅供确实需要自定义命令的项目显式选择；默认绝不使用。
+无 `docs/specs/` 的项目不执行 accept，行为不变。
+
+### 20.3 诚实边界
+
+白名单限制的是**可执行文件与 shell 拼接**，不是沙箱：
+
+- `python -c "..."/`npm run ...`/`uv run ...` 仍可执行项目代码；
+- `PATH` 中伪装成 `python` 的二进制仍会被允许；
+- 环境变量、网络、文件系统都没有隔离。
+
+它降低“规格里手滑写了危险命令”的概率，不能防恶意 agent。真正的隔离需要容器/命名空间，
+不在本轮。
+
+### 20.4 验收
+
+- 默认 `whitelist`：`pytest`、`python -m`、`python -c`、`uv run` 正常；`rm`、`bash`、`sh -c`、
+  `cmd /c`、`curl | sh` 在启动前被拒，返回 126/输出含 blocked。
+- `shell`：同样的自定义命令可以执行，行为与旧版一致。
+- 现有 L2/E11–E19 与无 specs 路径不变；`review`/`freeze` 的 accept 执行都走同一 runner。
+- 测试覆盖解析、白名单拒绝、shell 元字符、兼容开关、review/freeze 传参。
+
+### 20.5 实现记录（2026-11-01）
+
+| 位置 | 内容 |
+| --- | --- |
+| `_split_accept_command` | Windows 非 POSIX 解析并去包裹引号；POSIX 用 `shlex.split` |
+| `_accept_argv` | 拒绝空命令、shell 拼接 token、非白名单 basename；返回可执行 argv |
+| `run_accept` | 默认 `whitelist` + `shell=False`；`shell` 是显式兼容模式；拒绝返回 126 |
+| `collect_evidence` / `_run_one` / `_scope_hit` / `_pytest_collected` | 全链路传递 runner，pytest collect 探针也走同一规则 |
+| `check` / `check_tree` / `check_evidence` / `run_native_tests` | runner 参数贯通 |
+| `check` / `review` / `freeze` CLI | 新增 `--accept-runner whitelist|shell`，默认 whitelist |
+| `tests/test_evidence.py` | 5 个回归：白名单放行、拒绝 `rm`、拒绝 shell 拼接、shell 兼容、review CLI 传递 |
+
+验证：全仓 **265 passed**，`planctl/tests` **166 tests**；镜像一致。
+
+---
+
+## 21 P5.3：L0 多文件事务（2026-11-02，设计先行）
+
+### 21.1 问题
+
+`close` 与 `adopt` 都是多文件写操作：topic、archive、task、move ledger 中任一步失败，
+都会留下半完成状态，而下一次 `check` 只能看到“已经坏掉”，无法恢复。此前 `_atomic_write`
+只保护 `evidence.json`；`write_meta` 仍是直接覆盖。
+
+### 21.2 事务契约
+
+新增 `FileTxn`：
+
+1. 调用 `write_text` / `delete` 时先快照目标路径（不存在记 `None`）；
+2. 提交阶段每个文件用同目录临时文件 + `os.replace`，删除是 `unlink`；
+3. 任一步抛错，按快照逆序恢复所有已触碰路径，并删除本次创建的空目录；
+4. 回滚自身失败时抛 `TransactionError`，不假装成功；
+5. 进程被强杀时无法执行内存回滚——这是已声明的边界，不能宣称跨文件崩溃原子性。
+
+### 21.3 应用范围
+
+- `write_meta`：单文件事务；
+- `close`：topic 更新 + 变更记录 + archive + task 删除，一次提交；
+- `adopt`：目标文档 + 源删除 + move ledger，一次提交；
+- `record_move`：单文件事务。
+- `expand --apply` 仍属 L2 规格编辑，本轮不动。
+
+### 21.4 验收
+
+- 成功路径行为不变：现有 close/adopt/changelog 测试全绿。
+- 在第 3 个 close 操作失败 ⇒ topic 原文、task 存在、archive 不存在；
+- 在 adopt 删除源文件前失败 ⇒ 源存在、目标不存在、ledger 不存在；
+- 测试通过 monkeypatch `FileTxn._commit_op` 注入，不靠真实磁盘故障。
+
+### 21.5 实现记录（2026-11-02）
+
+| 位置 | 内容 |
+| --- | --- |
+| `FileTxn` / `TransactionError` | 快照、原子单文件写入、逆序回滚、创建目录清理、回滚失败显式报告 |
+| `meta_text` / `write_meta` | 把 frontmatter 重写拆成纯文本计算，再由单文件事务提交 |
+| `cmd_close` | topic 更新 + 变更记录 + archive + task 删除一次提交 |
+| `cmd_adopt` | 目标文档 + 源删除 + move ledger 一次提交；原地升级只写目标 |
+| `moves_text` / `record_move` | ledger 读写可由事务复用 |
+| `tests/test_planctl.py` | close 第 3 步失败、adopt 删除源前失败两条故障注入 |
+
+验证：全仓 **268 passed**，`planctl/tests` **169 tests**；成功路径的既有 close/adopt 测试全绿。
+
+---
+
+## 22 human-owned 规格补全与冻结（2026-11-02）
+
+用户明确要求补全 L2 human-owned 规格并重新冻结。本轮把 9 条 active 条目全部跑绿：
+
+- 保留并扩写 `gate-portability`：SPEC-101 增加全量产品测试 A2，SPEC-102 增加变更回归 A2；
+- 扩写 `review-title`：SPEC-201 增加完整 test_evidence A2；
+- 扩写 `windows-encoding`：SPEC-001 增加 A2，记录 `_hook_decide` 签名变化；
+- 新增 `gate-hardening` / SPEC-501：test_spec 的结构与变更层回归；
+- 新增 `experiment5-evidence` / SPEC-502：5B probe 输入、结果与冻结清单的研究产物边界。
+
+执行结果：所有主题 `freeze` 成功；`review` 为 **9 active / 9 verified / 0 failed / 0 unverified**；
+`.planctl-hook/evidence.json` 为 `accepted`；`check --level l2 --require-accepted` 为 **0 error**
+（11 条 W2 历史计划漂移 warning 仍在，不影响 error 门）。
+
+认证边界：规格由用户在 2026-11-02 明确要求补全，因此 `owner: human` 代表这次人工授权；
+lock 由 `freeze` 生成，不是手写哈希。没有新增 accepted 的签名或可信执行能力。
+
+### 22.1 验收预算（2026-11-02 补）
+
+第一次 `review` 时 SPEC-101/A2 超时：一条命令跑四个测试文件，实测 137.6s，超过默认 120s
+accept 预算。这不是偶发——`freeze` 与 `review` 每次都要重跑它，于是"能不能过门"取决于有没有
+人记得加 `--accept-timeout`。
+
+两处修正：
+
+1. **规格面**：A2 按文件拆成 A2（`test_change` + `test_spec`）与 A3（`test_evidence`）。
+   一条验收的耗时必须落在默认预算内，这条约束写在规格正文里，而不是靠命令行参数兜。
+2. **文案面**：`describe_run` 原来只报 `timed out after 137.6s`，读起来像"预算是 137.6s"。
+   现在 `AcceptRun` 记录本次预算，超时行写成 `timed out after 137.6s (limit 120s)`；
+   没有预算信息时只报耗时，不编造 `limit`。
+
+没有做：按条目声明超时（`accept[].timeout`）。那会改 spec schema 并让 E17/冻结语义一起动，
+本轮先把"验收要能装进默认预算"当成规格写作约束。真正需要长任务的仓库仍可用全局
+`--accept-timeout`，但那是显式选择，不是默认路径。
+
+验证：新增 1 个回归（超时文案含预算、无预算时不出现 `limit`）；全仓 **269 passed**，
+`planctl/tests` **170 tests**；`review` 9 active / 9 verified / 0 failed；`accepted` 通过。
+
 

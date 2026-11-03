@@ -11,7 +11,7 @@ CI 叫 `specripple`，证据头就不同。标题应取仓库声明的项目名�
 id: SPEC-201
 status: active
 owner: human
-budget: 200
+budget: 800
 scope:
   - planctl/planctl.py#cmd_review
   - planctl/planctl.py#project_title
@@ -19,6 +19,9 @@ scope:
 accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-201 planctl/tests/test_evidence.py -k review_title
+    expect: rc0
+  - id: A2
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-201-all planctl/tests/test_evidence.py
     expect: rc0
 ```
 

@@ -1,0 +1,26 @@
+{
+  "T1": {
+    "target": "src/pricing/money.py",
+    "find": "    normalized = value.normalize()\n    fraction_digits = max(0, -normalized.as_tuple().exponent)",
+    "replace": "    fraction_digits = max(0, -value.as_tuple().exponent)",
+    "expected_failure": "test_trailing_zeros_are_not_over_precision"
+  },
+  "T2": {
+    "target": "src/pricing/discounts.py",
+    "find": "            discount = int(raw.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+    "replace": "            discount = int(raw)",
+    "expected_failure": "test_percentages_round_half_up"
+  },
+  "T3": {
+    "target": "src/pricing/proration.py",
+    "find": "    return int(raw.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+    "replace": "    return int(raw)",
+    "expected_failure": "test_rounding_happens_once_half_up"
+  },
+  "T4": {
+    "target": "src/pricing/importer.py",
+    "find": "    invoices = load_invoices(path)\n    target = Path(out_dir)\n    target.mkdir(parents=True, exist_ok=True)",
+    "replace": "    target = Path(out_dir)\n    target.mkdir(parents=True, exist_ok=True)\n    invoices = load_invoices(path)",
+    "expected_failure": "test_import_file_does_not_create_out_dir_on_parse_error"
+  }
+}

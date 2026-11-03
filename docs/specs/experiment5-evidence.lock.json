@@ -1,0 +1,50 @@
+{
+  "doc": "docs/specs/experiment5-evidence.md",
+  "frozen_at": "2026-11-02T11:28:45",
+  "items": {
+    "SPEC-502": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync python experiment5/freeze5b.py --check",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:faeec5d3de98f2fa",
+      "body_digest": "sha256:d061b86b520464d8",
+      "owner": "human",
+      "scope": [
+        "experiment5/DEVIATIONS5B.md",
+        "experiment5/PROTOCOL5B.md",
+        "experiment5/feedback/injections.json",
+        "experiment5/feedback5.py",
+        "experiment5/freeze5b.json",
+        "experiment5/freeze5b.py",
+        "experiment5/results/feedback5/REPORT5B.md",
+        "experiment5/results/feedback5/runs/T1-G-r1.json",
+        "experiment5/results/feedback5/runs/T1-G-r2.json",
+        "experiment5/results/feedback5/runs/T1-R-r1.json",
+        "experiment5/results/feedback5/runs/T1-R-r2.json",
+        "experiment5/results/feedback5/runs/T2-G-r1.json",
+        "experiment5/results/feedback5/runs/T2-G-r2.json",
+        "experiment5/results/feedback5/runs/T2-R-r1.json",
+        "experiment5/results/feedback5/runs/T2-R-r2.json",
+        "experiment5/results/feedback5/runs/T3-G-r1.json",
+        "experiment5/results/feedback5/runs/T3-G-r2.json",
+        "experiment5/results/feedback5/runs/T3-R-r1.json",
+        "experiment5/results/feedback5/runs/T3-R-r2.json",
+        "experiment5/results/feedback5/runs/T4-G-r1.json",
+        "experiment5/results/feedback5/runs/T4-G-r2.json",
+        "experiment5/results/feedback5/runs/T4-R-r1.json",
+        "experiment5/results/feedback5/runs/T4-R-r2.json",
+        "experiment5/results/feedback5/summary5b.csv",
+        "experiment5/results/feedback5/summary5b.json"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "experiment5-evidence",
+  "version": 1,
+  "witnesses": {}
+}

@@ -12,7 +12,7 @@
 id: SPEC-101
 status: active
 owner: human
-budget: 600
+budget: 3000
 scope:
   - planctl/planctl.py
   - planctl/tests/test_planctl.py
@@ -21,7 +21,20 @@ accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101 planctl/tests/test_planctl.py
     expect: rc0
+  - id: A2
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a2-20261102 planctl/tests/test_change.py planctl/tests/test_spec.py
+    expect: rc0
+  - id: A3
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a3-20261102 planctl/tests/test_evidence.py
+    expect: rc0
 ```
+
+2026-11-02：用户明确要求补齐 L0 事务、accepted 证据门与白名单 runner 的人类规格并重新冻结。
+A2/A3 把本轮所有产品测试纳入同一条目；`budget: 3000` 覆盖多文件事务与规格接入的机械增量。
+
+A2 原先是一条命令跑四个测试文件，在默认 120s accept 预算下会超时（实测 137.6s），
+于是按文件拆成 A2/A3：一条验收的时间必须落在默认预算内，否则 `freeze`/`review`
+每次都要靠人再加 `--accept-timeout` 才能通过，那等于把门禁的可用性交给命令行参数。
 
 `discover_projects` 现在对遍历顺序排序：`os.walk` 返回的是文件系统偏好的顺序（APFS 是插入序、
 ext4 常常是目录序），不排序会让 findings 和它们的 `project::path` 前缀在笔记本与 CI 之间漂移。
@@ -40,13 +53,16 @@ CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_arc
 id: SPEC-102
 status: active
 owner: human
-budget: 200
+budget: 800
 scope:
   - planctl/planctl.py#is_code_path
   - planctl/tests/test_change.py
 accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102 planctl/tests/test_change.py
+    expect: rc0
+  - id: A2
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-r2 planctl/tests/test_change.py
     expect: rc0
 ```
 

@@ -9,6 +9,7 @@ edited assertion must be visible as an edited assertion.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -65,6 +66,37 @@ def project(tmp_path: Path, body: str, topic: str = "refund") -> Path:
     code_file(tmp_path)
     write(tmp_path / "docs" / "specs" / f"{topic}.md", body)
     return tmp_path
+
+
+def git(root: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+def repo(root: Path) -> Path:
+    git(root, "init", "-q", "-b", "main")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "user.name", "test")
+    git(root, "config", "commit.gpgsign", "false")
+    return root
+
+
+def commit(root: Path, message: str = "base") -> None:
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", message)
+
+
+def frozen_project(tmp_path: Path, *, body: str | None = None) -> Path:
+    """Git-backed project with a committed, frozen spec so evidence can be accepted."""
+    root = repo(tmp_path)
+    project(root, body or item("REQ-001", accept=accept(PASS_CMD)))
+    commit(root)
+    assert planctl.main(["--root", str(root), "freeze", "--topic", "refund", "--no-run"]) == 0
+    commit(root, "lock")
+    return root
+
+
+def evidence_path(root: Path) -> Path:
+    return root / ".planctl-hook" / "evidence.json"
 
 
 def evidence(tmp_path: Path, **kwargs) -> planctl.EvidenceBundle:
@@ -327,6 +359,233 @@ def test_check_with_specs_never_claims_pass_at_l2(tmp_path: Path, capsys):
     planctl.main(["--root", str(tmp_path), "check", "--level", "l2"])
     out = capsys.readouterr().out
     assert "NOT verified" in out
+
+
+def test_check_cli_passes_native_tests_to_l3(tmp_path: Path, capsys):
+    project(tmp_path, item("REQ-001", accept=accept(PASS_CMD)))
+    rc = planctl.main([
+        "--root", str(tmp_path), "check", "--level", "l3", "--jobs", "1",
+        "--native-tests", FAIL_CMD,
+    ])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "[ERROR E16] native tests" in out
+
+
+# ---------------------------------------------------------- accepted evidence
+def test_review_writes_fresh_accepted_evidence(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+
+    data = json.loads(evidence_path(root).read_text(encoding="utf-8"))
+    assert data["version"] == 1 and data["kind"] == "planctl-evidence"
+    assert data["accepted"] is True
+    assert data["items"]["REQ-001"]["state"] == "verified"
+    assert data["items"]["REQ-001"]["frozen_state"] == "frozen"
+    assert data["spec_digest"] == planctl.spec_content_digest(root)
+    assert data["scope_digest"] == planctl.scope_content_digest(root)
+
+    assert planctl.main([
+        "--root", str(root), "check", "--level", "l2", "--require-accepted",
+    ]) == 0
+
+
+def test_require_accepted_reports_fresh_evidence_not_not_verified(tmp_path: Path, capsys):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    assert planctl.main([
+        "--root", str(root), "check", "--level", "l2", "--require-accepted",
+    ]) == 0
+    out = capsys.readouterr().out
+    assert "accepted evidence is fresh and complete" in out
+    assert "NOT verified" not in out
+
+
+def test_committing_after_review_does_not_invalidate_the_same_code(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    commit(root, "reviewed state")
+
+    assert planctl.main([
+        "--root", str(root), "check", "--level", "l2", "--require-accepted",
+    ]) == 0
+
+
+def test_missing_evidence_is_e19(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert not evidence_path(root).exists()
+    assert planctl.main([
+        "--root", str(root), "check", "--level", "l2", "--require-accepted",
+    ]) == 1
+    # direct helper keeps the assertion independent of console formatting
+    problems = planctl.accepted_problems(root)
+    assert problems and "no evidence" in problems[0]
+
+
+def test_stale_spec_or_scoped_code_is_rejected(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+
+    write(root / "docs" / "specs" / "refund.md",
+          item("REQ-001", accept=accept(PASS_CMD), prose="改变正文但不改断言。"))
+    problems = planctl.accepted_problems(root)
+    assert any("specs or locks" in problem for problem in problems)
+
+    # restore a reviewable state, then move only the governed code
+    write(root / "docs" / "specs" / "refund.md", item("REQ-001", accept=accept(PASS_CMD)))
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    write(root / "app" / "refund.py", "def compute_window(order):\n    return 31\n")
+    problems = planctl.accepted_problems(root)
+    assert any("scoped code" in problem for problem in problems)
+
+
+def test_review_failure_still_writes_not_accepted_evidence(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item("REQ-001", accept=accept(FAIL_CMD)))
+    commit(root)
+    assert planctl.main(["--root", str(root), "freeze", "--topic", "refund", "--no-run"]) == 0
+    commit(root, "lock")
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 1
+
+    data = json.loads(evidence_path(root).read_text(encoding="utf-8"))
+    assert data["accepted"] is False
+    assert data["errors"]  # a failing accept is never an accepted snapshot
+
+
+def test_unfrozen_or_malformed_evidence_is_e19(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item("REQ-001", accept=accept(PASS_CMD)))
+    commit(root)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    data = json.loads(evidence_path(root).read_text(encoding="utf-8"))
+    assert data["accepted"] is False
+
+    evidence_path(root).write_text("{not json", encoding="utf-8")
+    problems = planctl.accepted_problems(root)
+    assert any("readable JSON" in problem for problem in problems)
+
+
+def test_timeout_message_states_the_budget_not_only_the_elapsed_time():
+    # A timeout line that only shows elapsed time reads as "the limit was
+    # 137.6s", which is exactly the number a reader would then trust.
+    run = planctl.AcceptRun(item="SPEC-999", accept="A1", cmd="slow", ran=True,
+                            timed_out=True, seconds=137.6, budget=120)
+    text = planctl.describe_run(run)
+    assert "137.6s" in text and "limit 120s" in text
+
+    unbudgeted = planctl.AcceptRun(item="SPEC-999", accept="A1", cmd="slow",
+                                   ran=True, timed_out=True, seconds=3.0)
+    assert "limit" not in planctl.describe_run(unbudgeted)
+
+
+def test_accept_runner_allows_whitelisted_python(tmp_path: Path):
+    cmd = f'"{sys.executable}" -c "import sys; sys.exit(0)"'
+    rc, _, timed_out, output = planctl.run_accept(tmp_path, cmd, 10)
+    assert (rc, timed_out) == (0, False), output
+
+
+def test_accept_runner_blocks_a_non_whitelisted_executable(tmp_path: Path):
+    rc, _, timed_out, output = planctl.run_accept(tmp_path, "rm -rf never-created", 10)
+    assert rc == 126 and timed_out is False
+    assert "accept runner blocked" in output
+    assert not (tmp_path / "never-created").exists()
+
+
+def test_accept_runner_blocks_shell_operators(tmp_path: Path):
+    cmd = f'"{sys.executable}" -c "print(1)" && echo should-not-run'
+    rc, _, timed_out, output = planctl.run_accept(tmp_path, cmd, 10)
+    assert rc == 126 and timed_out is False
+    assert "shell operators" in output
+
+
+def test_accept_runner_shell_mode_preserves_the_legacy_escape_hatch(tmp_path: Path):
+    rc, _, timed_out, output = planctl.run_accept(tmp_path, "echo ok", 10, runner="shell")
+    assert rc == 0 and not timed_out, output
+
+
+def test_review_cli_passes_accept_runner_to_evidence(tmp_path: Path, capsys):
+    project(tmp_path, item("REQ-001", accept=accept("echo ok")))
+    rc = planctl.main([
+        "--root", str(tmp_path), "review", "--jobs", "1", "--accept-runner", "shell",
+    ])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "1 unverified" in out
+    assert "accept runner blocked" not in out
+
+
+def test_v1_project_ignores_require_accepted(tmp_path: Path):
+    write(tmp_path / "README.md", "# no specs here\n")
+    assert planctl.main([
+        "--root", str(tmp_path), "check", "--level", "l2", "--require-accepted",
+    ]) == 0
+
+
+def test_e19_is_never_baselined():
+    assert "E19" in planctl.NO_BASELINE_CODES
+
+
+def run_hook(root: Path) -> tuple[dict | None, str]:
+    payload = {"hook_event_name": "Stop", "cwd": str(root), "session_id": "s1"}
+    proc = subprocess.run(
+        [sys.executable, str(Path(planctl.__file__)), "hook"],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    out = proc.stdout.strip()
+    return (json.loads(out) if out else None), proc.stderr
+
+
+def hook_config_path(root: Path) -> Path:
+    return root / ".planctl-hook" / "config.json"
+
+
+def test_install_hooks_refuses_require_accepted_without_evidence(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main([
+        "--root", str(root), "install-hooks", "--require-accepted",
+    ]) == 2
+    assert not hook_config_path(root).exists()
+
+
+def test_hook_can_require_accepted_evidence(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    assert planctl.main([
+        "--root", str(root), "install-hooks", "--require-accepted",
+    ]) == 0
+    data = json.loads(hook_config_path(root).read_text(encoding="utf-8"))
+    assert data["require_accepted"] is True
+
+    decision, _ = run_hook(root)
+    assert decision is None
+
+    write(root / "app" / "refund.py", "def compute_window(order):\n    return 31\n")
+    decision, _ = run_hook(root)
+    assert decision is not None
+    assert "E19" in decision["reason"]
+
+
+def test_broken_hook_config_is_closed_and_reported(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    assert planctl.main(["--root", str(root), "install-hooks", "--require-accepted"]) == 0
+    hook_config_path(root).write_text("{broken", encoding="utf-8")
+
+    decision, stderr = run_hook(root)
+    assert decision is None  # closed, not treated as accepted=true
+    assert "ignoring malformed" in stderr
+
+
+def test_uninstall_removes_hook_config(tmp_path: Path):
+    root = frozen_project(tmp_path)
+    assert planctl.main(["--root", str(root), "review", "--jobs", "1"]) == 0
+    assert planctl.main(["--root", str(root), "install-hooks", "--require-accepted"]) == 0
+    assert hook_config_path(root).exists()
+    assert planctl.main(["--root", str(root), "install-hooks", "--uninstall"]) == 0
+    assert not hook_config_path(root).exists()
 
 
 # ------------------------------------------------- assertion file drift (E14+)

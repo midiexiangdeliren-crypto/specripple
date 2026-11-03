@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/review-title.md",
-  "frozen_at": "2026-10-30T14:33:12",
+  "frozen_at": "2026-11-02T11:28:37",
   "items": {
     "SPEC-201": {
       "accept": [
@@ -8,9 +8,14 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-201 planctl/tests/test_evidence.py -k review_title",
           "expect": "rc0",
           "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-201-all planctl/tests/test_evidence.py",
+          "expect": "rc0",
+          "id": "A2"
         }
       ],
-      "accept_digest": "sha256:a4664179ad278ade",
+      "accept_digest": "sha256:c43eab7becbdd1ef",
       "body_digest": "sha256:b184e1d632000665",
       "owner": "human",
       "scope": [

@@ -127,6 +127,7 @@ def test_no_specs_means_no_change_findings(tmp_path: Path):
           "---\nkind: topic\ntopic: refund\nstatus: active\nversion: 1\n---\n\n# x\n")
     commit(root)
     write(root / "app" / "refund.py", APP.replace("return 60", "return 30"))
+    write(root / "app" / "untracked.py", "def untracked():\n    return True\n")
 
     report = planctl.Report()
     bundle = planctl.check_change_set(root, report)
@@ -235,6 +236,109 @@ def test_deleting_a_file_needs_a_file_level_scope(tmp_path: Path):
 
     found = messages(root)
     assert any("app/vip.py" in message for message in found), found
+
+
+def test_hunk_crossing_scope_boundary_is_e11(tmp_path: Path):
+    """One hunk may not use an in-scope line as cover for an adjacent function."""
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md",
+          item(accept_id="A2", cmd=PASS_CMD, prose="窗口 30 天。"))
+    write(root / "app" / "refund.py", APP.replace(
+        "def compute_window(order):\n    return 60\n\n\ndef route_manual(order):\n    return None",
+        "def compute_window(order):  # allowed\n    return 30\n"
+        "# changed boundary\n# changed boundary again\n"
+        "def route_manual(order):  # outside\n    return 'manual'"))
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    change = next(change for change in bundle.changes if change.path == "app/refund.py")
+    assert len(change.hunks) == 1, "the fixture must exercise one cross-boundary hunk"
+    assert "E11" in [finding.code for finding in report.errors]
+
+
+def test_untracked_code_is_e11_when_another_item_changed(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md",
+          item(accept_id="A2", cmd=PASS_CMD, prose="窗口 30 天。"))
+    write(root / "app" / "rogue.py", "def rogue():\n    return True\n")
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    codes = [finding.code for finding in report.errors]
+    assert "E11" in codes and "E15" not in codes
+    rogue = next(change for change in bundle.changes if change.path == "app/rogue.py")
+    assert rogue.status == "added" and rogue.added == 2
+    assert bundle.delta_loc == 2
+    assert planctl.git_delta_loc(root) == 2
+
+
+def test_untracked_code_without_a_delta_is_e15(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "app" / "rogue.py", "def rogue():\n    return True\n")
+    assert "E15" in codes(root), messages(root)
+
+
+def test_empty_untracked_code_cannot_bypass_e11(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md",
+          item(accept_id="A2", cmd=PASS_CMD, prose="窗口 30 天。"))
+    write(root / "app" / "empty.py", "")
+    assert "E11" in codes(root), messages(root)
+
+
+def test_binary_untracked_code_cannot_bypass_e11(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md",
+          item(accept_id="A2", cmd=PASS_CMD, prose="窗口 30 天。"))
+    (root / "app" / "blob.bin").write_bytes(b"\x00\x01\x02")
+    assert "E11" in codes(root), messages(root)
+
+
+def test_ignored_and_prose_untracked_files_are_not_code(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    write(root / ".gitignore", "app/ignored.py\n")
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md",
+          item(accept_id="A2", cmd=PASS_CMD, prose="窗口 30 天。"))
+    write(root / "app" / "ignored.py", "def ignored():\n    return True\n")
+    write(root / "NOTES.md", "# prose only\n")
+
+    report = planctl.Report()
+    bundle = planctl.check_change_set(root, report)
+    assert bundle.code_changes() == []
+    assert report.errors == [], [finding.message for finding in report.findings]
+
+
+def test_file_scope_authorizes_an_untracked_new_file(tmp_path: Path):
+    root = repo(tmp_path)
+    project(root, item(cmd=PASS_CMD))
+    commit(root)
+    freeze(root)
+    write(root / "docs" / "specs" / "refund.md", item(
+        accept_id="A2", cmd=PASS_CMD,
+        scope=["app/refund.py#compute_window", "app/new.py"], prose="窗口 30 天。"))
+    write(root / "app" / "new.py", "def new_behavior():\n    return 30\n")
+
+    report = planctl.Report()
+    planctl.check_change_set(root, report)
+    assert report.errors == [], [finding.message for finding in report.findings]
 
 
 # ------------------------------------------------------------------------- E15

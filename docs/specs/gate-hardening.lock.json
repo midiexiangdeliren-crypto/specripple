@@ -1,0 +1,26 @@
+{
+  "doc": "docs/specs/gate-hardening.md",
+  "frozen_at": "2026-11-02T11:28:44",
+  "items": {
+    "SPEC-501": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-501 planctl/tests/test_spec.py",
+          "expect": "rc0",
+          "id": "A1"
+        }
+      ],
+      "accept_digest": "sha256:be98f9373dcfdc5d",
+      "body_digest": "sha256:0d1199c36628415f",
+      "owner": "human",
+      "scope": [
+        "planctl/tests/test_spec.py"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "gate-hardening",
+  "version": 1,
+  "witnesses": {}
+}

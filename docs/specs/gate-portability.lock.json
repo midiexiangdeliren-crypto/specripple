@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/gate-portability.md",
-  "frozen_at": "2026-10-30T14:37:59",
+  "frozen_at": "2026-11-02T11:27:30",
   "items": {
     "SPEC-101": {
       "accept": [
@@ -8,10 +8,20 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101 planctl/tests/test_planctl.py",
           "expect": "rc0",
           "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a2-20261102 planctl/tests/test_change.py planctl/tests/test_spec.py",
+          "expect": "rc0",
+          "id": "A2"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a3-20261102 planctl/tests/test_evidence.py",
+          "expect": "rc0",
+          "id": "A3"
         }
       ],
-      "accept_digest": "sha256:167f50cfe9fcb973",
-      "body_digest": "sha256:e1f09845c65410be",
+      "accept_digest": "sha256:1e9ae37933f89993",
+      "body_digest": "sha256:aa74eb1d13ef17ff",
       "owner": "human",
       "scope": [
         "planctl/planctl.py",
@@ -27,9 +37,14 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102 planctl/tests/test_change.py",
           "expect": "rc0",
           "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-r2 planctl/tests/test_change.py",
+          "expect": "rc0",
+          "id": "A2"
         }
       ],
-      "accept_digest": "sha256:b49e1b1e5499f101",
+      "accept_digest": "sha256:033d23ae40868d78",
       "body_digest": "sha256:51ad7839e4182d84",
       "owner": "human",
       "scope": [
@@ -44,5 +59,11 @@
   },
   "topic": "gate-portability",
   "version": 1,
-  "witnesses": {}
+  "witnesses": {
+    "SPEC-101": {
+      "planctl/tests/test_change.py": "sha256:e49cbc29b3121ffd",
+      "planctl/tests/test_evidence.py": "sha256:6bbdedbfeeb556a5",
+      "planctl/tests/test_spec.py": "sha256:573ed32a4790581a"
+    }
+  }
 }

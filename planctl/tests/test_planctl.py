@@ -269,6 +269,63 @@ def test_close_writes_into_the_changelog_section(tmp_path: Path):
     assert text.index("- 旧条目") < text.index("新条目")
 
 
+def test_close_rolls_back_if_a_later_write_fails(tmp_path: Path, monkeypatch):
+    topic = topic_doc(tmp_path)
+    planctl.main(["--root", str(tmp_path), "new-task", "--topic", "refund", "--task", "T-txn"])
+    task = tmp_path / "docs/plans/tasks/T-txn.md"
+    task.write_text(
+        task.read_text(encoding="utf-8").replace(
+            "（收工时必须写：实际做了什么、和计划的偏差）", "完成。"
+        ),
+        encoding="utf-8",
+    )
+    before = topic.read_text(encoding="utf-8")
+    original = planctl.FileTxn._commit_op
+    calls = {"n": 0}
+
+    def fail_third(txn, op):
+        calls["n"] += 1
+        if calls["n"] == 3:
+            raise OSError("injected failure after archive write")
+        return original(txn, op)
+
+    monkeypatch.setattr(planctl.FileTxn, "_commit_op", fail_third)
+    with pytest.raises(OSError):
+        planctl.main([
+            "--root", str(tmp_path), "close", "--task", "T-txn", "--outcome", "merged",
+            "--summary", "事务测试",
+        ])
+
+    assert task.exists()
+    assert not (tmp_path / "docs/plans/archive/T-txn.md").exists()
+    assert topic.read_text(encoding="utf-8") == before
+
+
+def test_adopt_rolls_back_if_source_delete_fails(tmp_path: Path, monkeypatch):
+    (tmp_path / "docs/plans").mkdir(parents=True)
+    src = tmp_path / "notes" / "refund.md"
+    write(src, "# draft\n\ncurrent text\n")
+    original = planctl.FileTxn._commit_op
+    calls = {"n": 0}
+
+    def fail_second(txn, op):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise OSError("injected failure before source delete")
+        return original(txn, op)
+
+    monkeypatch.setattr(planctl.FileTxn, "_commit_op", fail_second)
+    with pytest.raises(OSError):
+        planctl.main([
+            "--root", str(tmp_path), "adopt", "--file", "notes/refund.md",
+            "--topic", "refund", "--disposition", "keep",
+        ])
+
+    assert src.exists()
+    assert not (tmp_path / "docs/plans/refund.md").exists()
+    assert not (tmp_path / planctl.LEDGER_NAME).exists()
+
+
 def test_close_rejects_task_without_conclusion(tmp_path: Path):
     topic_doc(tmp_path)
     planctl.main(["--root", str(tmp_path), "new-task", "--topic", "refund", "--task", "T-2"])

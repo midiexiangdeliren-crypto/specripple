@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/windows-encoding.md",
-  "frozen_at": "2026-10-30T16:41:25",
+  "frozen_at": "2026-11-02T11:27:39",
   "items": {
     "SPEC-001": {
       "accept": [
@@ -8,10 +8,15 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-001 planctl/tests/test_windows_encoding.py",
           "expect": "rc0",
           "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-001-r2 planctl/tests/test_windows_encoding.py",
+          "expect": "rc0",
+          "id": "A2"
         }
       ],
-      "accept_digest": "sha256:5083b7ef2783da83",
-      "body_digest": "sha256:66f4916c1f048545",
+      "accept_digest": "sha256:4d564f2453c92680",
+      "body_digest": "sha256:8d11757a6f6cfb90",
       "owner": "human",
       "scope": [
         "planctl/planctl.py#git_output",
@@ -23,7 +28,7 @@
         "planctl/tests/test_windows_encoding.py"
       ],
       "signatures": {
-        "planctl/planctl.py#_hook_decide": "sha256:292856629c7303a2",
+        "planctl/planctl.py#_hook_decide": "sha256:0e68c34afae6f9e6",
         "planctl/planctl.py#cmd_hook": "sha256:33a6f81ff7ca360d",
         "planctl/planctl.py#git_delta_loc": "sha256:96b86a6cc51d64cb",
         "planctl/planctl.py#git_output": "sha256:824f73e26fec1f8c",

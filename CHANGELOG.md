@@ -65,6 +65,19 @@ many items changed.
 
 ### Fixed
 
+- E9 now requires the fenced `id` and rejects a heading/fence mismatch. The
+  heading used to be the only identity, so an item with no `id:` inside its
+  block -- or two different ids -- passed structural validation silently
+- E11 now requires the whole hunk to be contained in an allowed scope range
+  instead of accepting any intersection. One in-scope line can no longer carry
+  an edit across the boundary into an adjacent, unowned function
+- Untracked files are part of the change set. `git diff HEAD` never sees them,
+  so a new unstaged code file used to bypass E11/E15/E18 entirely. Ignored and
+  prose files stay excluded; empty and binary files remain visible as
+  file-level changes rather than disappearing at ΔLOC=0
+- `check --level l3 --native-tests <cmd>` now actually passes the command to
+  E16; the option was registered but dropped between `cmd_check` and
+  `check_evidence`
 - Windows: `git_output` decodes git's UTF-8 output explicitly instead of using
   the cp936 locale, so a Chinese spec body no longer looks changed and E15
   stops firing on an untouched item
@@ -117,10 +130,14 @@ While fixing those, four faults that only show up when the gate reviews itself:
 
 ### Tests
 
-- 225 green (`uv run --no-sync pytest -q`), up from 216. New: a macOS-shaped
-  discovery-order test, generated-report exclusion, prose before/after, the
-  `--affected-only` refusal and skip paths, the per-item budget override, and
-  dotfile path normalization.
+- 248 green (`uv run --no-sync pytest -q`) after merging the 2026-10-31 gate
+  correctness work with the remote plan-layer and release changes. The newest
+  local tests pin E9 fence identity, hunk containment,
+  untracked/empty/binary code, ignored and prose exclusions, file-level
+  authorization for a new file, and the CLI E16 wiring. Earlier in v0.5.0: a
+  macOS-shaped discovery-order test, generated-report exclusion, prose
+  before/after, the `--affected-only` refusal and skip paths, the per-item
+  budget override, and dotfile path normalization.
 - CI: run 40660474405 is green on all four jobs (ubuntu / windows / macos
   pytest + self-hosting gates). Two rounds were needed; the second fixed accepts
   that used a nested `--basetemp` (pytest does not create missing parents, so
@@ -192,6 +209,90 @@ so the feedback channel never fired; C's edge over B is a single assertion,
 which the report marks as insufficient to attribute to feedback. A post-hoc
 rescue probe timed out at 900s and is recorded as inconclusive. Raw results and
 the report are under `experiment5/results/`; no product code changed.
+
+### Experiment 5B: feedback specificity probe (2026-10-31)
+
+The main pilot could not attribute C's one-assertion edge to feedback because every
+C run passed on the first turn. `experiment5/PROTOCOL5B.md` therefore injects one
+known hidden-test failure into each task's reference solution and gives the same
+tree exactly one retry: generic "not accepted, fix it" (G) or the actual gate
+report (R). Inputs are frozen by `freeze5b.json`; 16 runs (4 tasks x 2 conditions
+x 2 repetitions) completed on codex 0.162.1.
+
+Both conditions repaired **8/8**, with 0 false-done and 0 visible-test
+regressions. R's median time was 116.1s vs G's 141.8s, while median tokens were
+304,328 vs 294,018. The pre-registered verdict is **no evidence** for a repair-rate
+gain: single-point faults are too easy for this model, so the ceiling moved rather
+than disappeared. This is a negative result, not support for adding more feedback
+prompting. Raw results and `REPORT5B.md` are under `experiment5/results/feedback5/`;
+the reporting-field correction is recorded in `DEVIATIONS5B.md`.
+
+### Accepted evidence gate (2026-11-01)
+
+`review` now writes `.planctl-hook/evidence.json` atomically: a versioned snapshot
+binding the verdict to the current spec/lock digest and to the contents of every
+active scope file. The new opt-in `check --level l2 --require-accepted` consumes
+that snapshot without executing accepts and reports E19 when it is missing,
+malformed, stale, unfrozen, contains errors, or leaves any active item
+unverified. Committing the reviewed tree does not invalidate it; editing specs
+or scoped code does. E19 is never baselined.
+
+This is a freshness gate, not a signature or a human approval: an agent can
+still run `review` itself, and `freeze` remains the human action. The default
+check path and projects without `docs/specs/` are unchanged. Eight regressions
+cover fresh evidence, post-review commits, stale specs/code, failed review,
+malformed/unfrozen evidence, v1 no-op, and baseline exclusion.
+
+The Stop hook can consume the same snapshot: `install-hooks --require-accepted`
+refuses to install until the evidence is currently accepted, then writes
+`.planctl-hook/config.json`. The hook reads that config and passes the flag into
+the existing L2 check; it never executes accepts. A malformed config is treated
+as disabled and reported on stderr, so a broken config cannot masquerade as
+accepted. Uninstall removes the config but leaves the evidence and specs.
+Four hook regressions; suite: 260 green.
+
+### Whitelist accept runner (2026-11-01)
+
+Accept commands no longer default to an arbitrary `shell=True` string. The
+default runner splits argv with `shlex`, rejects shell operators, and only
+starts a basename from a small allowlist (`pytest`, `python`, `uv`, `npm`,
+`cargo`, `go`, `make`, etc.). Rejected commands return `126` before any process
+starts and become E12. `--accept-runner shell` preserves the old escape hatch
+for projects with genuinely custom commands. The runner is wired through
+`check`, `review`, `freeze`, pytest collection probes, and native tests.
+
+This is a guardrail, not a sandbox: `python -c` and package runners can still
+execute project code, and a lookalike binary in `PATH` is not detected.
+Five regressions; suite: 265 green.
+
+### Atomic L0 document transactions (2026-11-02)
+
+`close`, `adopt`, `write_meta`, and the move ledger no longer write multiple
+files sequentially. `FileTxn` snapshots every touched path, commits each file
+with an atomic replace, and restores all snapshots in reverse order if a later
+step fails. It also removes directories created by the failed transaction and
+reports an incomplete rollback explicitly. The guarantee is process-level, not
+crash-level: a killed process cannot execute an in-memory rollback.
+
+Two failure-injection tests cover the close archive/delete boundary and the
+adopt source-delete boundary. The human-owned spec set was expanded and
+re-frozen: 9 active items, `review` 9 verified, evidence accepted, and
+`check --level l2 --require-accepted` green.
+
+### Acceptance budgets are now visible in the timeout message (2026-11-02)
+
+`SPEC-101/A2` ran four test files in one command and timed out at 137.6s
+against the default 120s budget, which blocked `freeze` and `review` unless
+someone remembered `--accept-timeout`. The command is split into A2/A3 so each
+acceptance fits the default budget; that is a spec-writing constraint, stated
+in the spec itself.
+
+`describe_run` also no longer reports the elapsed time as if it were the limit:
+`AcceptRun` carries the budget it was given, and a timeout reads
+`timed out after 137.6s (limit 120s)`. Without a budget it reports elapsed time
+only. Per-entry `accept[].timeout` is not implemented — it would change the
+spec schema and the freeze semantics together. One regression. Suite: 269
+green.
 
 ## v0.4.0 (unreleased, in tree)
 

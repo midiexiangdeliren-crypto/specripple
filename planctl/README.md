@@ -235,6 +235,10 @@ python ../../planctl.py --root . list
 # topic    active     v2   docs/plans/refund.md
 ```
 
+`close`、`adopt`、`write_meta` 与 move ledger 通过 `FileTxn` 提交：任一步失败会按快照逆序恢复，
+不会留下“topic 已升级但任务还在”或“archive 已写但 task 已删”的半完成状态。它保证进程级回滚，
+不是断电级跨文件原子性。
+
 ## 接进流程
 
 **推荐：让运行时替你把门。** 靠提示词叮嘱 agent "记得同步文档"是不可靠的——实测同一个任务跑三次，三次用了三种写法，还有一次干脆没做。钩子不靠自觉：
@@ -293,6 +297,42 @@ python planctl/inject_scope.py   # P3：对照组 + 7 类改动面漂移 → 8/8
 ```
 
 > `pytest.ini` 里把 basetemp 指到项目内（`.pytest-tmp`），因为某些沙箱环境不允许写系统临时目录。
+
+## accepted 证据门
+
+`review` 现在还会原子写 `.planctl-hook/evidence.json`。它把"这次验收对哪份规格、哪段 scope 代码成立"
+固定下来；后续入口不必重跑 accept 就能问一句"这份完成声明还新鲜吗"：
+
+```bash
+python planctl.py review --native-tests "pytest -q"
+python planctl.py check --level l2 --require-accepted
+```
+
+`--require-accepted` 默认关闭，L2 的行为与以前一致；无 `docs/specs/` 时它不产生任何检查。启用后，
+缺证据、证据损坏、规格或 scope 内代码变化、未冻结、有 error、存在 unverified/pending/skipped 条目，
+都会报 E19。提交代码本身不会让证据失效，因为新鲜度看规格与 scope 文件内容，不看本次 diff 是否为空。
+
+Stop 钩子也可以消费同一份证据：
+
+```bash
+python planctl.py review --native-tests "pytest -q"
+python planctl.py install-hooks --require-accepted
+```
+
+安装时会先校验证据，未就绪则拒绝安装；之后钩子只读 `.planctl-hook/evidence.json`，不跑 L3。
+配置在 `.planctl-hook/config.json`；文件损坏时按“关闭”处理并在 stderr 说明，不会把坏配置当成通过。
+
+accept 默认由白名单 runner 执行：`pytest`、`python -m`、`python -c`、`uv run` 等常见入口可用；
+`rm`、`bash`、`cmd /c`、`curl | sh` 会在启动前被拒绝并记 E12。需要旧的自定义命令时显式加：
+
+```bash
+python planctl.py review --accept-runner shell
+```
+
+黑名单式保护只降低误执行，不是沙箱；允许的解释器仍能执行项目代码。
+
+这不是人类签字，也不是防伪造：agent 仍可自己运行 `review`。它只是把"我跑过了"变成一份会过期的
+证据；真正的人类批准仍是规格评审与 `freeze`。
 
 ## 它不做什么
 

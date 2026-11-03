@@ -26,7 +26,13 @@ accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-001 planctl/tests/test_windows_encoding.py
     expect: rc0
+  - id: A2
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-001-r2 planctl/tests/test_windows_encoding.py
+    expect: rc0
 ```
+
+2026-11-02：P5.1 给 `_hook_decide` 增加了 accepted 配置参数，签名快照因此变化；本次用户明确要求
+补 human-owned 规格并重新冻结，A2 固定这条回归面。
 
 三处 git 调用显式 `encoding="utf-8"`；hook 在写任何字节前把 stdout/stderr 重配成
 UTF-8，决策 JSON 用 `ensure_ascii=True`（纯 ASCII 按构造就是合法 UTF-8，任何宿主

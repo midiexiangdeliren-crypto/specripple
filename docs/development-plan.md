@@ -1,6 +1,6 @@
 # 开发计划
 
-更新日期：2026-10-30。承接历史执行记录（v0.1.1 之前 D1—D14 与 §八/§九回填，见 `docs/archive/pre-skill-product/对齐层-开发执行计划.md`）；本文件只记当前状态与后续计划。
+更新日期：2026-11-01。承接历史执行记录（v0.1.1 之前 D1—D14 与 §八/§九回填，见 `docs/archive/pre-skill-product/对齐层-开发执行计划.md`）；本文件只记当前状态与后续计划。
 
 > **v0.3.0 变更（10-22）**：技能分发链整体移除——`build-skill`、`init --host`、自包含运行时、
 > 指纹清单、`src/specripple/skills/` 均删除，产品只剩 CLI 与 `planctl` 生命周期钩子。
@@ -8,6 +8,33 @@
 
 ## 已完成
 
+- **P5 accepted 证据门（11-01）**：`review` 原子写 `.planctl-hook/evidence.json`，`check --level l2
+  --require-accepted` 校验证据对当前 specs 与 active scope 代码仍新鲜、无 error、全部 active verified；
+  缺证据/坏文件/过期/未冻结/未验证均报 E19，且 E19 不进 baseline。默认关闭，无 specs no-op；
+  明确它不提供签名或防伪造。新增 8 个回归；随后把同一证据接到 Stop 钩子：`install-hooks
+  --require-accepted` 在证据未就绪时拒绝安装，钩子只读证据、不跑 L3，坏配置按关闭处理。全仓 260 passed；
+  设计与边界见 `planctl/PLAN-spec-first.md` §18–§19。
+- **P5.2 白名单 accept runner（11-01）**：默认 accept 不再走 `shell=True`；白名单 + `shell=False`，
+  拒绝非白名单可执行文件与 shell 拼接，`--accept-runner shell` 保留显式兼容；check/review/freeze
+  全链路传递 runner。新增 5 回归；设计见 `PLAN-spec-first.md` §20。
+- **P5.3 L0 多文件事务（11-02）**：`FileTxn` 提供快照、单文件原子替换、逆序回滚和创建目录清理；
+  `write_meta`、`close`、`adopt`、move ledger 已事务化，close/adopt 各有故障注入回归。全仓 268 passed。
+- **验收预算与超时文案（11-02）**：SPEC-101/A2 一条命令跑四个测试文件，实测 137.6s 超过默认 120s
+  accept 预算，`freeze`/`review` 每次都得靠 `--accept-timeout` 才过；拆成 A2/A3 并把"一条验收必须
+  装进默认预算"写进规格。超时行改为 `timed out after 137.6s (limit 120s)`，不再把耗时当预算。
+  未实现按条目声明 `accept[].timeout`。全仓 269 passed；见 `PLAN-spec-first.md` §22.1。
+- **human-owned 规格与冻结（11-02）**：在用户明确要求下扩写 SPEC-101/102/201/001，新增 SPEC-501
+  （test_spec）与 SPEC-502（experiment5 5B 研究产物）；9 条 active 全部 freeze，review 9 verified，
+  accepted 证据与 `check --level l2 --require-accepted` 均通过。设计记录见 `PLAN-spec-first.md` §22。
+- **planctl P3.1 门禁正确性补强（10-31）**：对照方案复核后修掉四个会导致错误放行/错误报告的问题：E9 校验
+  fenced `id` 的存在与标题一致；E11 从"区间相交"改为"整个 hunk 被允许范围包含"；change set 纳入未跟踪
+  文件（ignored 与散文仍排除，空/二进制文件不因 ΔLOC=0 消失）；`check --level l3 --native-tests` 真正
+  接到 E16。新增 10 个回归（先在旧实现上确认 7 个负向用例会红）。设计、取舍与未做边界见
+  `planctl/PLAN-spec-first.md` §17。
+- **实验五 5B：门禁反馈特异性 probe（10-31）**：预注册 4 任务 × generic/report 两条件 × 2 重复 = 16 次，
+  先由实验者向参考解注入一个隐藏失败，再只给一次重试。G 与 R 均修复 8/8，假完成 0/0，可见回归 0/0；
+  R 中位耗时 116.1s（G 141.8s），中位 token 304,328（G 294,018）。按协议判定"无证据"：单点注入再次
+  撞天花板。结论、偏差与限制见 `experiment5/results/feedback5/REPORT5B.md` 与 `DEVIATIONS5B.md`。
 - **实验五 pilot：规格门禁与假绿（10-30）**：`experiment5/` 按预注册协议跑完 4 任务 × 3 条件 × 2 重复 = 24 次 codex 运行（输入 sha256 冻结）。A 裸任务 112/134 断言、8 次假绿、2 次可见回归；B 仅有规格 133/134、1 次假绿；C 规格 + 门禁 134/134、0 假绿，且 8/8 首轮通过（门禁反馈在矩阵中从未触发）。机械判定按协议为"支持继续"（C 假绿 0 ≤ B 1 − 1），但 C 只比 B 多 1 条断言，差异不足以归因于反馈通道；扩展的前置条件是把任务难度提高到 B 也会失败的区间并增加每格重复数。原始结果与报告在 `experiment5/results/`；同轮事后救援探针在 900 秒超时，结论记为不可判定。
 - **收口与发布卫生（10-30）**：`close --outcome merged` 的结论判据改为整行匹配 `## 结论`，只拒绝缺失、为空、模板残留三种情况，标点不限（SPEC-401，五条新增回归，`-k conclusion` 计六条）；许可证选定 MIT（根目录 `LICENSE`、`pyproject.toml` 的 `license` 字段、README 指向），`tests/test_release_state.py` 断言三处一致，`uv build` 产出的元数据为 `License-Expression: MIT` / `License-File: LICENSE`。两条任务已归档，主题 `close-conclusion`、`windows-encoding` 已冻结；未改版本号，未打标签。
 - **首次完整闭环（10-30）**：`docs/plans/` 入仓，`check --level l2` 不再返回 E0 警告。三条真实缺陷各自走完 计划 → 规格 → 红测试 → 实现 → 冻结 → 评审：REVIEW 标题默认取 `pyproject.toml` 的 `[project].name`（SPEC-201）、根目录 `.specmap.json` 归入门禁生成物（SPEC-102 扩写）、引用扫描尊重 `.planctlignore` 与隐藏目录（SPEC-301）。测试 225 → 232；`check --level l2` 从 448 条 E7 降到 0 error / 0 warning；`review` 6 verified / 0 unverified；任务归档在 `docs/plans/archive/`。~~已知问题：`close` 把结论里的全角左括号当成未填占位符，本轮以改写措辞绕过。~~ 当日已由 SPEC-401 修复，见上一条。

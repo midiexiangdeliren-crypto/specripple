@@ -143,6 +143,24 @@ def test_missing_required_field(tmp_path: Path):
     assert "owner" in findings[0].message
 
 
+def test_fenced_id_is_required_even_when_heading_has_one(tmp_path: Path):
+    code_file(tmp_path)
+    body = item("REQ-001").replace("id: REQ-001\n", "", 1)
+    spec_doc(tmp_path, body=body)
+    findings = spec_findings(tmp_path)
+    assert [finding.code for finding in findings] == ["E9"]
+    assert "id" in findings[0].message
+
+
+def test_fenced_id_must_match_the_heading(tmp_path: Path):
+    code_file(tmp_path)
+    body = item("REQ-001").replace("id: REQ-001", "id: REQ-002", 1)
+    spec_doc(tmp_path, body=body)
+    findings = spec_findings(tmp_path)
+    assert [finding.code for finding in findings] == ["E9"]
+    assert "REQ-001" in findings[0].message and "REQ-002" in findings[0].message
+
+
 def test_invalid_status_and_owner(tmp_path: Path):
     code_file(tmp_path)
     spec_doc(tmp_path, body=item("REQ-001", status="done", owner="robot"))

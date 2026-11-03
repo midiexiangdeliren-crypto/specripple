@@ -20,6 +20,7 @@ import hashlib
 import os
 import json
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -46,6 +47,117 @@ WARN = "warning"
 # parameter defaults, which are evaluated when the module is imported.
 ACCEPT_TIMEOUT = 120
 ACCEPT_JOBS = 4
+ACCEPT_RUNNERS = {"whitelist", "shell"}
+ACCEPT_RUNNER_DEFAULT = "whitelist"
+ACCEPT_ALLOWED_EXECUTABLES = {
+    "python", "python3", "py", "pytest", "py.test", "uv", "npm", "npx", "pnpm",
+    "yarn", "node", "cargo", "go", "make", "tox", "hatch", "poetry", "ruff", "mypy",
+}
+ACCEPT_SHELL_TOKENS = {"&&", "||", ";", "|", "&", "<", ">"}
+
+class TransactionError(RuntimeError):
+    """A transaction failed and its rollback could not be completed."""
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.txn.tmp")
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+
+
+class FileTxn:
+    """Small multi-file transaction for L0 document writes.
+
+    There is no portable cross-file atomic rename. The honest contract is:
+    snapshot every touched path, apply each write/delete atomically, and on
+    failure restore the snapshots in reverse order. A crash with the process
+    already dead cannot run rollback; the snapshot is in memory, so the next
+    invocation sees the last committed file and the gate reports the resulting
+    inconsistency. That is still strictly better than sequential direct writes.
+    """
+
+    def __init__(self) -> None:
+        self._snapshots: dict[Path, bytes | None] = {}
+        self._ops: list[tuple[str, Path, bytes | None]] = []
+        self._created_dirs: list[Path] = []
+
+    def _remember(self, path: Path) -> None:
+        if path in self._snapshots:
+            return
+        self._snapshots[path] = path.read_bytes() if path.is_file() else None
+
+    def _ensure_parent(self, path: Path) -> None:
+        missing: list[Path] = []
+        parent = path.parent
+        while not parent.exists():
+            missing.append(parent)
+            parent = parent.parent
+        for directory in reversed(missing):
+            directory.mkdir()
+            self._created_dirs.append(directory)
+
+    def write_text(self, path: Path, text: str) -> "FileTxn":
+        self._remember(path)
+        self._ops.append(("write", path, text.encode("utf-8")))
+        return self
+
+    def delete(self, path: Path) -> "FileTxn":
+        self._remember(path)
+        if not path.exists():
+            raise FileNotFoundError(path)
+        self._ops.append(("delete", path, None))
+        return self
+
+    def _commit_op(self, op: tuple[str, Path, bytes | None]) -> None:
+        kind, path, data = op
+        if kind == "write":
+            self._ensure_parent(path)
+            assert data is not None
+            _atomic_write_bytes(path, data)
+        else:
+            path.unlink()
+
+    def _rollback(self) -> list[str]:
+        failures: list[str] = []
+        for path, data in reversed(list(self._snapshots.items())):
+            try:
+                if data is None:
+                    if path.exists():
+                        path.unlink()
+                else:
+                    _atomic_write_bytes(path, data)
+            except OSError as exc:
+                failures.append(f"{path}: {exc}")
+        for directory in reversed(self._created_dirs):
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        return failures
+
+    def commit(self) -> None:
+        for op in self._ops:
+            try:
+                self._commit_op(op)
+            except Exception as exc:
+                failures = self._rollback()
+                if failures:
+                    raise TransactionError(
+                        "transaction failed and rollback was incomplete: " + "; ".join(failures)
+                    ) from exc
+                raise
+        self._ops.clear()
+        self._snapshots.clear()
+        self._created_dirs.clear()
+
 
 @dataclass
 class Doc:
@@ -180,11 +292,11 @@ def iter_docs(root: Path) -> list[Doc]:
         docs.append(read_doc(path, root))
     return docs
 
-def write_meta(doc: Doc, updates: dict[str, str]) -> None:
-    """Rewrite frontmatter keys in place, keeping key order and everything else."""
-    lines = doc.text.splitlines(keepends=True)
+def meta_text(text: str, rel: str, updates: dict[str, str]) -> str:
+    """Return the document text with frontmatter keys updated, without writing."""
+    lines = text.splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
-        raise SystemExit(f"{doc.rel}: missing frontmatter")
+        raise SystemExit(f"{rel}: missing frontmatter")
     end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
     block = lines[1:end]
     seen = set()
@@ -198,7 +310,12 @@ def write_meta(doc: Doc, updates: dict[str, str]) -> None:
     for key, value in updates.items():
         if key not in seen:
             block.append(f"{key}: {value}\n")
-    doc.path.write_text("".join([lines[0], *block, lines[end], *lines[end + 1:]]), encoding="utf-8")
+    return "".join([lines[0], *block, lines[end], *lines[end + 1:]])
+
+
+def write_meta(doc: Doc, updates: dict[str, str]) -> None:
+    """Rewrite frontmatter keys in place through the single-file transaction."""
+    FileTxn().write_text(doc.path, meta_text(doc.text, doc.rel, updates)).commit()
 
 # ----------------------------------------------------------------------- checks
 
@@ -206,7 +323,8 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True,
           spec_level: str = "l2", accept_timeout: float = ACCEPT_TIMEOUT,
           accept_jobs: int = ACCEPT_JOBS, since: str = "HEAD",
           loc_budget: int | None = None, check_change: bool = True,
-          native_tests: str = "") -> Report:
+          native_tests: str = "", require_accepted: bool = False,
+          accept_runner: str = ACCEPT_RUNNER_DEFAULT) -> Report:
     report = Report()
     docs = iter_docs(root)
     active_docs = [d for d in docs if not d.is_archive]
@@ -215,7 +333,8 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True,
         report.add(WARN, "E0", PLANS, "no plan documents found; nothing to govern")
         _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs,
                        since=since, loc_budget=loc_budget, check_change=check_change,
-                       native_tests=native_tests)  # a specs-only project is still governed
+                       native_tests=native_tests, require_accepted=require_accepted,
+                       accept_runner=accept_runner)  # a specs-only project is still governed
         return report
 
     # E1: one active document per topic (filename is not trusted, the topic field is)
@@ -316,14 +435,17 @@ def check(root: Path, stale_task_days: int = 14, check_drift: bool = True,
     check_references(root, report)
     _check_spec_levels(root, report, spec_level, accept_timeout, accept_jobs,
                        since=since, loc_budget=loc_budget, check_change=check_change,
-                       native_tests=native_tests)
+                       native_tests=native_tests, require_accepted=require_accepted,
+                       accept_runner=accept_runner)
     return report
 
 def _check_spec_levels(root: Path, report: Report, spec_level: str,
                        accept_timeout: float = ACCEPT_TIMEOUT,
                        accept_jobs: int = ACCEPT_JOBS,
                        since: str = "HEAD", loc_budget: int | None = None,
-                       check_change: bool = True, native_tests: str = "") -> None:
+                       check_change: bool = True, native_tests: str = "",
+                       require_accepted: bool = False,
+                       accept_runner: str = ACCEPT_RUNNER_DEFAULT) -> None:
     """L1/L2 always; L3 (which spawns processes) only when asked.
 
     The default stays at L2 on purpose: `check` runs inside a lifecycle hook,
@@ -340,7 +462,9 @@ def _check_spec_levels(root: Path, report: Report, spec_level: str,
     if spec_level == "l3":
         check_evidence(root, report, execute=True, timeout=accept_timeout, jobs=accept_jobs,
                        changed=set(change_set.exec_items) if change_set is not None else None,
-                       native_tests=native_tests)
+                       native_tests=native_tests, runner=accept_runner)
+    if require_accepted:
+        check_accepted(root, report)
 
 def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
     """Directories at or below root that own a docs/plans tree.
@@ -385,7 +509,8 @@ def discover_projects(root: Path, max_depth: int = 6) -> list[Path]:
 def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
                spec_level: str = "l2", accept_timeout: float = ACCEPT_TIMEOUT,
                accept_jobs: int = ACCEPT_JOBS, since: str = "HEAD",
-               loc_budget: int | None = None) -> Report:
+               loc_budget: int | None = None, native_tests: str = "",
+               require_accepted: bool = False, accept_runner: str = ACCEPT_RUNNER_DEFAULT) -> Report:
     """Check one project, or every project below root if root has no plans.
 
     The rule is deliberately conservative: a root that owns docs/plans (or
@@ -397,7 +522,8 @@ def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
     if (root / PLANS).is_dir() or (root / SPECS).is_dir():
         return check(root, stale_task_days=stale_task_days, check_drift=check_drift,
                      spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs,
-                     since=since, loc_budget=loc_budget)
+                     since=since, loc_budget=loc_budget, native_tests=native_tests,
+                     require_accepted=require_accepted, accept_runner=accept_runner)
 
     projects = discover_projects(root)
     if not projects:
@@ -411,7 +537,8 @@ def check_tree(root: Path, stale_task_days: int = 14, check_drift: bool = True,
         # git history belongs to the repository, not to a nested project
         sub = check(project, stale_task_days=stale_task_days, check_drift=False,
                     spec_level=spec_level, accept_timeout=accept_timeout, accept_jobs=accept_jobs,
-                    check_change=False)
+                    check_change=False, native_tests=native_tests, require_accepted=require_accepted,
+                    accept_runner=accept_runner)
         for finding in sub.findings:
             finding.project = label
             report.findings.append(finding)
@@ -550,37 +677,40 @@ def cmd_close(args: argparse.Namespace) -> int:
             raise SystemExit("task has no conclusion yet; write the conclusion section before closing as merged")
 
     today = dt.date.today().isoformat()
+    topic_text: str | None = None
     if args.outcome == "merged":
         version = topic_doc.version + 1
         merged = as_list(topic_doc.meta.get("merged_from")) + [args.task]
-        write_meta(topic_doc, {
+        topic_text = meta_text(topic_doc.text, topic_doc.rel, {
             "version": str(version),
             "updated": today,
             "merged_from": "[" + ", ".join(merged) + "]",
             "status": "active",
         })
         entry = f"- {today} v{version}：{args.summary or args.task}（来自任务 {args.task}）\n"
-        text = topic_doc.path.read_text(encoding="utf-8")
-        topic_doc.path.write_text(append_changelog(text, entry), encoding="utf-8")
+        topic_text = append_changelog(topic_text, entry)
         extra = {"superseded_by": topic_doc.rel, "merged_into_version": str(version)}
     else:
         extra = {"superseded_by": topic_doc.rel}
 
     archive_path = root / ARCHIVE / f"{args.task}.md"
-    archive_path.parent.mkdir(parents=True, exist_ok=True)
     new_text = task.text
     if "## 结论" not in new_text:
         new_text = new_text.rstrip("\n") + "\n\n## 结论\n\n（未记录）\n"
-    archive_path.write_text(new_text, encoding="utf-8")
-    task.path.unlink()
-    archived = read_doc(archive_path, root)
-    write_meta(archived, {
+    archive_text = meta_text(new_text, archive_path.relative_to(root).as_posix(), {
         "status": "closed" if args.outcome == "merged" else "abandoned",
         "outcome": args.outcome,
         "closed": today,
         "superseded_at": today,
         **extra,
     })
+
+    txn = FileTxn()
+    if topic_text is not None:
+        txn.write_text(topic_doc.path, topic_text)
+    txn.write_text(archive_path, archive_text)
+    txn.delete(task.path)
+    txn.commit()
     print(f"closed {args.task} as {args.outcome} -> {archive_path.relative_to(root).as_posix()}")
     return 0
 
@@ -657,10 +787,11 @@ def cmd_adopt(args: argparse.Namespace) -> int:
             + f"superseded_at: {today}" + NL
             + "---" + NL
         )
-        dest.write_text(header + body.lstrip(), encoding="utf-8")
-        src.unlink()
-        record_move(root, rel, dest.relative_to(root).as_posix())
-        print(f"archived {rel} -> {dest.relative_to(root).as_posix()} (superseded by {args.superseded_by})")
+        dest_text = header + body.lstrip()
+        dest_rel = dest.relative_to(root).as_posix()
+        txn = FileTxn().write_text(dest, dest_text).delete(src)
+        txn.write_text(root / LEDGER_NAME, moves_text(root, rel, dest_rel)).commit()
+        print(f"archived {rel} -> {dest_rel} (superseded by {args.superseded_by})")
         return 0
 
     for doc in iter_docs(root):
@@ -684,12 +815,14 @@ def cmd_adopt(args: argparse.Namespace) -> int:
     # occupying the destination is a conflict.
     if dest.exists() and dest.resolve() != src.resolve():
         raise SystemExit(f"{dest} already exists")
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(header + body.lstrip(), encoding="utf-8")
+    dest_text = header + body.lstrip()
+    dest_rel = dest.relative_to(root).as_posix()
+    txn = FileTxn().write_text(dest, dest_text)
     if src != dest:
-        src.unlink()
-        record_move(root, rel, dest.relative_to(root).as_posix())
-    print(f"adopted {rel} -> {dest.relative_to(root).as_posix()} (active topic document)")
+        txn.delete(src)
+        txn.write_text(root / LEDGER_NAME, moves_text(root, rel, dest_rel))
+    txn.commit()
+    print(f"adopted {rel} -> {dest_rel} (active topic document)")
     return 0
 
 LEDGER_NAME = ".planctl-moves.json"
@@ -707,11 +840,14 @@ def load_moves(root: Path) -> list[dict]:
     return [item for item in data if isinstance(item, dict) and item.get("from")]
 
 
-def record_move(root: Path, old: str, new: str) -> None:
-    path = root / LEDGER_NAME
+def moves_text(root: Path, old: str, new: str) -> str:
     moves = load_moves(root)
     moves.append({"from": old, "to": new, "at": dt.date.today().isoformat()})
-    path.write_text(json.dumps(moves, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return json.dumps(moves, ensure_ascii=False, indent=2) + "\n"
+
+
+def record_move(root: Path, old: str, new: str) -> None:
+    FileTxn().write_text(root / LEDGER_NAME, moves_text(root, old, new)).commit()
 
 
 SCAN_IGNORE = ".planctlignore"
@@ -868,6 +1004,7 @@ class SpecItem:
     supersedes: str = ""
     budget: int = 0
     body: str = ""
+    declared_id: str = ""  # the explicit id inside the fence; the heading is only the index key
 
     def where(self) -> str:
         return f"{self.doc}:{self.line}"
@@ -980,6 +1117,7 @@ def parse_spec_items_text(body: str, rel: str) -> list[SpecItem]:
                 supersedes=str(meta.get("supersedes", "")),
                 budget=_as_int(meta.get("budget")),
                 body=body,
+                declared_id=str(meta.get("id", "")),
             )
         )
     return items
@@ -1072,10 +1210,16 @@ def check_specs(root: Path, report: Report, only_doc: str | None = None) -> None
 
     # E9: the item itself is well formed and uniquely named
     for item in scoped:
-        missing = [key for key in SPEC_REQUIRED if not getattr(item, key)]
+        missing = [
+            key for key in SPEC_REQUIRED
+            if not (item.declared_id if key == "id" else getattr(item, key))
+        ]
         if missing:
             report.add(ERR, "E9", item.where(), f"{item.id}: missing required field(s): {', '.join(missing)}")
             continue
+        if item.declared_id != item.id:
+            report.add(ERR, "E9", item.where(),
+                       f"heading id {item.id} does not match fenced id {item.declared_id}")
         if item.status not in SPEC_STATUSES:
             report.add(ERR, "E9", item.where(),
                        f"{item.id}: invalid status {item.status!r} (expected one of {', '.join(sorted(SPEC_STATUSES))})")
@@ -1413,6 +1557,35 @@ def is_repo_root(root: Path) -> bool:
     top = git_toplevel(root)
     return top is not None and top == root.resolve()
 
+def _untracked_changes(root: Path) -> list[FileChange] | None:
+    """Whole-file additions invisible to `git diff`; None means incomplete evidence."""
+    code, text = git_output(root, "ls-files", "--others", "--exclude-standard", "-z", "--")
+    if code != 0:
+        return None
+    changes: list[FileChange] = []
+    for rel in sorted(path for path in text.split("\0") if path):
+        path = _normalize_path(rel)
+        target = root / path
+        try:
+            # A symlink's blob is its target text, not the contents of the file it
+            # points at. Never follow an untracked link outside the repository.
+            data = os.fsencode(os.readlink(target)) if target.is_symlink() else target.read_bytes()
+        except OSError:
+            return None
+        binary = b"\0" in data
+        line_count = 0 if binary else len(data.decode("utf-8", errors="replace").splitlines())
+        changes.append(FileChange(
+            path=path,
+            status="added",
+            added=line_count,
+            # Even an empty text file gets a hunk: zero ΔLOC must not make an
+            # unauthorized new code file disappear from E11/E15.
+            hunks=[] if binary else [Hunk(start=1, count=line_count, added=line_count)],
+            binary=binary,
+        ))
+    return changes
+
+
 def collect_changes(root: Path, since: str = "HEAD") -> tuple[list[FileChange], bool]:
     if not is_repo_root(root):
         return [], False
@@ -1420,7 +1593,10 @@ def collect_changes(root: Path, since: str = "HEAD") -> tuple[list[FileChange], 
                             "--find-renames", since)
     if code != 0:
         return [], False
-    return parse_unified_diff(text), True
+    untracked = _untracked_changes(root)
+    if untracked is None:
+        return [], False
+    return parse_unified_diff(text) + untracked, True
 
 def ref_source(root: Path, ref: str, path: str) -> str | None:
     """One file as of `ref`, or None when it is new there or git failed."""
@@ -1450,10 +1626,11 @@ def head_source(root: Path, path: str) -> str | None:
 
 LOCK_VERSION = 1
 LOCK_SUFFIX = ".lock.json"
+EVIDENCE_NAME = "evidence.json"
 # Baseline is for inherited debt. These codes describe a present fact (the
-# accept fails, the assertion was edited), and exempting them would mean
-# permanently tolerating a violated spec, so they are never baselined.
-NO_BASELINE_CODES = {"E12", "E14", "E16"}
+# accept fails, the assertion was edited, or the evidence is stale), and
+# exempting them would mean permanently tolerating a violated spec.
+NO_BASELINE_CODES = {"E12", "E14", "E16", "E19"}
 
 @dataclass
 class AcceptRun:
@@ -1465,6 +1642,9 @@ class AcceptRun:
     seconds: float = 0.0
     timed_out: bool = False
     output: str = ""
+    # The budget this run was given. Without it a timeout message can only
+    # report elapsed time, which reads like "the limit was 137.6s".
+    budget: float | None = None
     touched: list[str] = field(default_factory=list)
     hit: str = ""
     ran: bool = False
@@ -1591,12 +1771,61 @@ def _accept_env() -> dict[str, str]:
     # when the captured text is supposed to be readable.
     return env
 
-def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT) -> tuple[int, float, bool, str]:
-    """Run one acceptance command in the project root. Returns (rc, seconds, timed_out, output)."""
+def _split_accept_command(cmd: str) -> list[str]:
+    """Split a command without invoking a shell, keeping Windows paths intact."""
+    try:
+        if os.name == "nt":
+            lexer = shlex.shlex(cmd, posix=False)
+            lexer.whitespace_split = True
+            lexer.commenters = ""
+            raw = list(lexer)
+            return [
+                token[1:-1]
+                if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'"
+                else token
+                for token in raw
+            ]
+        return shlex.split(cmd, posix=True)
+    except ValueError:
+        return []
+
+
+def _accept_argv(cmd: str) -> tuple[list[str] | None, str]:
+    """Return argv or a reason the command cannot run in whitelist mode."""
+    argv = _split_accept_command(cmd)
+    if not argv:
+        return None, "empty or unparsable command"
+    if any(token in ACCEPT_SHELL_TOKENS for token in argv):
+        return None, "shell operators are not allowed"
+    name = Path(argv[0].replace("\\", "/")).name.lower()
+    if name.endswith(".exe"):
+        name = name[:-4]
+    if name not in ACCEPT_ALLOWED_EXECUTABLES:
+        return None, f"executable {argv[0]!r} is not in the accept whitelist"
+    return argv, ""
+
+
+def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
+               runner: str = ACCEPT_RUNNER_DEFAULT) -> tuple[int, float, bool, str]:
+    """Run one acceptance command in the project root. Returns (rc, seconds, timed_out, output).
+
+    The default runner never hands the command to a shell. This is a guardrail
+    against accidental arbitrary commands, not a sandbox: an allowed interpreter
+    can still run project code (and an agent can still invoke it directly).
+    """
     started = time.monotonic()
+    if runner not in ACCEPT_RUNNERS:
+        return 126, time.monotonic() - started, False, f"[planctl] unknown accept runner: {runner!r}"
+    argv: list[str] | None = None
+    if runner == "whitelist":
+        argv, blocked = _accept_argv(cmd)
+        if argv is None:
+            return 126, time.monotonic() - started, False, f"[planctl] accept runner blocked: {blocked}"
     try:
         proc = subprocess.run(
-            cmd, shell=True, cwd=str(root), capture_output=True, text=True,
+            cmd if runner == "shell" else argv,
+            shell=runner == "shell",
+            cwd=str(root), capture_output=True, text=True,
             timeout=timeout, env=_accept_env(), errors="replace",
         )
         return proc.returncode, time.monotonic() - started, False, (proc.stdout or "") + (proc.stderr or "")
@@ -1622,7 +1851,8 @@ def describe_run(run: AcceptRun) -> str:
     if not run.ran:
         return run.note or "not run"
     if run.timed_out:
-        return f"timed out after {run.seconds:.1f}s"
+        limit = f" (limit {run.budget:g}s)" if run.budget else ""
+        return f"timed out after {run.seconds:.1f}s{limit}"
     headline = ""
     for line in reversed(run.output.strip().splitlines()):
         if line.strip():
@@ -1662,7 +1892,8 @@ def _looks_like_pytest(cmd: str) -> bool:
         return True
     return re.search(r"(^|[\s;&|])(pytest|py\.test)(\s|$)", cmd) is not None
 
-def _pytest_collected(root: Path, cmd: str, timeout: float) -> list[str]:
+def _pytest_collected(root: Path, cmd: str, timeout: float,
+                      runner: str = ACCEPT_RUNNER_DEFAULT) -> list[str]:
     """Ask pytest which files it would import -- the only honest coverage signal.
 
     Two output shapes have to be handled, because appending `--collect-only -q`
@@ -1672,7 +1903,7 @@ def _pytest_collected(root: Path, cmd: str, timeout: float) -> list[str]:
     Paths are relative to pytest's rootdir, which is not necessarily the
     project root, so matching against the scope is done on path suffixes.
     """
-    rc, _, timed_out, output = run_accept(root, f"{cmd} --collect-only -q --rootdir=.", timeout)
+    rc, _, timed_out, output = run_accept(root, f"{cmd} --collect-only -q --rootdir=.", timeout, runner)
     if timed_out:
         return []
     files: list[str] = []
@@ -1704,7 +1935,8 @@ def _same_path(scope: str, collected: str) -> bool:
         return False
     return right == left or right.endswith("/" + left)
 
-def _scope_hit(root: Path, item: SpecItem, cmd: str, timeout: float) -> tuple[list[str], str, list[str]]:
+def _scope_hit(root: Path, item: SpecItem, cmd: str, timeout: float,
+               runner: str = ACCEPT_RUNNER_DEFAULT) -> tuple[list[str], str, list[str]]:
     """Which scope files this command actually reads, and what it read at all.
 
     Literal path in the command is accepted as evidence; otherwise a pytest
@@ -1719,14 +1951,15 @@ def _scope_hit(root: Path, item: SpecItem, cmd: str, timeout: float) -> tuple[li
     if literal:
         return literal, "literal", []
     if _looks_like_pytest(cmd):
-        collected = _pytest_collected(root, cmd, min(timeout, 60))
+        collected = _pytest_collected(root, cmd, min(timeout, 60), runner)
         hit = [name for name in files if any(_same_path(name, other) for other in collected)]
         if hit:
             return hit, "collect", collected
         return [], "none", collected
     return [], "none", []
 
-def _run_one(root: Path, item: SpecItem, entry: dict, timeout: float) -> AcceptRun:
+def _run_one(root: Path, item: SpecItem, entry: dict, timeout: float,
+             runner: str = ACCEPT_RUNNER_DEFAULT) -> AcceptRun:
     accept_id = str(entry.get("id", "") or "A?")
     cmd = str(entry.get("cmd", "") or "").strip()
     run = AcceptRun(item=item.id, accept=accept_id, cmd=cmd, expect=str(entry.get("expect", "") or "rc0"))
@@ -1734,8 +1967,9 @@ def _run_one(root: Path, item: SpecItem, entry: dict, timeout: float) -> AcceptR
         run.note = "accept has no cmd"
         return run
     run.ran = True
-    run.rc, run.seconds, run.timed_out, run.output = run_accept(root, cmd, timeout)
-    run.touched, run.hit, run.collected = _scope_hit(root, item, cmd, timeout)
+    run.budget = timeout
+    run.rc, run.seconds, run.timed_out, run.output = run_accept(root, cmd, timeout, runner)
+    run.touched, run.hit, run.collected = _scope_hit(root, item, cmd, timeout, runner)
     if run.collected:
         # The assertion is the test file, not the scope. Freeze the former.
         scope = set(_scope_files(item))
@@ -1744,7 +1978,8 @@ def _run_one(root: Path, item: SpecItem, entry: dict, timeout: float) -> AcceptR
 
 def collect_evidence(root: Path, items: list[SpecItem], timeout: float = ACCEPT_TIMEOUT,
                      jobs: int = ACCEPT_JOBS, execute: bool = True,
-                     skipped: dict[str, str] | None = None) -> list[ItemEvidence]:
+                     skipped: dict[str, str] | None = None,
+                     runner: str = ACCEPT_RUNNER_DEFAULT) -> list[ItemEvidence]:
     """Turn items into evidence. Order is preserved; execution is concurrent."""
     evidence = [ItemEvidence(item=item) for item in items]
     skip_reasons = skipped or {}
@@ -1777,7 +2012,7 @@ def collect_evidence(root: Path, items: list[SpecItem], timeout: float = ACCEPT_
     if tasks:
         workers = max(1, min(jobs, len(tasks)))
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = [(index, pool.submit(_run_one, root, evidence[index].item, entry, timeout))
+            futures = [(index, pool.submit(_run_one, root, evidence[index].item, entry, timeout, runner))
                        for index, entry in tasks]
             for index, future in futures:
                 try:
@@ -1923,32 +2158,17 @@ def scope_line_count(root: Path) -> int:
     return total
 
 def git_delta_loc(root: Path) -> int | None:
-    """Tracked code changes (staged + unstaged) in lines. None when git cannot answer.
+    """Code changes (staged, unstaged and untracked) in lines.
 
-    Same definition as E18's budget counter: prose and generated reports are
+    Use the exact change set that feeds E18: prose and generated reports are
     excluded, otherwise REVIEW.md would report one ΔLOC in section 4 and a
-    different one in section 7 for the same turn.
+    different one in section 7 for the same turn. None means git could not
+    produce complete evidence; it must never be read as zero.
     """
-    try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), "diff", "HEAD", "--numstat"],
-            capture_output=True, text=True, encoding="utf-8", timeout=30, errors="replace",
-        )
-    except (OSError, subprocess.SubprocessError):
+    changes, ok = collect_changes(root)
+    if not ok:
         return None
-    if proc.returncode != 0:
-        return None
-    total = 0
-    for line in proc.stdout.splitlines():
-        fields = line.split("\t")
-        if len(fields) < 3:
-            continue
-        if not is_code_path(fields[2].split("\t")[-1]):
-            continue
-        for value in fields[:2]:
-            if value.isdigit():
-                total += int(value)
-    return total
+    return sum(change.added + change.removed for change in changes if is_code_path(change.path))
 
 def _check_lock_tamper(root: Path, report: Report, since: str = "HEAD") -> None:
     """E14, third half: a lock rewritten on its own is not a freeze, it is a bypass.
@@ -1972,14 +2192,15 @@ def _check_lock_tamper(root: Path, report: Report, since: str = "HEAD") -> None:
                    f"{path} 被直接改写，而 {spec_rel} 本轮没有任何变化；"
                    f"冻结值只能在规格变化之后由人执行 `planctl freeze` 更新")
 
-def run_native_tests(root: Path, report: Report, cmd: str, timeout: float) -> dict[str, object]:
+def run_native_tests(root: Path, report: Report, cmd: str, timeout: float,
+                     runner: str = ACCEPT_RUNNER_DEFAULT) -> dict[str, object]:
     """E16, second half: the tests that existed before the task is the oracle.
 
     They cannot be widened by the turn under review, which is precisely why they
     are worth running. This is opt-in because planctl cannot know how a project
     runs its own suite, and guessing would be a lie dressed as a check.
     """
-    rc, seconds, timed_out, output = run_accept(root, cmd, timeout)
+    rc, seconds, timed_out, output = run_accept(root, cmd, timeout, runner)
     headline = ""
     for line in reversed(output.strip().splitlines()):
         if line.strip():
@@ -1996,7 +2217,8 @@ def check_evidence(root: Path, report: Report, execute: bool = True,
                    timeout: float = ACCEPT_TIMEOUT, jobs: int = ACCEPT_JOBS,
                    changed: set[str] | None = None,
                    native_tests: str = "",
-                   skipped: dict[str, str] | None = None) -> EvidenceBundle:
+                   skipped: dict[str, str] | None = None,
+                   runner: str = ACCEPT_RUNNER_DEFAULT) -> EvidenceBundle:
     """E12 / E13 / E14 over the whole docs/specs tree."""
     bundle = EvidenceBundle()
     if not (root / SPECS).is_dir():
@@ -2008,7 +2230,7 @@ def check_evidence(root: Path, report: Report, execute: bool = True,
 
     states = _frozen_coverage(root, items, report, bundle.frozen)
     bundle.evidence = collect_evidence(root, items, timeout=timeout, jobs=jobs,
-                                       execute=execute, skipped=skipped)
+                                       execute=execute, skipped=skipped, runner=runner)
     _check_witnesses(root, bundle, report)
 
     for entry in bundle.evidence:
@@ -2054,8 +2276,276 @@ def check_evidence(root: Path, report: Report, execute: bool = True,
     }
     _check_lock_tamper(root, report)
     if native_tests:
-        bundle.numbers["native_tests"] = run_native_tests(root, report, native_tests, timeout)
+        bundle.numbers["native_tests"] = run_native_tests(root, report, native_tests, timeout, runner)
     return bundle
+
+
+# --------------------------------------------------------------- accepted gate
+#
+# REVIEW.md is for one reading. Acceptance needs something a later process can
+# consume without re-running the whole evidence layer: a snapshot that binds the
+# verdict to the exact specs and scoped code it was produced from. The snapshot
+# is deliberately not a human signature -- it only says "this evidence still
+# describes the current tree", and goes stale the moment either side moves.
+
+def _digest_files(entries: list[tuple[str, bytes | None]]) -> str:
+    digest = hashlib.sha256()
+    for rel, data in sorted(entries):
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(b"MISSING" if data is None else data)
+        digest.update(b"\0")
+    return "sha256:" + digest.hexdigest()
+
+
+def spec_content_digest(root: Path) -> str:
+    """Digest every spec and lock file, independent of git state."""
+    base = root / SPECS
+    entries: list[tuple[str, bytes | None]] = []
+    if base.is_dir():
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
+                continue
+            rel = path.relative_to(root).as_posix()
+            try:
+                entries.append((rel, path.read_bytes()))
+            except OSError:
+                entries.append((rel, None))
+    return _digest_files(entries)
+
+
+def scope_content_digest(root: Path) -> str:
+    """Digest the current contents of every active item's scope file.
+
+    Whole files, not symbol slices: a changed line elsewhere in the same file
+    is still a reviewable change, and E11 decides whether it was authorized.
+    Committing after review must not invalidate the evidence, so this does not
+    use `git diff`.
+    """
+    references: set[str] = set()
+    for item in load_spec_items(root):
+        if item.status != "active":
+            continue
+        for reference in item.scope:
+            path_text, _ = spec_reference(reference)
+            if path_text:
+                references.add(_normalize_path(path_text))
+    entries: list[tuple[str, bytes | None]] = []
+    for rel in sorted(references):
+        path = root / rel
+        try:
+            entries.append((rel, path.read_bytes() if path.is_file() else None))
+        except OSError:
+            entries.append((rel, None))
+    return _digest_files(entries)
+
+
+def change_set_digest(change_set: ChangeSet) -> str:
+    """Audit-only digest of the review-time *code* change set.
+
+    Exclude generated reports and the local evidence file itself. Otherwise the
+    second review of an unchanged tree would hash the first review's artifacts.
+    """
+    payload = []
+    for change in change_set.code_changes():
+        payload.append({
+            "path": change.path,
+            "status": change.status,
+            "added": change.added,
+            "removed": change.removed,
+            "old_path": change.old_path,
+            "binary": change.binary,
+            "hunks": [[hunk.start, hunk.count, hunk.added, hunk.removed] for hunk in change.hunks],
+        })
+    return sha(canonical(payload))
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+
+
+def _ensure_evidence_ignored(path: Path) -> None:
+    """Keep local evidence out of git when review runs without install-hooks."""
+    ignore = path.parent / ".gitignore"
+    local_names = (EVIDENCE_NAME, HOOK_CONFIG_NAME)
+    try:
+        if ignore.is_file():
+            text = ignore.read_text(encoding="utf-8")
+            present = {line.strip() for line in text.splitlines()}
+            missing = [name for name in local_names if name not in present]
+            if not missing:
+                return
+            if text and not text.endswith("\n"):
+                text += "\n"
+            ignore.write_text(text + "\n".join(missing) + "\n", encoding="utf-8")
+        else:
+            ignore.write_text(
+                "sessions/\nOPEN.md\nheartbeat.log\n" + "\n".join(local_names) + "\n",
+                encoding="utf-8",
+            )
+    except OSError:
+        # An unwritable ignore file must not hide the evidence itself; the
+        # repository's own ignore rules may already cover .planctl-hook/.
+        pass
+
+
+def evidence_document(root: Path, bundle: EvidenceBundle, report: Report,
+                      change_set: ChangeSet) -> dict[str, object]:
+    """Build the v1 snapshot; `accepted` is computed, never passed in."""
+    active = [item for item in load_spec_items(root) if item.status == "active"]
+    items: dict[str, dict[str, str]] = {}
+    for entry in bundle.evidence:
+        if entry.item.status != "active":
+            continue
+        items[entry.item.id] = {
+            "state": entry.state,
+            "frozen_state": entry.frozen_state,
+            "reason": entry.reason,
+        }
+
+    errors = [finding.as_dict() for finding in report.findings if finding.level == ERR]
+    reasons: list[str] = []
+    if not active:
+        reasons.append("no active spec items")
+    missing = [item.id for item in active if item.id not in items]
+    if missing:
+        reasons.append("missing evidence for " + ", ".join(missing[:3]))
+    for item in active:
+        entry = items.get(item.id)
+        if entry and entry["state"] != "verified":
+            reasons.append(f"{item.id} is {entry['state']}")
+        if entry and entry["frozen_state"] != "frozen":
+            reasons.append(f"{item.id} is {entry['frozen_state']}")
+    if errors:
+        reasons.append(f"{len(errors)} error(s) in evidence")
+    if not change_set.git_ok:
+        reasons.append("change set was not evaluated")
+    if not change_set.frozen:
+        reasons.append("specs are not frozen")
+    native = bundle.numbers.get("native_tests") if isinstance(bundle.numbers, dict) else None
+    if isinstance(native, dict) and not native.get("ok"):
+        reasons.append("native tests failed")
+
+    git_code, git_head = git_output(root, "rev-parse", "HEAD")
+    return {
+        "version": 1,
+        "kind": "planctl-evidence",
+        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "git_head": git_head.strip() if git_code == 0 else "",
+        "spec_digest": spec_content_digest(root),
+        "scope_digest": scope_content_digest(root),
+        "diff_digest": change_set_digest(change_set),
+        "change_set": {
+            "git_ok": change_set.git_ok,
+            "frozen": change_set.frozen,
+            "exec_items": sorted(change_set.exec_items),
+            "textual_items": sorted(change_set.textual_items),
+            "unsupported_items": sorted(change_set.unsupported_items),
+        },
+        "items": items,
+        "errors": errors,
+        "findings": [finding.as_dict() for finding in report.findings],
+        "numbers": bundle.numbers,
+        "native_tests": native if isinstance(native, dict) else None,
+        "accepted": not reasons,
+        "reason": "；".join(reasons),
+    }
+
+
+def write_evidence(root: Path, bundle: EvidenceBundle, report: Report,
+                   change_set: ChangeSet) -> dict[str, object]:
+    data = evidence_document(root, bundle, report, change_set)
+    path = _hook_path(root) / EVIDENCE_NAME
+    _ensure_evidence_ignored(path)
+    _atomic_write(path, json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    return data
+
+
+def _load_evidence(path: Path) -> dict[str, object] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def accepted_problems(root: Path) -> list[str]:
+    """Why the current tree is not covered by fresh accepted evidence."""
+    if not (root / SPECS).is_dir():
+        return []
+    path = _hook_path(root) / EVIDENCE_NAME
+    if not path.is_file():
+        return ["no evidence snapshot; run `planctl review`"]
+    data = _load_evidence(path)
+    if data is None:
+        return ["evidence.json is not a readable JSON object"]
+    if data.get("version") != 1 or data.get("kind") != "planctl-evidence":
+        return ["evidence.json has an unknown version or kind"]
+
+    problems: list[str] = []
+    if data.get("spec_digest") != spec_content_digest(root):
+        problems.append("specs or locks changed since review")
+    if data.get("scope_digest") != scope_content_digest(root):
+        problems.append("scoped code changed since review")
+
+    change = data.get("change_set")
+    if not isinstance(change, dict) or not change.get("git_ok"):
+        problems.append("review did not evaluate a git change set")
+    elif not change.get("frozen"):
+        problems.append("review ran before the specs were frozen")
+
+    errors = data.get("errors")
+    if not isinstance(errors, list) or errors:
+        problems.append("review recorded errors")
+
+    active = [item for item in load_spec_items(root) if item.status == "active"]
+    if not active:
+        problems.append("no active spec items")
+    items = data.get("items")
+    if not isinstance(items, dict):
+        items = {}
+    missing = [item.id for item in active if item.id not in items]
+    if missing:
+        problems.append("missing item evidence: " + ", ".join(missing[:3]))
+    for item in active:
+        entry = items.get(item.id)
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("state") != "verified":
+            problems.append(f"{item.id} is {entry.get('state', 'unknown')}")
+        if entry.get("frozen_state") != "frozen":
+            problems.append(f"{item.id} is {entry.get('frozen_state', 'unknown')}")
+
+    native = data.get("native_tests")
+    if isinstance(native, dict) and not native.get("ok"):
+        problems.append("native tests failed")
+    if data.get("accepted") is not True:
+        problems.append("evidence is marked not accepted")
+    return problems
+
+
+def check_accepted(root: Path, report: Report) -> None:
+    """E19: consume a fresh snapshot; never execute accepts here."""
+    if not (root / SPECS).is_dir():
+        return
+    problems = accepted_problems(root)
+    if not problems:
+        return
+    report.add(
+        ERR, "E19", f"{HOOK_DIR}/{EVIDENCE_NAME}",
+        "accepted 证据不成立：" + "；".join(problems[:8])
+        + "。运行 `planctl review` 重新生成，不要手写 evidence.json",
+    )
 
 
 # ---------------------------------------------------------------- change rules
@@ -2259,7 +2749,9 @@ def _span_covered(span: tuple[int, int] | None, allowed: list[tuple[int, int]]) 
     if span is None:
         return False
     low, high = span
-    return any(low <= end and high >= start for start, end in allowed)
+    # Intersection is not authorization: one in-scope line must not legitimize
+    # the rest of a hunk that crosses into an adjacent, unowned symbol.
+    return any(start <= low and high <= end for start, end in allowed)
 
 def check_change_set(root: Path, report: Report, since: str = "HEAD",
                      loc_budget: int | None = None) -> ChangeSet:
@@ -2530,6 +3022,7 @@ def _check_budget(root: Path, bundle: ChangeSet, report: Report) -> None:
 
 HOOK_DIR = ".planctl-hook"
 BASELINE_NAME = "baseline.json"
+HOOK_CONFIG_NAME = "config.json"
 HOOK_EVENTS = ("Stop", "SubagentStop")
 
 FIX_HINTS = {
@@ -2541,6 +3034,7 @@ FIX_HINTS = {
     "E6": "活跃文件引用了 archive 下的旧文档，改指活跃版本；若确属历史记录，行尾加 <!-- planctl:allow 原因 -->",
     "E7": "引用的计划路径已不存在，删掉或改指现存文档",
     "E8": "引用了 planctl 搬动过的旧路径，改用新路径",
+    "E19": "没有对当前 specs 与 scoped code 生效的 accepted 证据；重新运行 `planctl review`，不要手写 evidence.json",
 }
 
 
@@ -2560,9 +3054,9 @@ def fingerprint(finding: Finding) -> str:
 def baselinable(findings: list[Finding]) -> set[str]:
     """Fingerprints that may be inherited debt.
 
-    E12/E14/E16 are excluded: "this accept fails" and "this assertion was
-    edited" are facts about now, not history. Baselining them would silently
-    authorise a permanently violated spec.
+    E12/E14/E16/E19 are excluded: a failing accept, an edited assertion, or
+    stale evidence are facts about now, not history. Baselining them would
+    silently authorise a permanently violated spec.
     """
     return {fingerprint(item) for item in findings if item.code not in NO_BASELINE_CODES}
 
@@ -2576,6 +3070,30 @@ def fresh_findings(findings: list[Finding], known: set[str]) -> list[Finding]:
 
 def _hook_path(root: Path) -> Path:
     return root / HOOK_DIR
+
+
+def hook_config(root: Path) -> tuple[bool, str]:
+    """Read the local hook config; a broken file is closed, not treated as true."""
+    path = _hook_path(root) / HOOK_CONFIG_NAME
+    if not path.is_file():
+        return False, ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return False, f"ignoring malformed {HOOK_DIR}/{HOOK_CONFIG_NAME}: {exc}"
+    if not isinstance(data, dict) or data.get("version") != 1:
+        return False, f"ignoring {HOOK_DIR}/{HOOK_CONFIG_NAME} with unknown schema"
+    return bool(data.get("require_accepted")), ""
+
+
+def save_hook_config(root: Path, require_accepted: bool) -> None:
+    path = _hook_path(root) / HOOK_CONFIG_NAME
+    _ensure_evidence_ignored(path.parent / EVIDENCE_NAME)
+    data = {
+        "version": 1,
+        "require_accepted": bool(require_accepted),
+    }
+    _atomic_write(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def load_baseline(root: Path) -> set[str] | None:
@@ -2701,13 +3219,14 @@ def _record_invocation(root: Path, session: str, event: str, note: str) -> None:
         pass
 
 
-def _hook_decide(root: Path, session: str, event: str) -> tuple[int, str]:
+def _hook_decide(root: Path, session: str, event: str,
+                 require_accepted: bool = False) -> tuple[int, str]:
     """Return (exit code, one-line outcome for the heartbeat)."""
     if not discover_projects(root):
         return 0, "allow:no-governed-project"
 
     try:
-        report = check_tree(root, check_drift=False)
+        report = check_tree(root, check_drift=False, require_accepted=require_accepted)
     except Exception as exc:  # never wedge the agent because the checker broke
         print(f"planctl hook: check failed ({exc}); allowing stop", file=sys.stderr)
         return 0, "allow:check-failed"
@@ -2804,7 +3323,10 @@ def cmd_hook(args: argparse.Namespace) -> int:
 
     root = Path(payload.get("cwd") or args.root).resolve()
     session = str(payload.get("session_id") or "nosession")
-    code, note = _hook_decide(root, session, event)
+    require_accepted, config_note = hook_config(root)
+    if config_note:
+        print(f"planctl hook: {config_note}", file=sys.stderr)
+    code, note = _hook_decide(root, session, event, require_accepted=require_accepted)
     # Only leave a trace in repositories that opted into governance. A repo with
     # no .planctl-hook state must stay byte-identical after a turn, which is what
     # the silence tests pin down; once installed, silence is no longer acceptable.
@@ -2877,6 +3399,16 @@ def _merge_hook_settings(settings: Path, entries, uninstall: bool) -> str:
 def cmd_install_hooks(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
 
+    if not args.uninstall and args.require_accepted:
+        problems = accepted_problems(root)
+        if problems:
+            print("planctl install-hooks: refusing --require-accepted because the evidence "
+                  "is not currently accepted:", file=sys.stderr)
+            for problem in problems[:8]:
+                print(f"  - {problem}", file=sys.stderr)
+            print("  run `planctl review` first (and freeze committed specs)", file=sys.stderr)
+            return 2
+
     if not args.uninstall:
         target = root / "tools" / "planctl.py"
         source = Path(__file__).resolve()
@@ -2908,12 +3440,16 @@ def cmd_install_hooks(args: argparse.Namespace) -> int:
         print(_merge_hook_settings(root / name / "settings.json", entries, args.uninstall))
 
     if args.uninstall:
+        try:
+            (_hook_path(root) / HOOK_CONFIG_NAME).unlink(missing_ok=True)
+        except OSError:
+            pass
         return 0
 
-    ignore = _hook_path(root) / ".gitignore"
-    ignore.parent.mkdir(parents=True, exist_ok=True)
-    if not ignore.exists():
-        ignore.write_text("sessions/\nOPEN.md\nheartbeat.log\n", encoding="utf-8")
+    _hook_path(root).mkdir(parents=True, exist_ok=True)
+    _ensure_evidence_ignored(_hook_path(root) / EVIDENCE_NAME)
+    save_hook_config(root, args.require_accepted)
+    print(f"hook config: require_accepted={str(bool(args.require_accepted)).lower()}")
 
     if not _hook_path(root).joinpath(BASELINE_NAME).exists():
         known = baselinable(check_tree(root, check_drift=False).errors)
@@ -2940,26 +3476,32 @@ def cmd_check(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     report = check_tree(root, stale_task_days=args.stale_days, check_drift=not args.no_drift,
                         spec_level=args.level, accept_timeout=args.accept_timeout,
-                        accept_jobs=args.jobs, since=args.since, loc_budget=args.loc_budget)
+                        accept_jobs=args.jobs, since=args.since, loc_budget=args.loc_budget,
+                        native_tests=args.native_tests, require_accepted=args.require_accepted,
+                        accept_runner=args.accept_runner)
     if args.json:
         print(json.dumps([f.as_dict() for f in report.findings], ensure_ascii=False, indent=2))
     else:
         for finding in report.findings:
             print(f"  [{finding.level.upper()} {finding.code}] {finding_location(finding)}: {finding.message}")
         print(f"planctl: {len(report.errors)} error(s), {len(report.warnings)} warning(s)")
-        _print_verification_note(root, args.level)
+        _print_verification_note(root, args.level, require_accepted=args.require_accepted)
     if report.errors:
         return 1
     if args.strict and report.warnings:
         return 1
     return 0
 
-def _print_verification_note(root: Path, spec_level: str) -> None:
+def _print_verification_note(root: Path, spec_level: str,
+                             require_accepted: bool = False) -> None:
     """Never let a green L2 run read as "the spec was verified"."""
     if spec_level == "l0" or not (root / SPECS).is_dir():
         return
     items = [item for item in load_spec_items(root) if item.status == "active"]
     if not items:
+        return
+    if require_accepted and spec_level == "l2" and not accepted_problems(root):
+        print("planctl: accepted evidence is fresh and complete for the current scoped code")
         return
     unverified = sum(1 for item in items if not item.accept or item.owner != "human")
     if spec_level == "l3":
@@ -3195,7 +3737,7 @@ def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, st
             lines.append("无：不存在未经冻结的 accept 变更，也没有断言文件漂移。")
 
     lines += ["", "## 7 数字", ""]
-    lines.append(f"- `ΔLOC` = {_fmt_ratio(numbers.get('delta_loc'))}（tracked diff，untracked 不计）")
+    lines.append(f"- `ΔLOC` = {_fmt_ratio(numbers.get('delta_loc'))}（tracked + untracked code）")
     lines.append(f"- `blast_ratio` = {_fmt_ratio(numbers.get('blast_ratio'))}"
                  f"（ΔLOC / active scope 的 {numbers.get('scope_lines', 0)} 行）")
     lines.append(f"- `unverified_ratio` = {_fmt_ratio(numbers.get('unverified_ratio'))}"
@@ -3554,7 +4096,8 @@ def cmd_freeze(args: argparse.Namespace) -> int:
     witnesses: dict[str, dict[str, str]] = {}
     if not args.no_run:
         entries = collect_evidence(root, [item for item in items if item.status == "active"],
-                                   timeout=args.accept_timeout, jobs=args.jobs, execute=True)
+                                   timeout=args.accept_timeout, jobs=args.jobs, execute=True,
+                                   runner=args.accept_runner)
         failed = [entry for entry in entries if entry.state == "failed"]
         unverified = [entry for entry in entries if entry.state == "unverified" and entry.item.accept]
         for entry in failed:
@@ -3643,7 +4186,7 @@ def cmd_review(args: argparse.Namespace) -> int:
                             timeout=args.accept_timeout, jobs=args.jobs,
                             changed=set(change_set.exec_items),
                             native_tests=args.native_tests,
-                            skipped=skip)
+                            skipped=skip, runner=args.accept_runner)
     changes = item_changes(root, args.since)
     text = render_review(root, bundle, changes, report, args.title or project_title(root), change_set)
 
@@ -3652,11 +4195,20 @@ def cmd_review(args: argparse.Namespace) -> int:
     target.write_text(text, encoding="utf-8")
 
     numbers = bundle.numbers
+    evidence = None
+    try:
+        evidence = write_evidence(root, bundle, report, change_set)
+    except OSError as exc:
+        print(f"planctl review: could not write {HOOK_DIR}/{EVIDENCE_NAME}: {exc}", file=sys.stderr)
+
     print(f"planctl review: {numbers.get('active', 0)} active -- "
           f"{numbers.get('verified', 0)} verified, {numbers.get('failed', 0)} failed, "
           f"{numbers.get('unverified', 0)} unverified, {numbers.get('pending-approval', 0)} pending approval")
     print(f"  -> {target.relative_to(root).as_posix() if target.is_relative_to(root) else target.as_posix()}"
           f" ({len(text.splitlines())} lines)")
+    if evidence is not None:
+        status = "accepted" if evidence.get("accepted") else f"NOT accepted: {evidence.get('reason')}"
+        print(f"  evidence -> {HOOK_DIR}/{EVIDENCE_NAME} ({status})")
     print(f"  numbers: dLOC={_fmt_ratio(numbers.get('delta_loc'))}"
           f" blast={_fmt_ratio(numbers.get('blast_ratio'))}"
           f" unverified={_fmt_ratio(numbers.get('unverified_ratio'))}"
@@ -3665,7 +4217,9 @@ def cmd_review(args: argparse.Namespace) -> int:
         print(f"  [{finding.level.upper()} {finding.code}] {finding_location(finding)}: {finding.message}")
     if args.json:
         print(json.dumps({"numbers": numbers,
-                          "findings": [f.as_dict() for f in report.findings]},
+                          "findings": [f.as_dict() for f in report.findings],
+                          "accepted": bool(evidence and evidence.get("accepted")),
+                          "reason": evidence.get("reason") if evidence else "evidence not written"},
                          ensure_ascii=False, indent=2))
     return 1 if report.errors else 0
 
@@ -3724,6 +4278,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--since", default="HEAD", help="git ref to diff the change set against (default HEAD)")
     p.add_argument("--loc-budget", type=int, default=None, help="override the B2 ΔLOC budget")
     p.add_argument("--native-tests", default="", help="command for the project's own suite (E16)")
+    p.add_argument("--require-accepted", action="store_true",
+                   help="require fresh, fully verified evidence from `planctl review` (E19)")
+    p.add_argument("--accept-runner", choices=sorted(ACCEPT_RUNNERS), default=ACCEPT_RUNNER_DEFAULT,
+                   help="how accept commands run: whitelist (default) or legacy shell")
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("spec-init", help="create a spec document skeleton (docs/specs)")
@@ -3746,6 +4304,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--force", action="store_true", help="freeze even if checks or accepts fail")
     p.add_argument("--accept-timeout", type=float, default=ACCEPT_TIMEOUT)
     p.add_argument("--jobs", type=int, default=ACCEPT_JOBS)
+    p.add_argument("--accept-runner", choices=sorted(ACCEPT_RUNNERS), default=ACCEPT_RUNNER_DEFAULT,
+                   help="how accept commands run: whitelist (default) or legacy shell")
     p.set_defaults(func=cmd_freeze)
 
     p = sub.add_parser("review", help="run L3 and write the review package (REVIEW.md)")
@@ -3757,6 +4317,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--since", default="HEAD", help="git ref to diff the change set against")
     p.add_argument("--loc-budget", type=int, default=None)
     p.add_argument("--native-tests", default="", help="command for the project's own suite (E16)")
+    p.add_argument("--accept-runner", choices=sorted(ACCEPT_RUNNERS), default=ACCEPT_RUNNER_DEFAULT,
+                   help="how accept commands run: whitelist (default) or legacy shell")
     p.add_argument("--affected-only", action="store_true",
                    help="skip unchanged items whose scope files did not change "
                         "(requires --native-tests: skipping is only honest when "
@@ -3789,6 +4351,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=int, default=30)
     p.add_argument("--settings-dir", nargs="*", default=None,
                    help="project settings dir(s) to write (default: whichever of .codebuddy/.workbuddy exist)")
+    p.add_argument("--require-accepted", action="store_true",
+                   help="make the hook require fresh accepted evidence (refuses install until evidence is ready)")
     p.set_defaults(func=cmd_install_hooks)
 
     p = sub.add_parser("baseline", help="inspect or reset which findings the gate ignores")
