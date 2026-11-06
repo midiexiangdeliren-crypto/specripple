@@ -3,7 +3,44 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
-## v0.5.0 (unreleased, in tree)
+## v0.6.0 (2026-11-06)
+
+The release that makes the gate *binding* rather than advisory. Two threads run
+through it: evidence that expires instead of being believed, and decisions that
+have to be recorded instead of remembered.
+
+Highlights, in the order the work happened:
+
+- **change-set layer** (the v0.5.0 section below): a spec item now says which
+  code may move, not only what should be true — E11/E15/E16/E17/E18.
+- **gate correctness (P3.1)**: E9 fence identity, whole-hunk containment, untracked
+  code in the change set, `--native-tests` actually wired to E16.
+- **accepted evidence (P5–P5.1)**: `review` writes `.planctl-hook/evidence.json`;
+  `check --require-accepted` refuses stale or incomplete evidence; `install-hooks
+  --require-accepted` refuses to install a hook that would block immediately.
+- **whitelist accept runner (P5.2)**: `shell=False` + argv, shell metacharacters
+  refused; `--accept-runner shell` keeps the old escape hatch.
+- **L0 transactions (P5.3)**: `close`/`adopt`/`write_meta`/move ledger commit
+  through `FileTxn`, which snapshots and rolls back in reverse on failure.
+- **source mapping (P6)**: `sources:` on an entry, so `impact` yields file paths
+  with provenance; D7 (stale path) and D8 (outside the repo).
+- **candidate record and report (P7)**: `.specmap/candidates.json` holds
+  changed/checked/unconfirmed; `report` returns failed / evidence-insufficient /
+  passed and never folds silence into a pass.
+- **assertion baseline (P8)**: the assertion set is frozen; deleting or loosening
+  one is blocking drift with an old → new diff, and a widening needs `--reason`.
+- **entry-level git baseline (P9)**: `changes` maps a diff back to entry ids, and
+  `impact` falls back to a deleted entry's baseline copy so its edges survive.
+
+CI now runs `review --native-tests` and `check --level l2 --require-accepted`, so
+a green self-hosting job means the accepts ran and the evidence is fresh. This
+also includes the fixes those runs exposed: the collect-only probe no longer
+shares the accept's `--basetemp` (pytest empties it at session start), and no
+accept runs the whole suite (that would freeze every test file as a witness).
+
+Suite: 302 passed. Gate: 13 active items, 13 verified, evidence accepted.
+
+## v0.5.0 (bundled into v0.6.0)
 
 The change-set layer: a spec item no longer just says what should be true, it
 says which code is allowed to move. A turn is now allowed to change code only
@@ -393,7 +430,7 @@ not impersonate each other), following renames as one event, and guessing in a
 non-git directory — `changes` exits 2 there, `impact` keeps its old behaviour.
 Eight regressions in `tests/test_gitbase.py`.
 
-## v0.4.0 (unreleased, in tree)
+## v0.4.0 (bundled into v0.6.0)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`
 field. It is verified when a command ran, produced the expected result, and

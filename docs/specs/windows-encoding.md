@@ -45,7 +45,7 @@ locale 都读得动）。`tools/planctl.py` 是 `install-hooks` 生成的随仓�
 让 deny 理由带上中文路径后要求 stdout 仍是纯 ASCII。三条都在修复前的 HEAD 版本上
 实测过全红（cp936 管道的 `0xd6` 字节），修复后全绿。
 
-## SPEC-002 v0.5.0 的版本与许可证事实一致
+## SPEC-002 v0.6.0 的版本与许可证事实一致
 
 ```spec
 id: SPEC-002
@@ -60,7 +60,10 @@ scope:
   - tests/test_release_state.py
 accept:
   - id: A1
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-002 tests/test_release_state.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-002 tests/test_release_state.py -k license
+    expect: rc0
+  - id: A2
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-002-a2 tests/test_release_state.py -k version
     expect: rc0
 ```
 
@@ -72,6 +75,12 @@ Fixed 段、README 的"状态"段同样是发版事实的一部分。`tests/test
 
 2026-10-30 起许可证也是发版事实：根目录 `LICENSE` 为 MIT 全文，`pyproject.toml`
 声明 `license = "MIT"`，README 指向它；测试同时断言三处都存在且一致。
+
+2026-11-06 发布 v0.6.0：`pyproject.toml` 与 `uv.lock` 的工作区包版本一起从 0.5.0 改到 0.6.0，
+CHANGELOG 顶部换成 `## v0.6.0 (2026-11-06)`，此前两个标着 unreleased 的段落改为
+`bundled into v0.6.0`。同轮把一条 accept 拆成两条：A1 `-k license`、A2 `-k version`——
+版本与许可证是两个独立事实，红了要能直接看出是哪一个。这样这次发布本身就是一次 exec 变更，
+两个受保护文件（`pyproject.toml` / `uv.lock`）的改动因此有主，而不是靠"只是改文档"蒙混过去。
 
 两个 accept 于 2026-10-28 起草并当场跑绿；冻结值与证据表分别见
 `docs/specs/windows-encoding.lock.json` 与仓库根的 `REVIEW.md`。

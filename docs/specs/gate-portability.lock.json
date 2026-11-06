@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/gate-portability.md",
-  "frozen_at": "2026-11-03T16:51:36",
+  "frozen_at": "2026-11-06T14:18:57",
   "items": {
     "SPEC-101": {
       "accept": [
@@ -23,10 +23,15 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe",
           "expect": "rc0",
           "id": "A4"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 planctl/tests/test_planctl.py -k ci_runs",
+          "expect": "rc0",
+          "id": "A5"
         }
       ],
-      "accept_digest": "sha256:71dc5fcf78ca5afa",
-      "body_digest": "sha256:37f79cebafc2ad90",
+      "accept_digest": "sha256:1a17c519b2e3adaa",
+      "body_digest": "sha256:dab851f862231438",
       "owner": "human",
       "scope": [
         "planctl/planctl.py",

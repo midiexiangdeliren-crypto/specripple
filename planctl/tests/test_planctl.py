@@ -750,3 +750,18 @@ def test_collect_probe_does_not_reuse_the_accept_basetemp():
     )
     without = planctl._probe_command("pytest -q tests")
     assert without == "pytest -q tests --collect-only -q --rootdir=."
+
+
+def test_ci_runs_the_accepted_gate_and_the_native_oracle():
+    """CI must consume the gates this repository added, not just the old ones.
+
+    A flag dropped from the workflow is invisible: the job stays green while the
+    gate it was supposed to enforce stops running. That is the same failure mode
+    as a deleted assertion, so it gets the same treatment -- a test.
+    """
+    workflow = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "--require-accepted" in workflow
+    assert "--native-tests" in workflow
+    assert workflow.count("python tools/planctl.py review") == 1

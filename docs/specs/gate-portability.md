@@ -30,6 +30,9 @@ accept:
   - id: A4
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe
     expect: rc0
+  - id: A5
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 planctl/tests/test_planctl.py -k ci_runs
+    expect: rc0
 ```
 
 2026-11-02：用户明确要求补齐 L0 事务、accepted 证据门与白名单 runner 的人类规格并重新冻结。
@@ -44,6 +47,13 @@ A2 原先是一条命令跑四个测试文件，在默认 120s accept 预算下�
 正在跑的那次验收的目录被删掉，表现为"本来全绿、却多出 1 个 session error"。它只在并发 `review`
 下出现（首次观测是 SPEC-101/A2 在 `--jobs 4` 时红、单独跑绿），因此很容易被误当成偶发。
 现在探针把 basetemp 改成 `X-collect`，隔离到自己的目录（A4）。
+
+2026-11-06：CI 的 `govern` 作业此前只跑 `review`（没有 `--native-tests`）与 `check --level l2`
+（没有 `--require-accepted`），等于"门禁装好了但没接电"：accept 跑了，却没有任何一步要求证据
+新鲜完整。现在两步都接上，`--require-accepted` 让"本轮 review 没跑/没跑完"直接变红。CI 是否真的
+带这两个参数由 A5 钉住——从工作流里删掉一个 flag，作业依旧全绿，这正是"断言被删"的同一种失败，
+所以用同样的办法对待。`specripple report` 故意不进 CI：它还判候选覆盖，而本仓库不维护候选记录，
+放进去只会每次都 `evidence-insufficient`。
 
 `discover_projects` 现在对遍历顺序排序：`os.walk` 返回的是文件系统偏好的顺序（APFS 是插入序、
 ext4 常常是目录序），不排序会让 findings 和它们的 `project::path` 前缀在笔记本与 CI 之间漂移。
