@@ -13,7 +13,7 @@ specripple 的差异点不是"有变更闭环"（Spec Kit 的 Living/Flow-Back S
 
 | 项 | 内容 | 完成判据 |
 | --- | --- | --- |
-| 发版 | 维护者审阅本轮改动，提交、打标签、推 GitHub | 标签 + release 附件（`uv build` 的 wheel/sdist）。**2026-11-06**：版本号 0.5.0 → 0.6.0，CHANGELOG 顶部改为 `v0.6.0 (2026-11-06)` 并把此前两个 `unreleased` 段落标为 bundled；`uv build` 本地产出 `specripple-0.6.0-py3-none-any.whl` / `.tar.gz`（`License-Expression: MIT`）。注解标签 `v0.6.0` **已在本地创建**（指向 `96fb09f`）；`git push origin main` 与 `git push origin v0.6.0` 在当日因 `Recv failure: Connection was reset` 未完成，需重试——标签已存在，不要再 `git tag` 一次 |
+| 发版 | 维护者审阅本轮改动，提交、打标签、推 GitHub | 标签 + release 附件（`uv build` 的 wheel/sdist）。**2026-11-06**：版本号 0.5.0 → 0.6.0，CHANGELOG 顶部改为 `v0.6.0 (2026-11-06)` 并把此前两个 `unreleased` 段落标为 bundled；`uv build` 本地产出 `specripple-0.6.0-py3-none-any.whl` / `.tar.gz`（`License-Expression: MIT`）。`main` 与注解标签 `v0.6.0`（→ `96fb09f`）已推送，远端 `refs/tags/v0.6.0^{}` 指向该提交。**仍差**：GitHub Release 与两个产物附件的上传——本机没有 `gh`，仓库又是私有的，匿名 API 拿不到 token 权限，需要在网页或带 token 的环境里补 |
 | CI | GitHub Actions：uv sync + pytest，Windows/Linux/macOS 矩阵 | ~~三平台全绿徽章（工作流已入树，首个远端跑绿后补徽章）~~ → 三平台 + 自举作业全绿（run 40660474405 对应 acdcdd1；当前 HEAD 3a0e2b5 的 run 40661178292 亦四作业全绿，2026-10-28）。不挂徽章：私有仓的 GitHub 徽章需要带 token 才渲染，而带 token 的 URL 不能进仓库；状态以 run 记录与 CHANGELOG 为准。**2026-11-06**：自举作业接上新门禁——`review --native-tests`、`verify`（比对断言基线）、`check --level l2 --require-accepted`；工作流是否带这两个 flag 由 `test_ci_runs_the_accepted_gate_and_the_native_oracle` 钉住 |
 | LICENSE | ~~选型并补文件（维护者决策）~~ → 维护者 2026-10-30 选定 **MIT**：新增 `LICENSE`、`pyproject.toml` 的 `license` 字段与 README 指向；`tests/test_release_state.py` 断言三处一致 | 仓库根有 LICENSE，README 引用 |
 
