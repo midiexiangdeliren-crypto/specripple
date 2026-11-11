@@ -34,6 +34,9 @@ experiment3/snapshots/
 *.tmp
 .DS_Store
 
+# per-turn task package (rebuild with `planctl delta`); read it, do not commit it
+SPEC-DELTA.md
+
 # compiled manuscript output (XeLaTeX); source is the .tex next to it
 paper/*.pdf
 paper/*.aux
