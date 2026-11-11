@@ -1,11 +1,11 @@
 {
   "doc": "docs/specs/experiment6-evidence.md",
-  "frozen_at": "2026-11-11T08:51:45",
+  "frozen_at": "2026-11-11T18:10:26",
   "items": {
     "SPEC-701": {
       "accept": [
         {
-          "cmd": "uv run --no-sync python -m py_compile experiment6/run6.py experiment6/collect6.py experiment6/workbuddy/grade.py",
+          "cmd": "uv run --no-sync python -m py_compile experiment6/run6.py experiment6/collect6.py experiment6/freeze6.py experiment6/workbuddy/grade.py",
           "expect": "rc0",
           "id": "A1"
         },
@@ -13,14 +13,21 @@
           "cmd": "uv run --no-sync python experiment6/run6.py --dry-run",
           "expect": "rc0",
           "id": "A2"
+        },
+        {
+          "cmd": "uv run --no-sync python experiment6/freeze6.py --check",
+          "expect": "rc0",
+          "id": "A3"
         }
       ],
-      "accept_digest": "sha256:2e2c01413930a5e0",
-      "body_digest": "sha256:fb27ad90e87b60d8",
+      "accept_digest": "sha256:8f03d9eed9160092",
+      "body_digest": "sha256:7c69fbc7d73a233a",
       "owner": "human",
       "scope": [
         "experiment6/collect6.py",
         "experiment6/run6.py",
+        "experiment6/freeze6.py",
+        "experiment6/freeze6.json",
         "experiment6/results/order.json",
         "experiment6/workbuddy/grade.py",
         "experiment6/results/runs/deepseek-T1.json",
