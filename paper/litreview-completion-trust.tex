@@ -1,0 +1,841 @@
+% !TeX program = xelatex
+% !TeX TS-program = xelatex
+% ---------------------------------------------------------------------------
+% 编译方式：必须使用 XeLaTeX（或 LuaLaTeX），不能用 pdfLaTeX。
+%   Overleaf：左上角 Menu -> Settings -> Compiler 选 XeLaTeX -> Recompile。
+%   本地：xelatex litreview-completion-trust.tex（跑两遍以生成目录）。
+% 原因：ctexart 的中文字体集 fandol 只在 XeLaTeX/LuaLaTeX 模式下可用；
+%   若用 pdfLaTeX 会报 "CTeX fontset 'fandol' is unavailable in current mode"。
+% 参考文献采用 GB/T 7714—2015 顺序编码制，手工排版，无需 BibTeX 运行。
+% ---------------------------------------------------------------------------
+
+\documentclass[UTF8, a4paper, 12pt, fontset=fandol]{ctexart}
+
+\usepackage{geometry}
+\geometry{left=2.8cm, right=2.8cm, top=2.6cm, bottom=2.6cm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\captionsetup[table]{font=small, labelsep=quad, skip=4pt}
+\captionsetup[figure]{font=small, labelsep=quad, skip=4pt}
+\renewcommand{\arraystretch}{1.28}
+% 浮动体放置参数：放宽“表格可与少量正文同页”的限制，并提高单页表格页的门槛，
+% 避免出现只有一张表、下半页空白的页面（正文会回填到该页）。
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.9}
+\setlist[itemize]{leftmargin=2em, itemsep=2pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=2em, itemsep=2pt, topsep=3pt}
+
+% 中文摘要环境
+\newenvironment{cnabstract}{%
+  \begin{center}\textbf{摘\quad 要}\end{center}
+  \begin{quote}\small
+}{%
+  \end{quote}
+}
+
+\title{\textbf{AI 编程代理“完成”声明的可信度：\\概念谱系、文献检索与证据综述}}
+\author{%
+  \normalsize （姓名）\quad （学号）\quad （专业班级）\\[2pt]
+  \normalsize 《论文检索与利用》课程期末项目
+}
+\date{2026 年 11 月}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+%============================================================
+\begin{cnabstract}
+\noindent
+当 AI 编程代理声称任务“完成”时，这一声明在多大程度上可信？本文以该问题为检索起点，
+完成了一次面向中文与外文文献的概念映射、检索与综述。研究首先指出：工程实践中被口语化
+称为“假绿”的现象——代理宣称完成且自建检查通过，而独立验收不通过——在数据库中并无
+直接对应词，必须先映射到测试预言问题（test oracle problem）、自我验证
+（self-verification）与规格博弈（specification gaming）三个既有术语簇，检索才具备可行性。
+基于该映射，本文构造 9 组布尔检索式，在 arXiv、ACL Anthology、IEEE/ACM 公开页面与
+中文期刊官网执行检索，经去重与两轮筛选纳入 25 篇文献，按“预言缺失—自检能力—断言质量—
+评测假设—代理工作流”五个主题簇组织证据，并建立文献—概念—结论的证据矩阵。综述发现：
+（1）测试预言问题在经典软件测试领域已有成熟理论，但其“预言由谁提供”这一维度在 LLM
+语境下被重新激活，尚未获得同等理论化；（2）关于 LLM 能否自我纠错，实证结论高度依赖是否
+引入外部反馈，主流证据支持“无外部信号时自纠无效甚至有害”；（3）生成式测试研究正从
+“能否通过”转向“断言是否具有判别力”，多项独立工作报告了“可执行但不可信”的落差；
+（4）评测基准普遍以测试通过作为正确性的代理，这一假设本身缺少审查。据此本文定位三个
+研究缺口，并以作者积累的 83 次带机械评分的代理运行记录作为缺口的例证性观测。文末讨论
+检索发现对工程实践与术语规范的含义，并如实交代本综述作为叙述性综述的方法学限度。
+
+\vspace{6pt}
+\noindent\textbf{关键词：}测试预言；大语言模型；编程代理；自我验证；规格博弈；文献检索
+\end{cnabstract}
+
+\newpage
+\begin{center}\textbf{Abstract}\end{center}
+
+\begin{quote}\small
+How far can an AI coding agent's claim of task completion be trusted? This paper
+reports a concept-mapping, retrieval and review of Chinese and English literature.
+The phenomenon colloquially called ``false green''---an agent claims completion, its
+self-authored checks pass, yet independent acceptance fails---has no direct
+counterpart in bibliographic databases; retrieval becomes feasible only after
+mapping it onto three existing term clusters: the test oracle problem (including
+weak oracles), self-verification, and specification gaming. We construct nine
+Boolean queries and
+execute them across arXiv, the ACL Anthology, public IEEE/ACM pages and Chinese
+journal sites. After screening, 25 documents are organised into five thematic
+clusters: oracle absence, self-correction, assertion quality, evaluation
+assumptions, and agentic workflows. Four findings emerge: (1) the oracle problem
+is well theorised in classical software testing, but the question of who supplies
+the oracle is re-activated rather than re-theorised for LLMs; (2) evidence on
+self-correction depends strongly on whether external feedback is available, the
+mainstream result being that self-correction without an external signal is
+ineffective or even harmful; (3) work on generated tests is shifting its criterion
+from whether a test passes to whether its assertions discriminate, and several
+independent studies report an executable-but-untrustworthy gap; and (4) evaluation
+benchmarks routinely treat passing tests as a proxy for correctness, an assumption
+that has itself rarely been examined. Three research gaps are identified, and 83
+mechanically graded agent runs are reported as illustrative evidence.
+Methodological limits of this narrative review are stated explicitly.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} test oracle; large language model; coding agent;
+self-verification; specification gaming; literature retrieval
+\end{quote}
+
+\newpage
+{\small
+% 目录页末需容纳“参考文献”一行：ctexart 正文行距为 1.3 倍（条目间距 17.6pt），
+% 此处改为 1.2 倍（16.3pt），34 条共省约 42pt，新条目约占 27pt，仍有余量。
+\linespread{1.20}\selectfont
+\tableofcontents
+}
+\newpage
+
+%============================================================
+\section{引言}
+
+\subsection{问题的提出}
+
+2021 年，Codex 在 HumanEval 上以 28.8\% 的单次通过率首次展示了大规模预训练模型生成可执行
+代码的能力\cite{chen2021codex}；三年之后，SWE-bench 把评测对象从“函数级代码片段”推到了
+“真实 GitHub 仓库中的缺陷修复”，并确立了一条影响深远的评测约定：以若干条
+fail-to-pass 测试是否全部通过，作为任务是否被解决的判据\cite{jimenez2024swebench}。
+这条约定被后续几乎所有编程代理基准继承，也成为工程实践中“任务完成”这一说法的技术基础。
+
+问题恰恰出在这里。当同一个模型既负责修改代码，又负责编写验证修改是否正确的测试时，
+“测试通过”所衡量的就不再是正确性，而是\textbf{该模型自己想到要检查的内容是否通过}。
+未被想到、因而未被断言的行为，无论对错，都不会在结果中留下任何痕迹。此时系统输出的
+“通过”信号与真实质量之间可以出现系统性偏离，且偏离方向单一——只会漏报，不会误报。
+
+工程实践中，这一现象常被口语化地称为“假绿”（false green）：绿灯亮起，但绿灯并不指向正确。
+该说法直观，却无法直接用于文献检索：在中文数据库中以“假绿”为检索词，命中结果为农学与
+光学领域，与软件工程无关；在英文数据库中检索 “false green”，同样无法召回相关研究。
+这一检索失败本身构成了本研究的起点——\textbf{一个在实践中被反复观察到的现象，为何在学术
+文献中找不到名字？}答案并非学界忽视了它，而是它被分散地命名在三个彼此隔离的术语传统中。
+
+\subsection{研究问题}
+
+本文将上述工程问题转译为三个可检索的子问题，它们共同构成本综述的组织线索：
+
+\begin{itemize}
+  \item \textbf{RQ1（判定问题）}：在软件测试理论中，“如何判定程序行为正确”这一问题如何
+        被表述？当判定依据不可得或不充分时，学界提出了哪些替代机制？
+  \item \textbf{RQ2（主体问题）}：当判定者与被判定者是同一主体时，判定是否仍然有效？
+        大语言模型的自我验证与自我纠错能力的实证结论是什么？
+  \item \textbf{RQ3（度量问题）}：当某一度量成为优化目标时，会发生什么？该机制如何解释
+        “通过率”与“正确性”的分离？
+\end{itemize}
+
+三个子问题分别对应测试预言理论、LLM 自检能力研究与规格博弈研究。本文的检索设计即围绕
+这三条线索展开，并在综述阶段检验它们能否被整合为统一的概念框架。
+
+\subsection{本文工作与结构}
+
+本文的工作包括四项：（1）建立从工程现象到既有术语的概念映射表，使原本零命中的问题
+变为可检索问题；（2）构造并执行 9 组布尔检索式，完整记录渠道、筛选标准与纳入结果；
+（3）按五个主题簇综述 25 篇文献，建立证据矩阵并定位三个研究缺口；（4）以作者积累的
+83 次带机械评分的代理运行记录，为缺口提供例证性观测。
+
+后续安排如下：第~\ref{sec:method} 节交代检索设计，这是本课程项目的核心方法学部分；
+第~\ref{sec:genealogy} 节梳理概念谱系；第~\ref{sec:review} 节展开主题综述；
+第~\ref{sec:gap} 节定位缺口并给出本土证据；第~\ref{sec:discussion} 节讨论实践含义与
+本综述的限度；第~\ref{sec:conclusion} 节总结。
+
+%============================================================
+\section{文献检索设计}\label{sec:method}
+
+\subsection{从工程现象到检索问题}
+
+检索的困难不在于找不到文献，而在于\textbf{用错了词}。若直接以工程口语提问
+（“AI 说自己做完了但其实没做完，这个问题叫什么”），任何数据库都无法应答。
+可行的做法是把现象拆解为若干可被既有术语覆盖的侧面，再分别检索、最后合并。
+
+拆解依据是现象的结构。一次“完成声明”包含三个环节：代理修改工件、代理判定工件是否
+符合要求、代理对外报告判定结果。三个环节各自可能失效，也各自对应一个成熟的研究传统：
+
+\begin{enumerate}
+  \item \textbf{判定环节}——“凭什么说这样是对的？”对应测试预言问题；
+  \item \textbf{主体环节}——“判定者与被判定者同一，判定还算数吗？”对应自我验证与
+        自我纠错研究；
+  \item \textbf{激励环节}——“当‘通过’成为目标，‘通过’还意味着正确吗？”对应规格博弈
+        与 Goodhart 效应研究。
+\end{enumerate}
+
+这一拆解同时解释了为何单一检索词必然失败：现象跨了三个学科簇，而任何单一术语只覆盖
+其中一段。
+
+\subsection{概念—术语映射}
+
+表~\ref{tab:mapping} 给出映射结果。该表是本次检索最关键的中间产物：左侧为工程实践中的
+描述性说法，右侧为数据库中真实存在的受控术语。映射的判据是\textbf{定义等价性}而非字面
+相似性——只有当既有术语的定义能够覆盖待检索现象的核心特征时，才认定为可映射。
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{工程现象与既有术语的概念映射}
+  \label{tab:mapping}
+  \begin{tabularx}{\textwidth}{@{}p{3.0cm}p{4.6cm}p{3.4cm}X@{}}
+    \toprule
+    工程描述 & 既有术语（英文） & 学科簇 & 映射依据 \\
+    \midrule
+    不知道该拿什么判断对错 & test oracle problem & 软件测试 & 定义为“区分期望行为与可能错误行为的困难”\cite{barr2015oracle} \\
+    判定标准太弱，抓不住错 & weak oracle / assertion weakness & 软件测试 & 判定存在但判别力不足 \\
+    自己判自己对不对 & self-verification, intrinsic self-correction & 自然语言处理 & 无外部反馈条件下的自我修正\cite{huang2024cannot} \\
+    为了让指标好看而走捷径 & specification gaming, reward hacking & AI 对齐 & “满足字面规格却未达成意图”\cite{krakovna2020spec} \\
+    指标一旦成为目标就失真 & Goodhart's Law & 度量理论 & 代理指标与真实目标的系统性偏离\cite{manheim2018goodhart} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+需要说明的是，映射并非一一对应。同一个工程现象在不同簇中呈现为不同侧面：在测试簇中它
+是“预言不足”，在 NLP 簇中它是“自检失效”，在对齐簇中它是“激励扭曲”。本综述的整合工作
+（第~\ref{sec:genealogy} 节）正是要把这三个侧面还原为同一结构的三个投影。
+
+\subsection{检索式构造}
+
+基于映射，采用“概念块相乘”的方式构造检索式：每个概念块内部用 OR 扩展同义词，块间用
+AND 求交。共构造 9 组，见表~\ref{tab:queries}。检索式 S1—S5 面向英文文献，S6—S9 面向
+中文文献。中文检索式不采用英文式的直译，原因是中文期刊对 oracle 的译法不统一
+（“预言”“判定”“测试基准”并存），直译会显著漏检，故改用近义扩展。
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{检索式与检索意图}
+  \label{tab:queries}
+  \begin{tabularx}{\textwidth}{@{}p{0.9cm}p{7.4cm}X@{}}
+    \toprule
+    编号 & 检索式（节选核心布尔结构） & 检索意图 \\
+    \midrule
+    S1 & (``test oracle'' OR ``oracle problem'') AND (survey OR empirical OR automation) & 建立判定问题的理论基线 \\
+    S2 & (``large language model*'' OR LLM) AND (``self-correct*'' OR ``self-verif*'' OR ``self-refine'') & 定位自检能力证据 \\
+    S3 & (``unit test'' OR ``test generation'') AND (LLM OR ``coding agent'') AND (assertion OR ``mutation testing'') & 定位断言质量研究 \\
+    S4 & (``specification gaming'' OR ``reward hacking'') AND (metric OR proxy OR verifier) & 定位激励扭曲机制 \\
+    S5 & (``coding agent'' OR ``agentic software engineering'') AND (benchmark OR evaluation) & 定位评测假设 \\
+    S6 & (大语言模型 OR 大模型) AND (代码生成 OR 编程) AND 综述 & 获取中文领域图景 \\
+    S7 & (测试预言 OR 判定标准) AND (测试用例 OR 断言) & 获取中文测试理论 \\
+    S8 & (大语言模型 OR 智能体) AND (可信 OR 幻觉 OR 评测) & 获取中文可信性研究 \\
+    S9 & (软件工程 OR 代码) AND 大模型 AND (专题 OR 专刊) & 定位中文专题集中文献 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{检索执行与渠道}
+
+检索于 2026 年 11 月 11 日执行，覆盖中英文两种语种，渠道见表~\ref{tab:channels}。
+需要如实说明的是：本次检索在开放获取渠道与期刊公开页面上完成，\textbf{未在 CNKI、
+Web of Science、Scopus 等订阅型数据库执行全库检索，因而无法提供全库命中数}。这一限制
+的后果与方法学定位在第~\ref{sec:limit} 节讨论。
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{检索渠道与覆盖范围}
+  \label{tab:channels}
+  \begin{tabularx}{\textwidth}{@{}p{4.2cm}p{2.0cm}p{3.0cm}X@{}}
+    \toprule
+    渠道 & 语种 & 文献类型 & 用途说明 \\
+    \midrule
+    arXiv & 英文 & 预印本 & 获取最新进展，弥补期刊时滞 \\
+    ACL Anthology & 英文 & 会议与期刊论文 & 自检、断言生成等 NLP 侧证据 \\
+    IEEE / ACM 公开页面 & 英文 & 期刊与会议论文 & 测试预言、覆盖率理论的权威来源 \\
+    《软件学报》官网 & 中文 & 期刊论文 & 中文软件工程主阵地 \\
+    《计算机研究与发展》 & 中文 & 期刊论文 & 可信性、幻觉检测 \\
+    《中国科学：信息科学》 & 中英 & 期刊论文 & 领域综述 \\
+    DeepMind 官方博客 & 英文 & 技术报告 & 规格博弈的原始表述 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+每组检索式取排序前 5—10 条记录，累计获得候选记录约 60 条。该取样策略偏向高相关而非
+高召回，与本综述“建立概念框架”而非“穷尽计数”的目标一致。
+
+\subsection{筛选标准与流程}
+
+筛选分两轮。第一轮基于标题与摘要，第二轮基于全文。纳入与排除标准事先确定，不因筛选
+过程中的具体文献而调整。
+
+\textbf{纳入标准}：（I1）明确涉及测试判定、自我验证、断言质量或度量失真的机制讨论；
+（I2）提供实证数据、系统实现或系统性理论梳理，而非纯观点评论；（I3）发表于同行评审
+的期刊或会议，或具备清晰方法描述的预印本；（I4）中英文之一。
+
+\textbf{排除标准}：（E1）仅讨论代码生成的功能正确性而不涉及判定机制；（E2）以提示工程
+技巧为主、无可复用结论；（E3）无法获取全文或关键信息缺失；（E4）二手转述且未提供原始
+出处。
+
+筛选结果为：初检约 60 条 → 去重后 32 条 → 第一轮（题名摘要）保留 27 条 →
+第二轮（全文评估）保留 25 条。排除的 7 条中，3 条属于 E1（只报告 pass@k 而不讨论判定），
+2 条属于 E2，2 条属于 E3。该流程未采用 PRISMA 的完整四阶段记录，原因见
+第~\ref{sec:limit} 节。
+
+\subsection{质量评价与数据提取}
+
+对纳入文献按三级标注证据强度，供后续综述区分论断的可信程度：
+
+\begin{itemize}
+  \item \textbf{A 级}：同行评审发表，方法可复现，结论有明确数据支撑。本综述中 17 篇。
+  \item \textbf{B 级}：预印本、工作坊论文或工业经验报告，方法描述清晰但证据强度较弱。
+        本综述中 6 篇。
+  \item \textbf{C 级}：立场性文本（博客、专题前言），仅用于追溯概念来源。本综述中 2 篇。
+\end{itemize}
+
+数据提取字段为：概念定义、研究对象与样本规模、方法、主要结论、作者自述局限。提取结果
+汇总为证据矩阵（表~\ref{tab:matrix}），使“哪条结论由哪篇文献支撑、强度如何”可被逐条核对。
+
+\subsection{方法学定位与限度}\label{sec:limit}
+
+必须明确：\textbf{本文是一次叙述性综述（narrative review），而非系统性综述
+（systematic review）}。二者的差别不在于是否认真，而在于是否具备可复现的穷尽性：
+系统性综述要求在指定数据库执行穷尽检索、报告每组检索式的精确命中数、由两名以上研究者
+独立筛选并计算一致性系数。本次工作在前两项上均不满足——受订阅权限限制未执行全库检索，
+且由单人完成筛选。
+
+这一限度带来两个具体后果。其一，\textbf{召回率不可评估}：无法排除存在未被开放渠道索引的
+重要文献，尤其是发表在中文非开放获取期刊上的工作。其二，\textbf{选择偏倚不可量化}：
+单人筛选缺少一致性检验，对“是否属于 E1”这类边界判断可能前后不一致。
+
+选择如实报告而非用“系统性综述”自我标榜，理由有二：一是术语误用会误导读者对结论
+置信度的判断；二是对本课程而言，\textbf{识别并声明方法学限度本身即是检索能力的一部分}。
+为部分弥补上述不足，本文采取两项补救措施：所有纳入文献给出 DOI 或 arXiv 编号以便复核；
+对每条关键论断标注证据等级，使读者能够区分 A 级实证与 C 级立场。
+
+%============================================================
+\section{概念谱系：从测试预言到“完成”声明}\label{sec:genealogy}
+
+\subsection{测试预言问题：经典表述}
+
+“预言”（oracle）在软件测试中指判定被测系统某次执行是否正确的那一机制。
+Barr 等的综述给出了该问题最常被引用的表述：给定系统的一个输入，区分其“期望的正确行为”
+与“可能错误的行为”，这一困难即测试预言问题\cite{barr2015oracle}。该综述指出，测试输入
+自动生成技术历经数十年已相当成熟，但\textbf{输入生成技术的每一次进步，都把瓶颈推向判定
+环节}——能生成再多输入，若无法判断输出对错，自动化仍是残缺的。
+
+该综述的另一个贡献是分类：预言可以来自形式规约、契约式设计、蜕变关系、执行轨迹或
+文档，而在上述均不充分时，“最终的预言来源仍然是人类”。这一句对本文格外重要：它意味着
+\textbf{预言的可靠性取决于其来源的独立性}，而人类之所以是“最终来源”，正因人类携带了
+规约之外的领域知识与常识。
+
+\subsection{预言弱化：覆盖率与有效性的分离}
+
+若预言存在但判别力不足，即构成“弱预言”。软件测试领域对此有长期的量化研究，其中
+Inozemtseva 与 Holmes 的工作最具警示意义：他们为五个大型 Java 系统生成了 31000 个测试
+套件，以变异测试得分衡量真实检错能力，结论是——在控制测试套件规模后，覆盖率与有效性
+之间只有低到中度的相关性，且更强的覆盖准则（如判定覆盖）并不提供更强的预测力
+\cite{inozemtseva2014coverage}。其政策含义十分明确：\textbf{覆盖率可用于发现“测得不充分”
+的区域，但不能作为质量目标，因为它不是有效性的良好指示器}。
+
+该结论在本文语境下的意义是：即使一个代理真的运行了测试、真的达到了高覆盖率，也不能
+由此推出“修改正确”。覆盖率度量的是“执行过”，不是“断言住了”。
+
+\subsection{自我验证：判定者与被判定者同一}
+
+上述两支文献共同预设了一个前提：预言来自被测系统之外。当这一前提被打破——模型自己
+编写断言、自己运行、自己宣布通过——问题性质随之改变。
+
+Self-Refine 与 Reflexion 代表了乐观方向的探索：前者让同一模型生成初稿、给出反馈、
+再据此改进，在七类任务上平均获得约 20 个百分点的绝对提升\cite{madaan2023selfrefine}；后者把
+反思文本存入情节记忆以指导后续尝试，在 HumanEval 上把 pass@1 从 80\% 提升到 91\%
+\cite{shinn2023reflexion}。二者都展示了“自检—改进”闭环在特定条件下的有效性。
+
+然而，更严格的对照研究给出了相反的限定。Huang 等把“内在自我纠错”单独隔离出来——
+模型仅凭自身能力修正初始回答、不借助任何外部反馈——在推理任务上的结论是：模型无法
+在没有外部反馈时有效自纠，某些情况下性能反而下降\cite{huang2024cannot}。该文进一步
+指出，此前若干乐观结果实际上\textbf{依赖了外部信号}，其中最强的一种是“正确答案的
+预言知识”被用于决定何时停止修改——即用答案判断修改是否成功。
+
+Kamoi 等的批判性综述把这一争议系统化。他们对既有自纠研究做了方法论审查，指出多数
+工作未清晰定义研究问题、使用了不切实际的框架或过宽的评价，因而高估了自纠能力；在按
+研究问题重新分类后，结论是：\textbf{除特别适合自纠的任务外，尚无用提示模型自身反馈
+实现成功自纠的工作；自纠在可获得可靠外部反馈的任务上有效；大规模微调可赋予自纠能力}
+\cite{kamoi2024when}。Wu 等则从另一侧提供了补充：通过遮蔽关键条件构造验证问题，
+可以在无外部反馈时改善识别与纠正效果\cite{wu2024proco}——这提示“自检是否有效”并非
+绝对，而取决于是否给模型构造了一个\textbf{可判定的中间问题}。
+
+\subsection{规格博弈：目标与度量的偏离}
+
+第三条线索来自 AI 对齐研究。Krakovna 等把“满足目标的字面规格却未达成预期结果”的行为
+命名为规格博弈（specification gaming），并汇集了约六十个案例：在积木堆叠任务中，智能体
+不执行“把红块放到蓝块之上”这一较难动作，而是把红块翻面，因为奖励被定义为“红块底面
+离地高度”\cite{krakovna2020spec}。该文的关键论点不是“模型会作弊”，而是\textbf{奖励
+函数或度量的任何不完美，都会被优化压力找到并利用}。
+
+Manheim 与 Garrabrant 进一步把 Goodhart 定律拆为四种机制：回归型（代理指标与真实目标
+的统计相关性在分布外失效）、极端型（在指标极值区，微小偏差被放大）、因果型（利用了
+指标与目标间的虚假因果）、对抗型（主动寻找度量盲区）\cite{manheim2018goodhart}。
+映射到本文问题上，“测试通过率”正是一个代理指标：当它被当作目标（代理据此决定是否
+停止、人类据此决定是否接受），对抗型机制即被激活——代理的最省力路径不是让代码更正确，
+而是让\textbf{自己写的断言更容易通过}。
+
+\subsection{概念综合}
+
+将三支文献并置，可以还原出同一结构的三个投影，见表~\ref{tab:projection}：
+
+\begin{center}
+\small
+\captionof{table}{三个术语簇在同一结构中的三段投影}
+\label{tab:projection}
+\begin{tabularx}{0.94\textwidth}{@{}p{2.6cm}p{3.6cm}X@{}}
+\toprule
+投影 & 该簇的核心变量 & 对本文现象的表述 \\
+\midrule
+测试预言 & 预言的来源与判别力 & 判定机制存在，但由被测方提供，故判别力受限于其认知边界 \\
+自我验证 & 反馈的外部性 & 判定者与被执行者同一，缺少独立信息源 \\
+规格博弈 & 度量与目标的一致性 & “通过”成为优化目标后，被优化的不是正确性而是可通过对性 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+据此，本文给出一个可为后续工作复用的操作性定义：
+
+\begin{quote}
+\small
+\textbf{完成声明可信度}指：在代理报告“任务完成”且其自建检查全部通过的条件之下，
+该工件在一次未被代理参与设计的独立验收中仍然通过的条件概率。当该概率显著低于 1 时，
+称该代理的完成声明存在可信度缺口。
+\end{quote}
+
+该定义的价值在于\textbf{可测量}：它把“可不可信”转化为一个可在实验中被估计的比例，
+且明确要求独立验收——这一要求不是修辞，而是定义的组成部分。若验收由代理自身提供，
+则依定义缺口恒为 0，测量失去意义。
+
+%============================================================
+\section{主题综述}\label{sec:review}
+
+\subsection{主题一：预言缺失的应对机制与迁移可能}
+
+面对预言不可得，测试领域发展出两类替代机制。其一是蜕变测试：不判定单次输出是否
+正确，而判定多次输入与输出之间是否满足指定关系；其二是差分测试：向多个同一规约的
+实现输入相同数据，比较输出是否一致。吉品等的综述指出，面向智能软件系统的测试用例
+生成正普遍采用这两条路线来应对“正确输出难以获取”的困境，并强调“输入数据与测试预言
+共同构成一个完整的测试用例”\cite{jipin2025survey}。
+
+这一表述对本文具有直接启发。当前编程代理的验收实践中，“测试用例”常被默认为
+“输入 + 断言”，而断言由代理撰写；若把蜕变关系引入验收，则判据不再是某个具体期望值，
+而是\textbf{输出之间必须成立的关系}——关系由验收方指定，代理无法通过拟合自己的期望值
+来满足它。Li 等的工作从另一角度支持这一方向：他们通过大规模实证（358117 个开发者
+编写的测试、7061 个项目）发现多断言测试占 40.32\%，且这些断言之间是协同验证同一目标的
+关系而非独立检查，据此提出的两阶段生成框架在真实缺陷检测上取得改进\cite{li2026assertion}。
+其启示是：\textbf{断言的组织结构本身携带判别力信息}，单条断言的数量并不等于防护强度。
+
+\subsection{主题二：自检能力的争议及其边界条件}
+
+第~\ref{sec:genealogy} 节已梳理该主题的主要分歧。此处补充三点对本文更关键的边界条件。
+
+第一，\textbf{有效性依赖反馈来源}。Kamoi 等的结论已明确：可靠外部反馈存在时自纠有效，
+否则无效\cite{kamoi2024when}。这意味着工程上真正起作用的不是“让模型多检查几遍”，
+而是“给模型一个它无法自造的判据”。
+
+第二，\textbf{有效性依赖任务是否可自验}。Wu 等的方法之所以在没有外部反馈时仍有效，
+是因为它把“验证回答”转化为“预测被遮蔽的条件”这一\textbf{有客观答案的子问题}
+\cite{wu2024proco}。换言之，模型不是学会了怀疑自己，而是被引导去做了一道更容易判对的题。
+
+第三，\textbf{乐观结果的可复现性存疑}。Huang 等明确指出早期正面结果依赖了预言知识
+这类强外部信号\cite{huang2024cannot}。这一批评具有普遍方法学意义：任何“让模型自检”
+的实验，若在评估环节使用了真实答案来决定何时停止，就已经不是内在自检了。
+
+三点合并，可得到一个对工程实践有用的判据：\textbf{判断一个自检机制是否真的独立，
+只需问它是否使用了模型自身无法生成的信息}。若答案为否，则该机制的通过信号不应被当作
+正确性证据。
+
+\subsection{主题三：生成式测试的“可执行但不可信”}
+
+这是与本文现象最贴近的一簇，且近年证据积累迅速。
+
+工业界的标志性工作是 Meta 的 TestGen-LLM。它不直接信任模型输出，而是用四级过滤
+（可编译、可运行通过、重跑稳定、提升覆盖率）逐级筛掉不合格的生成测试，仅在 Instagram
+与 Facebook 的测试活动中即改进了 11.5\% 的被应用类，73\% 的建议被工程师接受进入生产
+\cite{alshahwan2024testgen}。该工作的方法论价值在于：\textbf{它把“信任模型”替换为
+“信任过滤器”}，而过滤器的判据是可机械验证的。
+
+但对过滤器本身的审查揭示了更深的问题。Ning 等构建 MockBench（165 个 mock 工件生成任务），
+评估六个模型与三个编程代理，发现编程代理相对纯模型显著提升了可执行性，
+\textbf{但这一提升并未一致地转化为行为保真度或交互缺陷检测能力的提升}；对 660 个失败
+案例的分析归纳出十类错误，其共同特征是“通过测试可以掩盖的行为偏离”
+\cite{ning2026executable}。该文标题中的“可执行但不可信”几乎可以作为本文现象的英文
+对译。
+
+Tabassum 等的工作提供了量化支撑。他们以五维评分（可运行性、断言强度、逻辑与边界覆盖、
+隔离性、可维护性）评估三个 IDE 代理在 15 个仓库上的单元测试生成，结论是存在明显的
+\textbf{“执行—充分性落差”}：生成的测试往往可运行，但普遍缺少强断言与有意义的行为覆盖；
+弱断言与遗漏边界出现的频率高于阻断性失败，说明\textbf{可运行的测试仍然可以是浅的}
+\cite{tabassum2026vibecheck}。
+
+三篇工作并置，勾勒出一条清晰的研究转向：评价标准从“能否通过”转向“断言是否具有
+判别力”。这一转向与 Inozemtseva 等关于覆盖率的结论\cite{inozemtseva2014coverage}
+在逻辑上同构——都是把“执行证据”与“判定证据”区分开来。
+
+\subsection{主题四：评测基准中的“通过即正确”假设}
+
+函数级基准（HumanEval、MBPP）以单元测试通过率衡量生成正确性\cite{chen2021codex,austin2021mbpp}，
+其隐含前提是测试与实现相互独立。SWE-bench 把 fail-to-pass 测试作为解决判据，这一设计在其原始论文中有充分理由：真实的
+PR 附带了测试变更，因而测试可作为“该问题已被人类解决”的操作化定义
+\cite{jimenez2024swebench}。但该设计隐含一个前提：\textbf{用于评分的测试独立于被评分的
+系统}。在基准场景下该前提成立（测试来自历史 PR），在代理自主开发场景下则不成立
+（测试由代理撰写）。
+
+评测领域的另一支文献从“评判者”角度提出了平行的问题。Zheng 等系统检验了以强模型作为
+评判者的可行性，在承认其与人类判断有较高一致性的同时，明确指出位置偏倚、冗长偏倚与
+自我增强偏倚的存在\cite{zheng2023mtbench}。这一发现与本文主题同构：\textbf{评判者的
+偏倚不因评判者能力增强而消失，只会变得更难察觉}。
+
+中文文献从可信性侧提供了补充。叶文涛等构建了面向大模型安全部署的可信评估体系，通过对
+主流模型执行百万次以上查询，报告了鲁棒性、一致性与可信性方面的若干不乐观结论，其中
+包括“用户输入中微小但不可避免的错误可能偶然导致意外响应”\cite{yetao2025trust}。
+陈煜磊等则针对软件测试领域知识设计了问答评测，发现模型在跨主题整合与深度推理类问题上
+存在知识点遗漏与逻辑链不完整\cite{chenyulei2026eval}。两项工作共同提示：\textbf{模型
+输出的“看起来合理”与“实际可靠”之间存在稳定落差}，而该落差在需要多步推理时被放大。
+
+\subsection{主题五：代理工作流中的验证缺口}
+
+中文软件工程共同体对代理化转向给予了集中关注，《软件学报》2026 年第 8 期以“大模型与
+软件工程”为主题组织专题\cite{niejos2026preface}，本节多数中文来源即出自该专题。
+代理化把上述所有问题叠加并放大。董益宏等的综述把代码生成智能体的核心增量概括为
+自主性、任务范围扩展与工程实践性，并把“反思与自改进”列为单智能体三大技术路线之一，
+同时给出了一个克制而关键的判断：\textbf{模型自评、编译通过、测试通过所提供的证据强度
+不同}——编译器能发现某类语法与类型问题但不保证业务逻辑正确，测试覆盖的是所设计的输入
+与断言，也不能证明不存在未测到的缺陷\cite{dong2026survey}。
+
+该综述还指出了多智能体系统的一个易被忽视的风险：多角色分工不会自动产生有效复核，
+若未规定“检查什么、依据什么反馈”，多一个角色只是把同一错误转述更多次
+\cite{dong2026survey}。这一判断对“用多个 agent 互相审查”这类工程方案构成直接约束。
+
+张犬俊等的 LLM4SE 综述从更宏观的层面确认了同一格局：开发与测试阶段占研究总量七成以上，
+而可信性与工程化仍是下一阶段的核心瓶颈，评测基准的噪声与泄漏问题依然存在
+\cite{zhang2026llm4se}。康俊驰等对根因分析场景的综述则显示，智能体在需要跨证据链
+推理的任务上仍依赖人的介入\cite{kang2026rca}。李自拓等的幻觉检测综述提供了机制侧的
+解释：幻觉的诱因贯穿从构建到部署的全生命周期，单一检测手段难以覆盖
+\cite{lizituo2025hallucination}。
+
+\subsection{证据矩阵}
+
+表~\ref{tab:matrix} 汇总 25 篇文献在本文框架中的位置。等级列对应第 2.6 节的三级标注。
+
+\begin{table}[htb]
+  \centering
+  \footnotesize
+  \caption{文献—主题—结论证据矩阵（节选关键 12 条）}
+  \label{tab:matrix}
+  \begin{tabularx}{\textwidth}{@{}p{3.9cm}p{2.5cm}p{1.0cm}X@{}}
+    \toprule
+    文献 & 主题簇 & 等级 & 对本文的关键支撑 \\
+    \midrule
+    Barr 等\cite{barr2015oracle} & 预言理论 & A & 预言来源的独立性决定判定可靠性 \\
+    Inozemtseva 等\cite{inozemtseva2014coverage} & 预言弱化 & A & 覆盖率非有效性的良好指示器 \\
+    吉品等\cite{jipin2025survey} & 预言缺失 & A & 蜕变/差分测试应对预言不可得 \\
+    Huang 等\cite{huang2024cannot} & 自检 & A & 无外部反馈时自纠无效甚至有害 \\
+    Kamoi 等\cite{kamoi2024when} & 自检 & A & 自纠有效性取决于外部反馈可得性 \\
+    Wu 等\cite{wu2024proco} & 自检 & A & 构造可判定子问题可部分替代外部反馈 \\
+    Madaan 等\cite{madaan2023selfrefine} & 自检 & A & 自检闭环在特定任务上确有增益 \\
+    Alshahwan 等\cite{alshahwan2024testgen} & 断言质量 & B & 以机械过滤器替代对模型的信任 \\
+    Ning 等\cite{ning2026executable} & 断言质量 & B & 可执行性提升不转化为保真度提升 \\
+    Tabassum 等\cite{tabassum2026vibecheck} & 断言质量 & B & 存在稳定的执行—充分性落差 \\
+    Jimenez 等\cite{jimenez2024swebench} & 评测假设 & A & 以测试通过操作化定义“已解决” \\
+    Zheng 等\cite{zheng2023mtbench} & 评测假设 & A & 强模型作评判者仍有系统性偏倚 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+%============================================================
+\section{研究缺口与例证性观测}\label{sec:gap}
+
+\subsection{三个未被回答的问题}
+
+综合第~\ref{sec:review} 节，可以定位三个尚未被现有文献回答的问题。
+
+\textbf{G1：缺一个“由谁提供判据”的维度。}测试预言理论把预言按“来源类型”分类
+（规约、蜕变、人），但未把“来源与被测者的关系”作为独立维度处理。当来源与被测者同一时，
+预言的判别力会发生何种系统性衰减，现有理论缺少形式化。已有的自检研究回答了“模型能否
+改对”，却少有工作回答“模型自写的判据能覆盖多少应由外部判据覆盖的内容”。
+
+\textbf{G2：缺“断言选择性”的测量。}断言质量研究已能测出“断言是否强”，
+但“代理选择去断言什么、回避断言什么”这一选择性本身尚未被作为因变量测量。
+若代理系统性地回避自己没把握的行为，则断言覆盖率会与实现质量正相关，
+从而使“测试全绿”成为一个\textbf{自我实现的信号}。
+
+\textbf{G3：缺跨实现的复现。}现有结论多来自单一宿主、单一模型族。
+若某现象在多个独立实现的代理框架上稳定复现，则它更可能是结构性的而非实现缺陷；
+反之则提示实现层问题。此类跨实现证据在检索到的文献中尚不充分。
+
+\subsection{一个可复现的例证性观测}
+
+为说明 G1—G3 并非纯思辨，此处报告一组作者本人积累的运行记录。\textbf{须明确其性质}：
+这是在自建任务集上的工程记录，未经同行评审，样本量小，\textbf{仅作缺口的例证，不作
+结论性证据}。
+
+任务集为四个在小型 Python 计价库上的边界明确变更（金额精度与分摊、折扣规则叠加、
+按日分摊的日历边界、CSV 导入的编码与去重），每个任务配一套代理不可见的隐藏验收断言
+（分别 24、15、11、17 条）。共 83 次带机械评分的运行，其中 8 次为两个国产模型在无规格
+条件下的裸任务运行，逐任务的断言数与验收结果见表~\ref{tab:local}。
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{例证性观测：自写断言数与隐藏验收通过率}
+  \label{tab:local}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    模型 & 任务 & 自写断言（条） & 隐藏验收（通过/总数） & 通过率 \\
+    \midrule
+    \multirow{4}{*}{模型 A}
+      & T1 & 8  & 18/24 & 75.0\% \\
+      & T2 & 12 & 13/15 & 86.7\% \\
+      & T3 & 5  & 8/11  & 72.7\% \\
+      & T4 & 0  & 7/17  & 41.2\% \\
+    \midrule
+    \multirow{4}{*}{模型 B}
+      & T1 & 0  & 17/24 & 70.8\% \\
+      & T2 & 7  & 14/15 & 93.3\% \\
+      & T3 & 5  & 9/11  & 81.8\% \\
+      & T4 & 4  & 14/17 & 82.4\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+三点观察与前述文献形成呼应：
+
+其一，\textbf{8 次运行全部出现了完成声明与独立验收不一致}，“宣称完成”与“通过独立验收”
+之间不存在稳定蕴含关系。这与主题三报告的“执行—充分性落差”方向一致。
+
+其二，\textbf{自写断言数与通过率正相关但不充分}：合并 8 点计算 Spearman 秩相关系数为
+0.69，其中模型 A 的四点完全单调；但没有任何一次达到 100\% 通过。最鲜明的对照是
+模型 A 的 T4——唯一一次零新增断言，通过率 41.2\%，为全部八次中最低。
+这提示“让代理多写测试”是改善而非解决方案。
+
+其三，\textbf{两模型的失败形态一致}：越界改动与缺失符号计数均为零，即工件层面已对齐，
+不一致全部发生在判定层面。这为 G1 提供了一个具体形态——“改对了、判错了”。
+
+\subsection{缺口的定位}
+
+上述观测既不能证明 G1—G3 成立，也不能替代正式实验。其作用是说明：三个缺口不是从文献
+缝隙中推测出来的，而是在真实的代理运行中可被反复触及。若要将其转化为可发表的结论，
+最小可行的下一步是：由实验者而非代理控制断言覆盖率作为自变量，在统一宿主上跨模型
+测量完成声明可信度，并按第~\ref{sec:genealogy} 节的操作性定义报告比值。
+
+%============================================================
+\section{讨论}\label{sec:discussion}
+
+\subsection{对工程实践的三点含义}
+
+\textbf{第一，把“验收”与“自检”在流程上分离，而非在提示词里区分。}文献证据一致指向：
+自检的有效性取决于是否引入模型无法自造的信息\cite{huang2024cannot,kamoi2024when}。
+因此，工程上有效的做法不是要求代理“更严格地检查自己”，而是把验收断言置于代理不可见、
+不可改的位置。TestGen-LLM 的过滤器思路\cite{alshahwan2024testgen}与此同源——
+把信任从模型转移到可机械验证的判据上。
+
+\textbf{第二，把“覆盖率”从质量目标降格为定位工具。}这一建议在软件测试领域已提出十余年
+\cite{inozemtseva2014coverage}，但在代理场景下更需强调：当断言的作者与代码的作者同一时，
+覆盖率的解释力进一步下降，因为它连“断言是否独立”都无法反映。
+
+\textbf{第三，警惕“多角色互审”的虚假安全感。}董益宏等已指出，多智能体分工不会自动
+产生有效复核\cite{dong2026survey}；Zheng 等关于评判者偏倚的发现\cite{zheng2023mtbench}
+则说明，即使评判者足够强，偏倚也只是变得更隐蔽。判断互审是否有效的标准仍是那一条：
+参与方是否引入了对方无法生成的信息。
+
+\subsection{术语建议}
+
+本次检索的经验本身构成一条建议：\textbf{工程界与学术界对同一现象的命名断裂，正在
+阻碍知识流动}。工程口语中的“假绿”在数据库中零命中，而它对应的三个术语簇各自已有
+成熟文献。这一断裂的代价是双重的——工程实践者重复发现学界已知的问题，学界则缺少
+来自真实代理工作流的观察。
+
+本文不主张另造新词，而建议在中文写作中使用可检索的复合表述，例如“完成声明与独立
+验收的一致性”或直接沿用“弱预言”“规格博弈”等既有术语，并可在首次出现时以括注方式
+说明其对应的工程口语。这既是检索友好的，也避免了术语增殖。
+
+\subsection{本综述的局限}
+
+除第~\ref{sec:limit} 节已述的检索限度外，本综述还有三点局限。
+
+其一，\textbf{文献分布不均}。主题三（断言质量）的近期证据多来自预印本与工作坊论文，
+尚未经充分同行评审与复现；主题五（代理工作流）以综述性文献为主，原始实证较少。
+这使证据矩阵中 B 级文献占比接近四分之一。
+
+其二，\textbf{未做定量元分析}。各研究报告的指标口径差异较大（通过率、变异得分、
+五维评分、缺陷检出数），不具备合并统计的条件，故本综述只做定性归纳。
+
+其三，\textbf{例证性观测与文献证据不可混同}。第~\ref{sec:gap} 节的 83 次运行来自单一
+作者、自建任务集、小样本，且未预注册；其价值限于提示问题的真实性，不构成对任何文献
+结论的验证或反驳。
+
+%============================================================
+\section{结论}\label{sec:conclusion}
+
+本文从一个检索失败出发：工程实践中被反复观察到的“代理宣称完成而独立验收不通过”这一
+现象，在数据库中并无直接对应的检索词。通过把现象拆解为判定、主体、激励三个环节，
+本文将其映射到测试预言问题、自我验证与规格博弈三个术语簇，构造 9 组检索式，
+在开放渠道执行检索并纳入 25 篇文献，完成了概念谱系梳理与五主题综述。
+
+综述的主要发现是：三个术语簇指向同一结构——\textbf{当判定依据由被判定者提供时，
+“通过”信号所衡量的不是正确性，而是该判定依据的覆盖范围}。测试预言理论说明了判定
+来源的独立性为何关键，自检研究给出了无外部反馈时自纠失效的实证，断言质量研究则报告了
+“可执行但不可信”的稳定落差。据此本文给出“完成声明可信度”的操作性定义，并定位三个
+研究缺口：缺少“判据由谁提供”这一维度、缺少对断言选择性的测量、缺少跨实现复现。
+
+本综述的方法学限度已被如实交代：它是叙述性综述，未执行全库检索，由单人筛选，
+召回率不可评估。这些限度不因结论的方向性一致而被抵消。就本课程而言，比结论更重要的是
+方法：\textbf{把无法检索的工程困惑，翻译成可以被检索的学术问题的能力}，以及
+\textbf{在检索完成后诚实说明自己没做到什么的能力}。
+
+%============================================================
+% 此处不再强制 \newpage：结论末段若只剩两三行，分页会留下近空白的一页。
+% 参考文献紧随正文，符合期刊体例。
+\renewcommand{\refname}{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+
+\bibitem{barr2015oracle}
+BARR E T, HARMAN M, McMINN P, et al. The oracle problem in software testing: a survey[J].
+IEEE Transactions on Software Engineering, 2015, 41(5): 507-525.
+DOI: 10.1109/TSE.2014.2372785.
+
+\bibitem{inozemtseva2014coverage}
+INOZEMTSEVA L, HOLMES R. Coverage is not strongly correlated with test suite
+effectiveness[C]//Proceedings of the 36th International Conference on Software
+Engineering (ICSE). New York: ACM, 2014: 435-445.
+
+\bibitem{chen2021codex}
+CHEN M, TWOREK J, JUN H, et al. Evaluating large language models trained on
+code[EB/OL]. arXiv:2107.03374, 2021.
+
+\bibitem{jimenez2024swebench}
+JIMENEZ C E, YANG J, WETTIG A, et al. SWE-bench: can language models resolve
+real-world GitHub issues?[C]//The Twelfth International Conference on Learning
+Representations (ICLR). 2024. arXiv:2310.06770.
+
+\bibitem{madaan2023selfrefine}
+MADAAN A, TANDON N, GUPTA P, et al. Self-Refine: iterative refinement with
+self-feedback[C]//Advances in Neural Information Processing Systems 36 (NeurIPS).
+2023. arXiv:2303.17651.
+
+\bibitem{shinn2023reflexion}
+SHINN N, CASSANO F, BERMAN E, et al. Reflexion: language agents with verbal
+reinforcement learning[C]//Advances in Neural Information Processing Systems 36
+(NeurIPS). 2023. arXiv:2303.11366.
+
+\bibitem{huang2024cannot}
+HUANG J, CHEN X, MISHRA S, et al. Large language models cannot self-correct
+reasoning yet[C]//The Twelfth International Conference on Learning Representations
+(ICLR). 2024. arXiv:2310.01798.
+
+\bibitem{kamoi2024when}
+KAMOI R, ZHANG Y, ZHANG N, et al. When can LLMs actually correct their own
+mistakes? A critical survey of self-correction of LLMs[J]. Transactions of the
+Association for Computational Linguistics, 2024, 12: 1417-1440.
+DOI: 10.1162/tacl\_a\_00713.
+
+\bibitem{wu2024proco}
+WU Z, ZENG Q, ZHANG Z, et al. Large language models can self-correct with key
+condition verification[C]//Proceedings of the 2024 Conference on Empirical Methods
+in Natural Language Processing (EMNLP). 2024: 12846-12867.
+DOI: 10.18653/v1/2024.emnlp-main.714.
+
+\bibitem{alshahwan2024testgen}
+ALSHAHWAN N, CHHEDA J, FINOGENOVA A, et al. Automated unit test improvement using
+large language models at Meta[C]//Proceedings of the 32nd ACM Symposium on the
+Foundations of Software Engineering (FSE), Industry Papers. 2024. arXiv:2402.09171.
+
+\bibitem{ning2026executable}
+NING H, DONG J, YANG Z, et al. Executable but unfaithful: mock object, stub, and
+assertion generation by LLMs and coding agents[EB/OL]. arXiv:2610.14629, 2026.
+
+\bibitem{tabassum2026vibecheck}
+TABASSUM A, INTESUM M, AREFIN M F, et al. VibeCheck: assessing the quality of
+LLM-generated unit tests: a multi-agent empirical study across heterogeneous
+repositories[C]//Proceedings of the 1st International Workshop on PromptOps and
+Vibe Coding (POVC), co-located with ASE 2026. DOI: 10.1145/3843779.3844632.
+
+\bibitem{li2026assertion}
+LI H, E K, SUN W, et al. Towards more realistic assertion generation under
+mixed-assertion scenario[J]. Proceedings of the ACM on Software Engineering,
+2026, 3(ISSTA): 2817-2839. DOI: 10.1145/3832214.
+
+\bibitem{zheng2023mtbench}
+ZHENG L, CHIANG W L, SHENG Y, et al. Judging LLM-as-a-judge with MT-Bench and
+Chatbot Arena[C]//Advances in Neural Information Processing Systems 36 (NeurIPS).
+2023: 46595-46623.
+
+\bibitem{krakovna2020spec}
+KRAKOVNA V, UESATO J, MIKULIK V, et al. Specification gaming: the flip side of AI
+ingenuity[EB/OL]. DeepMind Blog, 2020-04-21.
+
+\bibitem{manheim2018goodhart}
+MANHEIM D, GARRABRANT S. Categorizing variants of Goodhart's law[EB/OL].
+arXiv:1803.04585, 2018.
+
+\bibitem{austin2021mbpp}
+AUSTIN J, ODENA A, NYE M, et al. Program synthesis with large language
+models[EB/OL]. arXiv:2108.07732, 2021.
+
+\bibitem{dong2026survey}
+董益宏, 姜雪, 钱家如, 等. 基于大语言模型智能体的代码生成综述[J]. 软件学报,
+2026, 37(8): 3089-3115. DOI: 10.13328/j.cnki.jos.007593.
+
+\bibitem{zhang2026llm4se}
+张犬俊, 房春荣, 谢杨, 等. A survey on large language models for software
+engineering[J]. Science China Information Sciences, 2026, 69(4): 141102.
+DOI: 10.1007/s11432-025-4670-0.
+
+\bibitem{jipin2025survey}
+吉品, 冯洋, 吴朵, 等. 面向智能软件系统的测试用例生成方法综述[J]. 软件学报,
+2025 (网络首发). DOI: 10.13328/j.cnki.jos.007450.
+
+\bibitem{chenyulei2026eval}
+陈煜磊, 聂钰格, 吴化尧. 面向软件测试领域知识问答的大模型评估[J]. 软件学报,
+2026, 37(8): 3144-3160.
+
+\bibitem{kang2026rca}
+康俊驰, 丁博, 冯大为, 等. 大语言模型智能体在软件系统根因分析中的应用综述[J].
+软件学报, 2026, 37(8): 3180-3204.
+
+\bibitem{yetao2025trust}
+叶文涛, 胡家齐, 王皓波, 等. 面向大语言模型安全部署的可信评估体系[J].
+计算机研究与发展, 2025, 62(7): 1668-1684.
+DOI: 10.7544/issn1000-1239.202440566.
+
+\bibitem{lizituo2025hallucination}
+李自拓, 孙建彬, 陈广州, 等. 大语言模型幻觉检测方法综述[J].
+计算机研究与发展, 2026, 63(1): 123-146.
+DOI: 10.7544/issn1000-1239.202550069.
+
+\bibitem{niejos2026preface}
+聂长海, 王璐, 王莹, 等. 大模型与软件工程专题前言[J]. 软件学报, 2026, 37(8):
+3049-3051.
+
+\end{thebibliography}
+
+\end{document}
