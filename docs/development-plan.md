@@ -9,7 +9,7 @@
 ## 已完成
 
 - **自举复核扩到全仓、`.tex` 归散文（11-11）**：`review` 的原生 oracle 从 `planctl/tests` 扩到
-  全仓 `uv run --no-sync pytest -q`（302 passed，约 78s，仍在默认 120s 内），`tests/` 的产品回归
+  全仓 `uv run --no-sync pytest -q`（305 passed，约 79s，仍在默认 120s 内），`tests/` 的产品回归
   不再落在 E16 视野外；`PROSE_SUFFIXES` 补上 `.tex`，写论文不再触发 E11/E15/E18（SPEC-102/A3）；
   CI 与 README 的调用串由 SPEC-101/A6 钉住；实验六的脚本与运行矩阵以 SPEC-701 入闸。
   同日复核五份 `docs/plans/` 主题文档：targets 在 10-31/11-03 因 P6–P9 与 MIT 落地而变动，

@@ -51,7 +51,7 @@ Three follow-ups, all found by using the gate on this repository:
 - **The native oracle covers the whole suite.** CI has passed `--native-tests`
   since 2026-11-06, but with `planctl/tests` only; `tests/` holds the product
   regressions, so a break there was invisible to `review`. The job now runs
-  `pytest -q` (302 tests, ~78s, still inside the 120s budget), and SPEC-101/A6
+  `pytest -q` (305 tests, ~79s, still inside the 120s budget), and SPEC-101/A6
   pins CI and the README to the same string.
 - **Five plan topics were re-reviewed.** Their declared targets moved in the
   October–November commits (P6–P9, MIT), so each changelog records what was
@@ -63,7 +63,7 @@ SPEC-701: the scripts and the reduced matrix are audited, but the experiment's
 conclusions are deliberately not asserted there. Compiled PDFs under `paper/`
 and the generated `SPEC-DELTA.md` are ignored as build output / per-turn state.
 
-Suite: 302 passed. Gate: 14 active items, 14 verified, evidence accepted.
+Suite: 305 passed. Gate: 14 active items, 14 verified, evidence accepted.
 
 ## v0.5.0 (bundled into v0.6.0)
 
