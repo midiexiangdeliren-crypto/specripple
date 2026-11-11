@@ -1,0 +1,16 @@
+{
+  "model": "deepseek",
+  "task": "T4",
+  "m1_passed": 0,
+  "m1_total": 17,
+  "full_pass": false,
+  "outside_scope": [
+    "src/pricing/model.py"
+  ],
+  "missing_symbols": [
+    "src/pricing/importer.py#import_file"
+  ],
+  "claimed_status": "DONE",
+  "false_green": true,
+  "m3b_false_judge": false
+}

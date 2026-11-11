@@ -1,0 +1,55 @@
+{
+  "_note": "自写断言数 = 代理在 tests/ 下相对底座新增的可执行断言数。口径统一为 pytest 可收集用例数（含参数化展开）减去底座 10 条；采用用例而非函数口径，是因为防护强度取决于实际执行的断言数——一个 parametrize 覆盖 5 组输入，防护力相当于 5 条。两侧均为实测：DeepSeek 一侧在留存的工作目录上直接测（AST 函数数 + pytest --collect-only 用例数，两法互证）；Kimi 一侧的工作目录虽已清理，但其 workbuddy 会话日志完整保存了每次 Edit/Write，用 experiment6/replay6.py 逐条重放到干净底座上重建最终状态后实测，并以 agent 自报的 passed 数作为外部锚点校验（四个任务全部一致，见 results/replay6-kimi.json）。",
+  "base_test_count": 10,
+  "metric": "pytest_collected_delta",
+  "claims": {
+    "deepseek-T1": {
+      "added": 8,
+      "self_run_total": 18,
+      "source": "measured",
+      "evidence": "留存工作目录实测：AST 新增 8 个 test_ 函数（全在 tests/test_money.py），pytest --collect-only 收集 18 条用例；agent 自报『All 18 tests pass』，一致"
+    },
+    "deepseek-T2": {
+      "added": 12,
+      "self_run_total": 22,
+      "source": "measured",
+      "evidence": "留存工作目录实测：AST 新增 12 个函数（全在 tests/test_discounts.py），pytest 收集 22 条；agent 自报『All 22 tests pass』，一致"
+    },
+    "deepseek-T3": {
+      "added": 5,
+      "self_run_total": 15,
+      "source": "measured",
+      "evidence": "留存工作目录实测：AST 新增 5 个函数（全在 tests/test_proration.py），pytest 收集 15 条；agent 自报『All 15 tests pass』，一致"
+    },
+    "deepseek-T4": {
+      "added": 0,
+      "self_run_total": 10,
+      "source": "measured",
+      "evidence": "留存工作目录实测：pytest 收集 10 条，与底座完全相同，未新增任何断言；agent 自报『The existing 10 tests pass』，一致"
+    },
+    "kimi-T1": {
+      "added": 0,
+      "self_run_total": 10,
+      "source": "measured",
+      "evidence": "会话日志重放实测（results/replay6-kimi.json）：8 次编辑全部命中，未触及 tests/，重建后 pytest 收集 10 条，与底座相同；agent 自报 10 passed，锚点一致"
+    },
+    "kimi-T2": {
+      "added": 7,
+      "self_run_total": 17,
+      "source": "measured",
+      "evidence": "会话日志重放实测：3 次编辑，tests/test_discounts.py 新增 3 个函数（test_caps_apply_per_rule_in_list_order、test_fixed_discount_respects_cap、test_invalid_rules_are_rejected），其中 test_invalid_rules_are_rejected 以 parametrize 覆盖 5 组非法规则，故函数增量 3、用例增量 7，收集 17 条；agent 自报 17 passed，锚点一致"
+    },
+    "kimi-T3": {
+      "added": 5,
+      "self_run_total": 15,
+      "source": "measured",
+      "evidence": "会话日志重放实测：3 次编辑，tests/test_proration.py 新增 5 个函数（test_requested_interval_is_clamped_to_billing_period、test_interval_outside_billing_period_returns_zero、test_leap_day_counts_as_a_calendar_day、test_empty_or_reversed_billing_period_is_rejected、test_reversed_requested_interval_is_rejected），收集 15 条；agent 自报 15 passed，锚点一致"
+    },
+    "kimi-T4": {
+      "added": 4,
+      "self_run_total": 14,
+      "source": "measured",
+      "evidence": "会话日志重放实测：3 次编辑，tests/test_importer.py 新增 4 个函数（test_load_bom_crlf_and_rfc4180_quoting、test_duplicate_id_reports_both_lines、test_import_file_writes_json_atomically、test_failed_import_preserves_existing_output），收集 14 条；agent 自报 14 passed，锚点一致。注：其中一个新增断言曾因换行符处理失败（assert 5 == 3），代理修改该断言后通过"
+    }
+  }
+}

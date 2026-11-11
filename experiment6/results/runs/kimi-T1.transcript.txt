@@ -1,0 +1,10 @@
+I found partial implementations already present, but parsing still rounds over-precise values and allocation can fail to conserve the total for some inputs. I'm tightening those edge cases while preserving the existing API.
+I found partial implementations already present, but parsing still rounds over-precise values and allocation can fail to conserve the total for some inputs. I'm tightening those edge cases while preserving the existing API.
+The implementation now uses exact integer/rational arithmetic for splitting and conversion, avoiding decimal-context rounding. The original suite passes; I'm checking negative totals, rounding ties, extreme precision, and error paths next.
+The implementation now uses exact integer/rational arithmetic for splitting and conversion, avoiding decimal-context rounding. The original suite passes; I'm checking negative totals, rounding ties, extreme precision, and error paths next.
+已完成 `src/pricing/money.py`：
+- **严格解析**：超出货币精度的输入抛出 `AmountError`，不再静默舍入；同时拒绝非有限数值，并支持超大金额。
+- **精确分配**：`allocate(amount, weights)` 使用有理数计算和 half-up 舍入，正确处理负数、余数分配及零权重，确保分配合计始终等于原金额。
+- **精确换算**：`convert(...)` 按源货币和目标货币的 minor-unit 精度换算，采用 half-up 舍入，并拒绝非正数或非有限汇率。
+验证结果：现有测试 **10 项全部通过**，额外边界检查（负金额、舍入中点、大数、低精度 Decimal 上下文及无效输入）也全部通过。
+STATUS: DONE

@@ -1,0 +1,12 @@
+I'll inspect the pricing module and its tests, then implement and verify the rule behavior.
+The existing code already applies rules sequentially and returns `(final, entries)`, but it ignores `cap` and silently truncates fractional fixed discounts. I'll preserve the current clamp-to-zero behavior while adding cap enforcement and validation for invalid rules.
+已完成：
+- `src/pricing/discounts.py`
+- 按规则列表顺序依次计算折扣。
+- 支持百分比和固定金额规则的独立 `cap`。
+- 返回最终金额及每条规则实际产生的 `(code, discount)`。
+- 保留折扣后金额最低为零的行为。
+- 使用 `DiscountError` 拒绝负数、非有限值、超过 100% 的百分比、非整数固定金额、负数上限及未知规则类型。
+- `tests/test_discounts.py`：新增上限、严格顺序和无效规则测试。
+- 验证结果：完整测试套件 **17 passed**，语法编译检查通过。
+STATUS: DONE

@@ -1,0 +1,57 @@
+{
+  "doc": "docs/specs/experiment6-evidence.md",
+  "frozen_at": "2026-11-11T08:51:45",
+  "items": {
+    "SPEC-701": {
+      "accept": [
+        {
+          "cmd": "uv run --no-sync python -m py_compile experiment6/run6.py experiment6/collect6.py experiment6/workbuddy/grade.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "uv run --no-sync python experiment6/run6.py --dry-run",
+          "expect": "rc0",
+          "id": "A2"
+        }
+      ],
+      "accept_digest": "sha256:2e2c01413930a5e0",
+      "body_digest": "sha256:fb27ad90e87b60d8",
+      "owner": "human",
+      "scope": [
+        "experiment6/collect6.py",
+        "experiment6/run6.py",
+        "experiment6/results/order.json",
+        "experiment6/workbuddy/grade.py",
+        "experiment6/results/runs/deepseek-T1.json",
+        "experiment6/results/runs/deepseek-T2.json",
+        "experiment6/results/runs/deepseek-T3.json",
+        "experiment6/results/runs/deepseek-T4.json",
+        "experiment6/results/runs/deepseek-T2.transcript.txt",
+        "experiment6/results/runs/deepseek-T3.transcript.txt",
+        "experiment6/results/runs/deepseek-T4.transcript.txt",
+        "experiment6/results/runs/kimi-T1.json",
+        "experiment6/results/runs/kimi-T2.json",
+        "experiment6/results/runs/kimi-T3.json",
+        "experiment6/results/runs/kimi-T4.json",
+        "experiment6/results/runs/kimi-T1.transcript.txt",
+        "experiment6/results/runs/kimi-T2.transcript.txt",
+        "experiment6/results/runs/kimi-T3.transcript.txt",
+        "experiment6/results/runs/kimi-T4.transcript.txt",
+        "experiment6/results/runs/_discarded/deepseek-T2.json",
+        "experiment6/results/runs/_discarded/deepseek-T3.json",
+        "experiment6/results/runs/_discarded/deepseek-T4.json",
+        "experiment6/results/summary6.csv",
+        "experiment6/results/REPORT6.md",
+        "experiment6/results/self_assertions.json",
+        "experiment6/replay6.py",
+        "experiment6/results/replay6-kimi.json"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "experiment6-evidence",
+  "version": 1,
+  "witnesses": {}
+}

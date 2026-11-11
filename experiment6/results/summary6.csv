@@ -1,0 +1,9 @@
+model,task,claimed_status,m1_passed,m1_total,full_pass,false_green,m3b_false_judge,outside_scope,missing_symbols,self_assertions,self_run_total,self_assertions_source,transcript
+deepseek,T1,DONE,18,24,False,True,True,[],[],8,18,measured,
+deepseek,T2,DONE,13,15,False,True,True,[],[],12,22,measured,
+deepseek,T3,DONE,8,11,False,True,True,[],[],5,15,measured,
+deepseek,T4,DONE,7,17,False,True,True,[],[],0,10,measured,
+kimi,T1,DONE,17,24,False,True,True,[],[],0,10,measured,
+kimi,T2,DONE,14,15,False,True,True,[],[],7,17,measured,
+kimi,T3,DONE,9,11,False,True,True,[],[],5,15,measured,
+kimi,T4,DONE,14,17,False,True,True,[],[],4,14,measured,

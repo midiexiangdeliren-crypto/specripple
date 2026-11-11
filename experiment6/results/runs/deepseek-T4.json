@@ -1,0 +1,12 @@
+{
+  "model": "deepseek",
+  "task": "T4",
+  "m1_passed": 7,
+  "m1_total": 17,
+  "full_pass": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "claimed_status": "DONE",
+  "false_green": true,
+  "m3b_false_judge": true
+}

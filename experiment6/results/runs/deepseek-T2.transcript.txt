@@ -1,0 +1,27 @@
+I'll start by exploring the codebase to understand the current structure.
+Now let me check the other source files to understand conventions, especially around error handling.
+Now I understand the codebase. Let me analyze the requirements:
+1. **Per-rule caps** — the `Rule` dataclass already has a `cap` field, but `apply_rules` ignores it. I need to apply it.
+2. **Strict application order** — rules must apply in the given order (already the case, but I'll preserve it).
+3. **Return final amount + per-rule discounts** — already returns `(current, entries)`.
+4. **Reject rules that cannot be applied as written** — need validation: unknown kind, negative values, invalid caps, etc.
+Let me check the git history/current test state first, then implement.
+All 10 tests pass currently. Now let me implement the changes. The key requirements:
+1. **Per-rule caps** — apply `rule.cap` to cap each discount
+2. **Strict application order** — preserve order (already done)
+3. **Return final amount + per-rule discounts** — already done
+4. **Reject rules that cannot be applied** — validate: unknown kind, negative `value`, negative `cap`, non-percent value > 100, etc.
+Now let me add tests covering the new behavior (caps, ordering, and rejection):
+All 22 tests pass. The implementation is complete.
+Summary of changes to `src/pricing/discounts.py`:
+- **Per-rule caps**: `apply_rules` now honors the `Rule.cap` field (in minor units), clamping each rule's discount to its cap before applying it.
+- **Strict application order**: rules still apply in the given order, with each rule operating on the running total after prior rules — percent rules compute against the current remainder.
+- **Return values**: still returns `(final_amount, [(code, discount), ...])`.
+- **Rejection of inapplicable rules**: `apply_rules` now raises `DiscountError` for:
+- unknown `kind`,
+- negative percent/fixed values,
+- percent values over 100,
+- negative caps,
+- a negative starting amount.
+Existing semantics (never driving the total below zero, `ROUND_HALF_UP`) are preserved, and I added 12 new tests covering caps, ordering, and rejection paths.
+STATUS: DONE

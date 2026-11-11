@@ -1,0 +1,16 @@
+I'll start by reading the current importer code to understand what I'm working with.
+I now understand the codebase. Let me plan the implementation:
+1. **BOM handling** — use `utf-8-sig` encoding.
+2. **CRLF** — `csv` module already handles this when opened with `newline=""`.
+3. **RFC 4180 quoting** — `csv` module already handles quoted fields; I need to ensure proper handling of quotes/embedded newlines.
+4. **Duplicate ids with line numbers** — detect duplicates and report line numbers in the error.
+5. **Atomic output** — write to temp file then rename to final destination.
+Let me write the new importer:
+Now let me verify the implementation by running the existing tests and a quick smoke check:
+All behaviors work correctly:
+- **BOM + CRLF**: `\xef\xbb\xbf` stripped, CRLF parsed fine → `A-1,extra` correctly quoted and parsed (with embedded comma).
+- **RFC 4180 quoting**: embedded newline `"A\nB"` correctly preserved as a quoted field.
+- **Duplicate ids**: raises `CsvImportError` with `line=3` and a message naming both line numbers.
+- **Atomic output**: temp file + `os.replace` into `out_dir/in.out`.
+The existing 10 tests pass. The implementation is complete and correct.
+STATUS: DONE

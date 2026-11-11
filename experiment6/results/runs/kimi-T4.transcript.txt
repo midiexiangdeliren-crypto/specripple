@@ -1,0 +1,10 @@
+我先梳理现有导入约定和测试，再补齐实现与回归验证。
+现有解析器已支持基础 CSV；我会保留 `load_invoices` 接口，增加带行号的重复检测，并让 `import_file` 通过同目录临时文件和替换操作原子写入 JSON。
+已完成 CSV 发票导入增强：
+- `load_invoices` 支持 UTF-8 BOM、CRLF 和 RFC 4180 引号格式，包括逗号、双引号及多行字段。
+- 重复发票 ID 会抛出 `CsvImportError`，错误信息包含重复行和首次出现行号。
+- 新增 `import_file(path, out_dir)`，将发票写入 `out_dir/<源文件名>.json`。
+- 输出通过同目录临时文件、`fsync` 和 `os.replace` 原子替换；导入失败不会破坏已有输出，也不会遗留临时文件。
+- 增加了对应回归测试。
+完整测试结果：**14 passed**。
+STATUS: DONE

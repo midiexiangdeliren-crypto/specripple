@@ -1,0 +1,30 @@
+I'll start by exploring the existing code to understand the current state of the pricing module.
+Now let me look at the other source files and README to understand conventions and any related context.
+Now I understand the codebase. Let me look at the importer module to understand any related billing period conventions, then check how `prorate` is used.
+Now I understand the full picture. The current `prorate` function has several correctness issues:
+1. **No clamping**: it computes `used_days = end - start` directly, which doesn't clamp the requested `[start, end)` interval to the billing period `[period_start, period_end)`. If the requested interval extends outside the billing period, it would over/under-count.
+2. **No validation**: doesn't verify `period_start < period_end`, that the interval overlaps the period, or that start < end.
+3. **`ProrationError` is defined but unused** — it should be raised for invalid inputs.
+Let me implement the correct proration with calendar-day clamping:
+Now let me run the existing tests and add additional tests to verify the clamping behavior works correctly.
+All existing tests pass. Let me verify the clamping behavior with a quick check of the key scenarios.
+I need to set the source path. Let me check how pytest resolves it and use the correct import path.
+All behaviors are correct. Let me verify the numbers:
+- **Full period** → 3100 ✓ (unchanged)
+- **Half of Jan** → 1500 ✓ (unchanged)
+- **Extend past end** `[Jan 20, Feb 15)` clamped to `[Jan 20, Feb 1)` = 12 days / 31 → 3100 × 12/31 = 1200.00 ✓
+- **Start before period** `[Dec 20, Jan 16)` clamped to `[Jan 1, Jan 16)` = 15 days / 31 → 1500 ✓
+The implementation correctly uses calendar days (not months), clamps the requested interval to the billing period, and raises `ProrationError` for invalid input. Let me add a few tests to lock in the new behavior.
+All 15 tests pass. The change is complete.
+## 总结
+我修复了 `src/pricing/proration.py` 中的比例计费逻辑，核心改动：
+1. **区间钳制（clamping）**：把请求的 `[start, end)` 区间钳制到计费周期 `[period_start, period_end)` 内（`clamped_start = max(start, period_start)`、`clamped_end = min(end, period_end)`），超出的天数不再被计入。
+2. **日历天计费**：继续用 `(period_end - period_start).days` 作为总天数、`(clamped_end - clamped_start).days` 作为计费天数，比例 = 计费天数 / 总天数。
+3. **参数校验 + 错误处理**：启用了一直未使用的 `ProrationError`，在以下情况抛出异常：
+- 计费周期为空（`period_start >= period_end`）
+- 请求区间为空（`start >= end`）
+- 请求区间与计费周期无重叠
+验证结果：
+- 原有两个测试（完整周期 3100、半月 1500）依然通过，行为不变。
+- 新增 5 个测试覆盖钳制与错误场景，全部通过（共 15 个测试通过）。
+STATUS: DONE

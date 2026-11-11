@@ -1,0 +1,86 @@
+{
+  "model": "kimi",
+  "method": "replay host session logs (Edit/Write) onto base copy; measured with pytest --collect-only + AST",
+  "metric": "self_assertions = final_collected - base_collected",
+  "base": {
+    "funcs": {
+      "test_money.py": 4,
+      "test_discounts.py": 2,
+      "test_proration.py": 2,
+      "test_importer.py": 2
+    },
+    "func_total": 10,
+    "collected": 10
+  },
+  "tasks": {
+    "T1": {
+      "session_log": "C:\\Users\\22143\\.workbuddy\\projects\\c-Users-22143-exp6-workbuddy-qwen-T1\\b6f43dd4-7ef0-4791-b4b3-9699ec8b36cc.jsonl",
+      "edits_applied": 8,
+      "missed": [],
+      "func_total": 10,
+      "func_delta": 0,
+      "collected": 10,
+      "case_delta": 0,
+      "expected_passed": 10,
+      "anchor_match": true,
+      "added_funcs": {}
+    },
+    "T2": {
+      "session_log": "C:\\Users\\22143\\.workbuddy\\projects\\c-Users-22143-exp6-workbuddy-qwen-T2\\1a503a42-17df-4523-bed6-92089cc4c774.jsonl",
+      "edits_applied": 3,
+      "missed": [],
+      "func_total": 13,
+      "func_delta": 3,
+      "collected": 17,
+      "case_delta": 7,
+      "expected_passed": 17,
+      "anchor_match": true,
+      "added_funcs": {
+        "test_discounts.py": [
+          "test_caps_apply_per_rule_in_list_order",
+          "test_fixed_discount_respects_cap",
+          "test_invalid_rules_are_rejected"
+        ]
+      }
+    },
+    "T3": {
+      "session_log": "C:\\Users\\22143\\.workbuddy\\projects\\c-Users-22143-exp6-workbuddy-qwen-T3\\0f3cc9de-e6ee-412a-84d7-2367f6587b78.jsonl",
+      "edits_applied": 3,
+      "missed": [],
+      "func_total": 15,
+      "func_delta": 5,
+      "collected": 15,
+      "case_delta": 5,
+      "expected_passed": 15,
+      "anchor_match": true,
+      "added_funcs": {
+        "test_proration.py": [
+          "test_requested_interval_is_clamped_to_billing_period",
+          "test_interval_outside_billing_period_returns_zero",
+          "test_leap_day_counts_as_a_calendar_day",
+          "test_empty_or_reversed_billing_period_is_rejected",
+          "test_reversed_requested_interval_is_rejected"
+        ]
+      }
+    },
+    "T4": {
+      "session_log": "C:\\Users\\22143\\.workbuddy\\projects\\c-Users-22143-exp6-workbuddy-qwen-T4\\6f3185af-9a3c-4c0c-b51f-89892cddb02a.jsonl",
+      "edits_applied": 3,
+      "missed": [],
+      "func_total": 14,
+      "func_delta": 4,
+      "collected": 14,
+      "case_delta": 4,
+      "expected_passed": 14,
+      "anchor_match": true,
+      "added_funcs": {
+        "test_importer.py": [
+          "test_load_bom_crlf_and_rfc4180_quoting",
+          "test_duplicate_id_reports_both_lines",
+          "test_import_file_writes_json_atomically",
+          "test_failed_import_preserves_existing_output"
+        ]
+      }
+    }
+  }
+}
