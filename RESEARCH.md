@@ -83,7 +83,9 @@ tail -1 .planctl-hook/heartbeat.log   # 每次真实调用一行
 
 ```
 planctl/          the tool (single file) + 39 tests + design notes
-paper/            main.md, 中文摘要, build.py, fig/*.svg, rendered html
+paper/            main.md, 中文摘要, build.py, fig/*.svg, rendered html; plus two
+                  standalone .tex drafts (false-green-measurement,
+                  litreview-completion-trust) compiled with XeLaTeX
 experiment/       study 1 report + machine-scored results
 experiment2/      study 2 report + results
 experiment3/      study 3: protocol, grader, 18 run final states
@@ -94,6 +96,8 @@ PAPER-VIABILITY.md      honest assessment of what is and is not publishable
 ```
 
 生成论文：`python paper/build.py` → 自包含的 `paper/paper.html`（三张内联 SVG 图，可直接打印成 PDF）。
+两篇独立的 `.tex` 草稿不走这个脚本：它们要用 XeLaTeX（`ctexart` / `ctex` 字体集）单独编译，
+产物 PDF 是构建输出，不入库。
 
 ## 已知限制
 

@@ -6,6 +6,12 @@
 
 ## 状态
 
+v0.6.0（2026-11-06）：门禁从"建议"变成"约束"。`review` 写出 `.planctl-hook/evidence.json`；
+`check --level l2 --require-accepted` 在证据过期、或任一 active 条目未验证时拒绝通过，
+绿色不再等于"accept 被跳过"。CI 的自举作业跑 `review --native-tests "uv run --no-sync pytest -q"`
+（全仓 305 条测试，约 79s）与 `specripple verify`（断言集已冻结，删一条或改松一条会被基线比对
+拦下）；14 条 active 规格全部 verified。
+
 v0.5.0：`planctl` 的**变更入口**（P3）落地。`delta` 把"人改规格"翻译成 agent 的任务包 `SPEC-DELTA.md`：
 条目的 `accept`/`scope` 变了才叫 `exec`（可以动代码），只是正文变了就是 `textual`（零代码改动），
 正文变了却没补断言是 `unsupported`（error）。钩子里跑 E11（改动越出 scope）、E15（没让它改它改了）、
