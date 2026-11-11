@@ -32,7 +32,10 @@ accept:
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe
     expect: rc0
   - id: A5
-    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 tests/test_selfcheck.py
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 planctl/tests/test_planctl.py -k ci_runs
+    expect: rc0
+  - id: A6
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a6 tests/test_selfcheck.py
     expect: rc0
 ```
 
@@ -49,6 +52,13 @@ A2 原先是一条命令跑四个测试文件，在默认 120s accept 预算下�
 下出现（首次观测是 SPEC-101/A2 在 `--jobs 4` 时红、单独跑绿），因此很容易被误当成偶发。
 现在探针把 basetemp 改成 `X-collect`，隔离到自己的目录（A4）。
 
+2026-11-06：CI 的 `govern` 作业此前只跑 `review`（没有 `--native-tests`）与 `check --level l2`
+（没有 `--require-accepted`），等于"门禁装好了但没接电"：accept 跑了，却没有任何一步要求证据
+新鲜完整。现在两步都接上，`--require-accepted` 让"本轮 review 没跑/没跑完"直接变红。CI 是否真的
+带这两个参数由 A5 钉住——从工作流里删掉一个 flag，作业依旧全绿，这正是"断言被删"的同一种失败，
+所以用同样的办法对待。`specripple report` 故意不进 CI：它还判候选覆盖，而本仓库不维护候选记录，
+放进去只会每次都 `evidence-insufficient`。
+
 `discover_projects` 现在对遍历顺序排序：`os.walk` 返回的是文件系统偏好的顺序（APFS 是插入序、
 ext4 常常是目录序），不排序会让 findings 和它们的 `project::path` 前缀在笔记本与 CI 之间漂移。
 这条不是风格问题——测试按索引取第一条 finding，报告顺序不稳定就等于报告不可 diff。
@@ -56,11 +66,10 @@ ext4 常常是目录序），不排序会让 findings 和它们的 `project::pat
 CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_archive_checksums.py`
 用 `git show 1dd3103` 取归档原文，浅克隆下必然 exit 2，而这正是本作业在 10-28 变红的第一因。
 
-2026-11-11：`review` 的自举调用接上 `--native-tests "uv run --no-sync pytest -q"`，CI 与 README
-同步。E16 的第二半——项目原有测试作为独立 oracle——此前从未启动，14 次 `REVIEW.md` 的第 5 段
-都写着"原生测试未运行"；只跑 accept 时，"没让它改的地方被改坏"这类回归看不见。A5 钉住 CI 与
-README 的调用字符串一致；`tests/test_selfcheck.py` 是本轮新增的回归面。实测 302 tests、约 78s，
-落在默认 120s 单条验收预算内。
+2026-11-11：原生 oracle 从 `planctl/tests` 扩到全仓 `pytest -q`。11-06 接上的 `--native-tests`
+只跑门禁自己的套件，`tests/` 里的产品回归仍在 E16 视野之外；现在 302 tests、约 78s，仍在默认
+120s 单条验收预算内。A6 用 `tests/test_selfcheck.py` 钉住 CI 与 README 的调用串一致——两处
+各说一套时，作业依旧全绿，属于同一种"断言被删"的失败。
 
 `budget: 600` 是显式声明：本轮同时删掉了 `test_planctl.py` 里 161 行重复粘贴的测试块
 （同一批 `run_hook` 与 5 个测试被贴了两遍，后一份静默覆盖前一份），删除量远超"语义变化量"。

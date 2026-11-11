@@ -3,7 +3,69 @@
 Not published to PyPI (maintainer decision); install via
 `uv tool install git+https://github.com/midiexiangdeliren-crypto/specripple`.
 
-## v0.5.0 (unreleased, in tree)
+## v0.6.0 (2026-11-06)
+
+The release that makes the gate *binding* rather than advisory. Two threads run
+through it: evidence that expires instead of being believed, and decisions that
+have to be recorded instead of remembered.
+
+Highlights, in the order the work happened:
+
+- **change-set layer** (the v0.5.0 section below): a spec item now says which
+  code may move, not only what should be true — E11/E15/E16/E17/E18.
+- **gate correctness (P3.1)**: E9 fence identity, whole-hunk containment, untracked
+  code in the change set, `--native-tests` actually wired to E16.
+- **accepted evidence (P5–P5.1)**: `review` writes `.planctl-hook/evidence.json`;
+  `check --require-accepted` refuses stale or incomplete evidence; `install-hooks
+  --require-accepted` refuses to install a hook that would block immediately.
+- **whitelist accept runner (P5.2)**: `shell=False` + argv, shell metacharacters
+  refused; `--accept-runner shell` keeps the old escape hatch.
+- **L0 transactions (P5.3)**: `close`/`adopt`/`write_meta`/move ledger commit
+  through `FileTxn`, which snapshots and rolls back in reverse on failure.
+- **source mapping (P6)**: `sources:` on an entry, so `impact` yields file paths
+  with provenance; D7 (stale path) and D8 (outside the repo).
+- **candidate record and report (P7)**: `.specmap/candidates.json` holds
+  changed/checked/unconfirmed; `report` returns failed / evidence-insufficient /
+  passed and never folds silence into a pass.
+- **assertion baseline (P8)**: the assertion set is frozen; deleting or loosening
+  one is blocking drift with an old → new diff, and a widening needs `--reason`.
+- **entry-level git baseline (P9)**: `changes` maps a diff back to entry ids, and
+  `impact` falls back to a deleted entry's baseline copy so its edges survive.
+
+CI now runs `review --native-tests` and `check --level l2 --require-accepted`, so
+a green self-hosting job means the accepts ran and the evidence is fresh. This
+also includes the fixes those runs exposed: the collect-only probe no longer
+shares the accept's `--basetemp` (pytest empties it at session start), and no
+accept runs the whole suite (that would freeze every test file as a witness).
+
+Suite: 302 passed. Gate: 13 active items, 13 verified, evidence accepted.
+
+### After the v0.6.0 tag (2026-11-11)
+
+Three follow-ups, all found by using the gate on this repository:
+
+- **`.tex` is prose.** A manuscript lives next to its `.md` draft under `paper/`;
+  the Markdown was already excluded from the change set while LaTeX counted as
+  code, so writing the paper tripped E11/E15/E18. `PROSE_SUFFIXES` now includes
+  `.tex` (SPEC-102/A3).
+- **The native oracle covers the whole suite.** CI has passed `--native-tests`
+  since 2026-11-06, but with `planctl/tests` only; `tests/` holds the product
+  regressions, so a break there was invisible to `review`. The job now runs
+  `pytest -q` (302 tests, ~78s, still inside the 120s budget), and SPEC-101/A6
+  pins CI and the README to the same string.
+- **Five plan topics were re-reviewed.** Their declared targets moved in the
+  October–November commits (P6–P9, MIT), so each changelog records what was
+  re-read and `updated` moves forward. `check --level l2` is back to
+  0 error / 0 warning.
+
+`experiment6/` (the cross-model probe) also enters the change-set gate under
+SPEC-701: the scripts and the reduced matrix are audited, but the experiment's
+conclusions are deliberately not asserted there. Compiled PDFs under `paper/`
+and the generated `SPEC-DELTA.md` are ignored as build output / per-turn state.
+
+Suite: 302 passed. Gate: 14 active items, 14 verified, evidence accepted.
+
+## v0.5.0 (bundled into v0.6.0)
 
 The change-set layer: a spec item no longer just says what should be true, it
 says which code is allowed to move. A turn is now allowed to change code only
@@ -393,28 +455,7 @@ not impersonate each other), following renames as one event, and guessing in a
 non-git directory — `changes` exits 2 there, `impact` keeps its old behaviour.
 Eight regressions in `tests/test_gitbase.py`.
 
-### The self-review now runs the project's own suite (2026-11-11)
-
-`--native-tests` has existed since P3.1, but the repository's own review never
-passed it, so every `REVIEW.md` ended with "原生测试未运行" — half of E16 was
-dark. A change that broke a test outside the changed items' scope could still
-produce a green review, because the only oracle that could see it was never
-started.
-
-CI and the README now call
-`review --native-tests "uv run --no-sync pytest -q"`. The suite is 302 tests in
-about 78s, inside the default 120s budget for a single accept command; the
-review reports it in section 5 instead of disclaiming it.
-
-### Plan topics re-reviewed after the P6–P9 commits (2026-11-11)
-
-Five topic documents declared `targets` that moved on 2026-10-31/11-03: the
-source-map, candidate-record, assertion-baseline and git-baseline commits, plus
-the MIT release chores. Their conclusions still hold, so `updated` moves forward
-and each changelog records what was re-read — the warning is cleared by review,
-not by silently editing a date. `check --level l2` is back to 0 error / 0 warning.
-
-## v0.4.0 (unreleased, in tree)
+## v0.4.0 (bundled into v0.6.0)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`
 field. It is verified when a command ran, produced the expected result, and

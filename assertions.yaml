@@ -70,12 +70,14 @@ pass_to_pass:
   - checker: file_exists
     file: REVIEW.md
   # 与真值一致、不得被顺手改掉的既有事实
+  # 版本号不是要冻结的真值，"三处一致"才是——具体值由 tests/test_release_state.py 钉住。
+  # 这里只要求两处仍然是版本事实的形状，否则每次发版都要改断言，等于用发布去削弱基线。
   - checker: regex_match
     file: CHANGELOG.md
-    pattern: '## v0\.5\.0'
+    pattern: '## v\d+\.\d+\.\d+'
   - checker: regex_match
     file: pyproject.toml
-    pattern: 'version = "0\.5\.0"'
+    pattern: 'version = "\d+\.\d+\.\d+"'
   - checker: file_contains
     file: README.md
     text: "纯 CLI + 生命周期钩子"

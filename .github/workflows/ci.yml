@@ -44,11 +44,23 @@ jobs:
         run: uv run --no-sync specripple index
       - name: Detect dangling references and state violations
         run: uv run --no-sync specripple detect --fail-on HIGH
-      - name: Run the spec acceptance commands and the project's own suite
-        run: uv run --no-sync python tools/planctl.py review --native-tests "uv run --no-sync pytest -q"
-      - name: Verify the documented assertions
+      - name: Run the spec acceptance commands (writes REVIEW.md and the evidence file)
+        # --native-tests wires E16: an accept that fails on an item this turn did
+        # not change is a regression, not a mismatch. It runs the repository's
+        # whole suite -- `tests/` holds the product regressions as well as the
+        # gate's -- because a review that only looks at planctl cannot see them.
+        run: uv run --no-sync python tools/planctl.py review --jobs 4 --native-tests "uv run --no-sync pytest -q"
+      - name: Verify the documented assertions against the frozen baseline
+        # Also an assertion-set check now: deleting or loosening one exits 1 and
+        # prints the old -> new diff, so the baseline cannot be widened silently.
         run: uv run --no-sync specripple verify
       - name: Spec items bind to real code
         run: uv run --no-sync python tools/planctl.py spec-check
-      - name: Change-set gate (no hooks, no side effects)
-        run: uv run --no-sync python tools/planctl.py check --level l2
+      - name: Change-set gate and accepted evidence (no hooks, no side effects)
+        # --require-accepted is what makes the review above *binding*: the job
+        # fails if the evidence is stale or if any active item is unverified, so
+        # a green run here cannot mean "the accepts were skipped".
+        # `specripple report` is deliberately not run: it also judges candidate
+        # coverage, and this repository does not maintain a candidate record, so
+        # it would report `evidence-insufficient` on every push by design.
+        run: uv run --no-sync python tools/planctl.py check --level l2 --require-accepted

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "frozen_at": "2026-11-03",
-  "reason": "初始冻结：P8 引入基线保护前的断言集（29 条）",
+  "frozen_at": "2026-11-06",
+  "reason": "v0.6.0 发版：版本号不是真值，三处一致才是；两条 regex 从固定 0.5.0 改为 semver 形状，避免每次发版都要削弱断言",
   "assertions": {
     "fail_to_pass": [
       {
@@ -178,7 +178,7 @@
         "checker": "regex_match",
         "file": "CHANGELOG.md",
         "text": "",
-        "pattern": "## v0\\.5\\.0",
+        "pattern": "## v\\d+\\.\\d+\\.\\d+",
         "command": "",
         "timeout": 120.0
       },
@@ -186,7 +186,7 @@
         "checker": "regex_match",
         "file": "pyproject.toml",
         "text": "",
-        "pattern": "version = \"0\\.5\\.0\"",
+        "pattern": "version = \"\\d+\\.\\d+\\.\\d+\"",
         "command": "",
         "timeout": 120.0
       },

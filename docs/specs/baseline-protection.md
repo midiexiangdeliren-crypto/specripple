@@ -18,6 +18,7 @@ scope:
   - src/specripple/verify.py
   - src/specripple/report.py
   - tests/test_baseline.py
+  - assertions.yaml
   - .specmap/assertions-baseline.json
 accept:
   - id: A1
@@ -48,6 +49,14 @@ accept:
 不在 CI 自动重写基线（每次放宽都应是一条人写的提交）。
 
 七条回归在 `tests/test_baseline.py`，覆盖未变/删除/改松/新增/重新冻结/无基线/损坏七种情形。
+
+**2026-11-06 v0.6.0 发版**：`assertions.yaml` 里两条断言把版本号钉死成 `0.5.0`（CHANGELOG 标题与
+`pyproject.toml` 的 `version`），发版时必然要改——那等于每次发版都用"发布"去削弱一次基线。
+两条改为 semver 形状（`\d+\.\d+\.\d+`）：版本值本身不是要冻结的真值，"三处一致"才是，后者由
+`tests/test_release_state.py` 钉住。改完 `verify` 立刻报 `modified` 并打印旧值 → 新值，用
+`--freeze-baseline --reason "…"` 显式接受——这条路径第一次在真实发版上走通，而不是只在测试里。
+
+同轮把 `assertions.yaml` 也纳入本条目的 scope：它是被冻结的对象本身，不能"改了但没有任何条目认领"。
 
 **2026-11-03 归属调整**：`src/specripple/cli.py`、`src/specripple/report.py` 与 `tests/test_candidates.py`
 从 SPEC-602 移交本条目。E10 要求一个文件只有一个 owner，而这两个文件在本轮才增加"基线漂移"的判定

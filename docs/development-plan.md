@@ -8,12 +8,21 @@
 
 ## 已完成
 
-- **自举复核接上原生测试并清空计划漂移（11-11）**：`review` 在仓库自检与 CI 里都带上
-  `--native-tests "uv run --no-sync pytest -q"`，REVIEW 第 5 段不再写"原生测试未运行"——
-  E16 的独立 oracle 真正跑起来（302 passed，约 78s，落在默认 120s 单条验收预算内）。
-  同日复核五份 `docs/plans/` 主题文档：targets 在 10-31/11-03 因来源映射、候选记录、
-  断言基线、Git 基线与 MIT 落地而变动，结论均未变，`updated` 前移并补一条复核记录；
-  `check --level l2` 从 13 条 W2 回到 0 error / 0 warning。
+- **自举复核扩到全仓、`.tex` 归散文（11-11）**：`review` 的原生 oracle 从 `planctl/tests` 扩到
+  全仓 `uv run --no-sync pytest -q`（302 passed，约 78s，仍在默认 120s 内），`tests/` 的产品回归
+  不再落在 E16 视野外；`PROSE_SUFFIXES` 补上 `.tex`，写论文不再触发 E11/E15/E18（SPEC-102/A3）；
+  CI 与 README 的调用串由 SPEC-101/A6 钉住；实验六的脚本与运行矩阵以 SPEC-701 入闸。
+  同日复核五份 `docs/plans/` 主题文档：targets 在 10-31/11-03 因 P6–P9 与 MIT 落地而变动，
+  结论均未变，`updated` 前移并补一条复核记录；`check --level l2` 从 13 条 W2 回到 0 error / 0 warning。
+- **CI 接新门禁 + 发布准备（11-06）**：`govern` 作业从"跑 review、跑 check"改成"跑 review
+  `--native-tests`、verify（比对断言基线）、`check --level l2 --require-accepted`"，让绿色自举
+  作业真正等于"accept 跑了且证据新鲜完整"；工作流里两个 flag 的存在由
+  `test_ci_runs_the_accepted_gate_and_the_native_oracle` 钉住（删掉 flag 作业照样绿，属于"断言被删"
+  的同一种失败）。版本 0.5.0 → 0.6.0，`pyproject.toml` / `uv.lock` / CHANGELOG 三处一致，
+  CHANGELOG 顶部改为 `v0.6.0 (2026-11-06)`，此前两个 `unreleased` 段落标为 bundled。
+  `specripple report` 故意不进 CI（本仓不维护候选记录，会恒判 evidence-insufficient）。
+  打标签与推送留给维护者。全仓 302 passed。
+
 - **P9 条目级 Git 基线（11-03）**：`changes [--since REV]` 把 `git diff --name-status` 的
   `artifacts/**/*.md` 差异映射回条目（并上 `git ls-files --others`，否则新增条目这个最常见情形会被
   漏掉）；`impact <ID> --since REV` 在条目已被删除时回退到基线原文——上游反向依赖取当前图、下游
