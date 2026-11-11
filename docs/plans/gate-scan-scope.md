@@ -2,8 +2,8 @@
 kind: topic
 topic: gate-scan-scope
 status: active
-version: 2
-updated: 2026-10-30
+version: 3
+updated: 2026-11-11
 targets: [planctl/planctl.py, planctl/tests/test_planctl.py, .planctlignore]
 merged_from: [T-2026-10-30-scan-scope]
 ---
@@ -26,4 +26,5 @@ E6/E7/E8 的引用扫描只读"活文件"：
 
 - 2026-10-30 v1：建立主题文档。
 - 2026-10-30 v2：引用扫描与项目发现尊重 .planctlignore 与隐藏目录；check l2 由数百条 E7 降为 0/0；SPEC-301 冻结（来自任务 T-2026-10-30-scan-scope）
+- 2026-11-11 v3：复核 W2 漂移——`planctl.py` 与 `test_planctl.py` 在 11-03 因条目级 Git 基线改动；扫描范围只读活文件的规则未变，结论仍成立
 

@@ -8,6 +8,12 @@
 
 ## 已完成
 
+- **自举复核接上原生测试并清空计划漂移（11-11）**：`review` 在仓库自检与 CI 里都带上
+  `--native-tests "uv run --no-sync pytest -q"`，REVIEW 第 5 段不再写"原生测试未运行"——
+  E16 的独立 oracle 真正跑起来（302 passed，约 78s，落在默认 120s 单条验收预算内）。
+  同日复核五份 `docs/plans/` 主题文档：targets 在 10-31/11-03 因来源映射、候选记录、
+  断言基线、Git 基线与 MIT 落地而变动，结论均未变，`updated` 前移并补一条复核记录；
+  `check --level l2` 从 13 条 W2 回到 0 error / 0 warning。
 - **P9 条目级 Git 基线（11-03）**：`changes [--since REV]` 把 `git diff --name-status` 的
   `artifacts/**/*.md` 差异映射回条目（并上 `git ls-files --others`，否则新增条目这个最常见情形会被
   漏掉）；`impact <ID> --since REV` 在条目已被删除时回退到基线原文——上游反向依赖取当前图、下游

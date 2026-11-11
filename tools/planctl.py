@@ -1354,7 +1354,7 @@ GENERATED_FILES = {"REVIEW.md", "SPEC-DELTA.md"}
 # Prose is not code, wherever it lives. Only the `docs/` prefix used to be
 # excluded, so editing a design note under planctl/ counted as an unrequested
 # code change (E11) -- a documentation edit being blocked by a code-scope rule.
-PROSE_SUFFIXES = (".md", ".markdown", ".rst", ".txt")
+PROSE_SUFFIXES = (".md", ".markdown", ".rst", ".txt", ".tex")
 
 # Repository hygiene: these change how tools behave around the repo, not how the
 # program behaves. Editing .gitignore used to count as an unrequested code change.

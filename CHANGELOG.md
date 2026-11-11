@@ -393,6 +393,27 @@ not impersonate each other), following renames as one event, and guessing in a
 non-git directory — `changes` exits 2 there, `impact` keeps its old behaviour.
 Eight regressions in `tests/test_gitbase.py`.
 
+### The self-review now runs the project's own suite (2026-11-11)
+
+`--native-tests` has existed since P3.1, but the repository's own review never
+passed it, so every `REVIEW.md` ended with "原生测试未运行" — half of E16 was
+dark. A change that broke a test outside the changed items' scope could still
+produce a green review, because the only oracle that could see it was never
+started.
+
+CI and the README now call
+`review --native-tests "uv run --no-sync pytest -q"`. The suite is 302 tests in
+about 78s, inside the default 120s budget for a single accept command; the
+review reports it in section 5 instead of disclaiming it.
+
+### Plan topics re-reviewed after the P6–P9 commits (2026-11-11)
+
+Five topic documents declared `targets` that moved on 2026-10-31/11-03: the
+source-map, candidate-record, assertion-baseline and git-baseline commits, plus
+the MIT release chores. Their conclusions still hold, so `updated` moves forward
+and each changelog records what was re-read — the warning is cleared by review,
+not by silently editing a date. `check --level l2` is back to 0 error / 0 warning.
+
 ## v0.4.0 (unreleased, in tree)
 
 The evidence layer: an item is no longer "verified" because it has an `accept`

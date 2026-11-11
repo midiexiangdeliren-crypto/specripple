@@ -2,8 +2,8 @@
 kind: topic
 topic: review-title
 status: active
-version: 2
-updated: 2026-10-30
+version: 3
+updated: 2026-11-11
 targets: [planctl/planctl.py, planctl/tests/test_evidence.py]
 merged_from: [T-2026-10-30-review-title]
 ---
@@ -20,4 +20,5 @@ merged_from: [T-2026-10-30-review-title]
 
 - 2026-10-30 v1：建立主题文档。
 - 2026-10-30 v2：REVIEW 默认标题改取 pyproject 项目名；三条用例与红证；SPEC-201 已冻结并通过（来自任务 T-2026-10-30-review-title）
+- 2026-11-11 v3：复核 W2 漂移——`planctl.py` 与 `test_evidence.py` 在 11-03 因 accepted 证据门改动；标题的 pyproject 回退链未变，结论仍成立
 

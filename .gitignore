@@ -33,3 +33,10 @@ experiment2/ref-semver/
 experiment3/snapshots/
 *.tmp
 .DS_Store
+
+# compiled manuscript output (XeLaTeX); source is the .tex next to it
+paper/*.pdf
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc

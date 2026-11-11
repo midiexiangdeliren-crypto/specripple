@@ -827,19 +827,23 @@ def test_prose_is_not_code_wherever_it_lives(tmp_path: Path):
     assert report.findings == [], [finding.message for finding in report.findings]
 
 
-def test_prose_is_not_code_wherever_it_lives(tmp_path: Path):
-    """A design note under planctl/ is documentation, not a code change.
+def test_tex_is_prose_not_code(tmp_path: Path):
+    """A LaTeX paper source next to its `.md` drafts is prose, not code.
 
-    Only the `docs/` prefix used to be excluded, so editing a `.md` next to the
-    tool produced E11 "not in any item's scope" -- a code-scope rule blocking a
-    documentation edit, which is the wrong layer answering the question.
+    A paper lives under `paper/` as both `main.md` and a rendered `.tex`; the
+    `.md` was already prose via PROSE_SUFFIXES but the `.tex` was not, so writing
+    the paper tripped E11/E15/E18 -- a code-scope rule blocking a manuscript.
     """
+    assert planctl.is_code_path("paper/false-green-measurement.tex") is False
+    assert planctl.is_code_path("paper/main.md") is False
+    assert planctl.is_code_path("paper/fig/cycle.svg") is True
+
     root = repo(tmp_path)
     project(root, item(cmd=PASS_CMD))
-    write(root / "planctl" / "NOTES.md", "# notes\n")
+    write(root / "paper" / "paper.tex", "\\documentclass{article}\n")
     commit(root)
     freeze(root)
-    write(root / "planctl" / "NOTES.md", "# notes\n\none more paragraph\n")
+    write(root / "paper" / "paper.tex", "\\documentclass{article}\n\\begin{document}x\\end{document}\n")
 
     report = planctl.Report()
     bundle = planctl.check_change_set(root, report)

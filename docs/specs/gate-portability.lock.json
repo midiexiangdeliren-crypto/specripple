@@ -1,6 +1,6 @@
 {
   "doc": "docs/specs/gate-portability.md",
-  "frozen_at": "2026-11-03T16:51:36",
+  "frozen_at": "2026-11-11T16:45:13",
   "items": {
     "SPEC-101": {
       "accept": [
@@ -23,15 +23,21 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe",
           "expect": "rc0",
           "id": "A4"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 tests/test_selfcheck.py",
+          "expect": "rc0",
+          "id": "A5"
         }
       ],
-      "accept_digest": "sha256:71dc5fcf78ca5afa",
-      "body_digest": "sha256:37f79cebafc2ad90",
+      "accept_digest": "sha256:0826e1d565640bd7",
+      "body_digest": "sha256:9c0a9f2b066ab137",
       "owner": "human",
       "scope": [
         "planctl/planctl.py",
         "planctl/tests/test_planctl.py",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "tests/test_selfcheck.py"
       ],
       "signatures": {},
       "status": "active"
@@ -47,14 +53,20 @@
           "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-r2 planctl/tests/test_change.py",
           "expect": "rc0",
           "id": "A2"
+        },
+        {
+          "cmd": "uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-tex planctl/tests/test_change.py -k \"tex or prose_is_not_code\"",
+          "expect": "rc0",
+          "id": "A3"
         }
       ],
-      "accept_digest": "sha256:033d23ae40868d78",
-      "body_digest": "sha256:51ad7839e4182d84",
+      "accept_digest": "sha256:b0b920691a324194",
+      "body_digest": "sha256:161f00a11214b94a",
       "owner": "human",
       "scope": [
         "planctl/planctl.py#is_code_path",
-        "planctl/tests/test_change.py"
+        "planctl/tests/test_change.py",
+        "planctl/planctl.py#PROSE_SUFFIXES"
       ],
       "signatures": {
         "planctl/planctl.py#is_code_path": "sha256:29c8a59281ce0b13"
@@ -66,7 +78,7 @@
   "version": 1,
   "witnesses": {
     "SPEC-101": {
-      "planctl/tests/test_change.py": "sha256:e49cbc29b3121ffd",
+      "planctl/tests/test_change.py": "sha256:a9c97922a6a73dce",
       "planctl/tests/test_evidence.py": "sha256:6bbdedbfeeb556a5",
       "planctl/tests/test_spec.py": "sha256:573ed32a4790581a"
     }

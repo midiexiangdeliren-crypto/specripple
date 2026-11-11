@@ -2,8 +2,8 @@
 kind: topic
 topic: close-conclusion
 status: active
-version: 2
-updated: 2026-10-30
+version: 3
+updated: 2026-11-11
 targets: [planctl/planctl.py, planctl/tests/test_planctl.py]
 merged_from: [T-2026-10-30-close-conclusion]
 ---
@@ -24,3 +24,4 @@ merged_from: [T-2026-10-30-close-conclusion]
 
 - 2026-10-30 v1：建立主题文档。
 - 2026-10-30 v2：close 只认占位符不认标点，结论段按整行匹配；五条新增回归（`-k conclusion` 合计六条）；SPEC-401 冻结（来自任务 T-2026-10-30-close-conclusion）
+- 2026-11-11 v3：复核 W2 漂移——`planctl.py` 与 `test_planctl.py` 在 11-03 因条目级 Git 基线（b5c7a88）改动，`close` 的判定路径与本主题结论未变，无需改写

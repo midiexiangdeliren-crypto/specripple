@@ -17,6 +17,7 @@ scope:
   - planctl/planctl.py
   - planctl/tests/test_planctl.py
   - .github/workflows/ci.yml
+  - tests/test_selfcheck.py
 accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101 planctl/tests/test_planctl.py
@@ -29,6 +30,9 @@ accept:
     expect: rc0
   - id: A4
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a4 planctl/tests/test_planctl.py -k collect_probe
+    expect: rc0
+  - id: A5
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a5 tests/test_selfcheck.py
     expect: rc0
 ```
 
@@ -52,6 +56,12 @@ ext4 常常是目录序），不排序会让 findings 和它们的 `project::pat
 CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_archive_checksums.py`
 用 `git show 1dd3103` 取归档原文，浅克隆下必然 exit 2，而这正是本作业在 10-28 变红的第一因。
 
+2026-11-11：`review` 的自举调用接上 `--native-tests "uv run --no-sync pytest -q"`，CI 与 README
+同步。E16 的第二半——项目原有测试作为独立 oracle——此前从未启动，14 次 `REVIEW.md` 的第 5 段
+都写着"原生测试未运行"；只跑 accept 时，"没让它改的地方被改坏"这类回归看不见。A5 钉住 CI 与
+README 的调用字符串一致；`tests/test_selfcheck.py` 是本轮新增的回归面。实测 302 tests、约 78s，
+落在默认 120s 单条验收预算内。
+
 `budget: 600` 是显式声明：本轮同时删掉了 `test_planctl.py` 里 161 行重复粘贴的测试块
 （同一批 `run_hook` 与 5 个测试被贴了两遍，后一份静默覆盖前一份），删除量远超"语义变化量"。
 按 `PLAN-spec-first.md` §6.3，机械性删除必须在一个被人审过的条目里申请额度，不能靠命令行绕过。
@@ -66,6 +76,7 @@ budget: 800
 scope:
   - planctl/planctl.py#is_code_path
   - planctl/tests/test_change.py
+  - planctl/planctl.py#PROSE_SUFFIXES
 accept:
   - id: A1
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102 planctl/tests/test_change.py
@@ -73,9 +84,12 @@ accept:
   - id: A2
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-r2 planctl/tests/test_change.py
     expect: rc0
+  - id: A3
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-102-tex planctl/tests/test_change.py -k "tex or prose_is_not_code"
+    expect: rc0
 ```
 
-三处收口，都服务于"人只读不一致的部分"：
+四处收口，都服务于"人只读不一致的部分"：
 
 1. `GENERATED_FILES`：`REVIEW.md` 与 `SPEC-DELTA.md` 不算代码。它们是门禁自己的输出，
    每次运行都会重写时间戳；把它们计入变更集，等于门禁因为自己写过报告而阻断自己（CI 实测）。
@@ -87,5 +101,10 @@ accept:
 3. `review --affected-only`：未变更、且 scope 内文件本轮没动的条目不再重跑 accept，
    在 REVIEW 第 3 段标记为"跳过"。这个开关**必须**同时给 `--native-tests`，否则直接返回 2：
    没有独立 oracle 时，"跳过"等于"没看"，而不是"没问题"。
+4. `.tex` 归入散文后缀：`PROSE_SUFFIXES` 补上 `.tex`。论文源文件（LaTeX）与同目录的
+   `.md` 草稿性质相同——一份论文既以 `main.md` 又以渲染后的 `.tex` 存在，前者已被判为
+   散文、后者却被当成代码，写论文会触发 E11/E15/E18，是 `is_code_path` 对"代码 vs 散文"
+   边界的内部不一致（2026-11-04 实测：写 `paper/false-green-measurement.tex` 被门禁
+   以"没让它改，它改了"拦截）。
 
 `budget: 200` 覆盖上述行为的回归测试；断言本身验证的是这些行为，而不是它们的实现。

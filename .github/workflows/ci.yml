@@ -44,8 +44,8 @@ jobs:
         run: uv run --no-sync specripple index
       - name: Detect dangling references and state violations
         run: uv run --no-sync specripple detect --fail-on HIGH
-      - name: Run the spec acceptance commands (writes REVIEW.md)
-        run: uv run --no-sync python tools/planctl.py review
+      - name: Run the spec acceptance commands and the project's own suite
+        run: uv run --no-sync python tools/planctl.py review --native-tests "uv run --no-sync pytest -q"
       - name: Verify the documented assertions
         run: uv run --no-sync specripple verify
       - name: Spec items bind to real code
