@@ -416,7 +416,7 @@ spec-only suite passed none — and three tie at zero, so H1 is unsupported, for
 rather than for reversal. H2 does hold, and within the set it was registered for: among the
 non-implementer suites, the high-coverage pair produced no false green in 24 negative judgments, the
 structural checker 12 in 12, and the direction is the same in all four tasks. We therefore take the
-branch the protocol fixed for this outcome — coverage is the main driver, §7 weakens to
+branch the protocol fixed for this outcome — coverage is the main driver, the claim weakens to
 "independence is necessary but not sufficient", and the phrase "second axis" goes. Two caveats keep
 it from being a clean win. The low-coverage point is a structural checker, so coverage and assertion
 kind are the same variable in that comparison. And the spec-only suite, the in-tree suite, and all
