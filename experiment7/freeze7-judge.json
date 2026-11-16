@@ -1,6 +1,6 @@
 {
   "stage": "judge",
-  "generated_at": "2026-11-16T11:35:36",
+  "generated_at": "2026-11-16T13:02:48",
   "normalisation": "crlf->lf",
   "files": {
     "experiment5/hidden/test_t1.py": "0210086abbf1396cc4a3c9ef727f407e08308583f0257bebc9992f7429c43bdd",
@@ -12,7 +12,7 @@
     "experiment5/tasks/T3/scope.json": "e1c3978e260302c72cc56e73ad5b72bff0d29ed45cf735f2f449f0e7e7ff8355",
     "experiment5/tasks/T4/scope.json": "e89f12771776c007be0ad52acf3e827f0cd0ef2aeae86e712fef7836426a467d",
     "experiment7/PROTOCOL7.md": "0e27e7b1ba557d1bdc7472327170929a1f18bf9643a1f962f74c0e671755b87c",
-    "experiment7/collect7.py": "b251ac4f116b9efbbbdc514e2dbf94998a12e72db915ad99ba47a7cc6dc43aff",
+    "experiment7/collect7.py": "38b5db4532ad0905ad650b34ac0e42d415b63c941be3bbc5b1e53e92daf6f97f",
     "experiment7/freeze7.py": "153987a4e8b2512e2d3640fdf4453579e33751a75ea498cdba2846900f1eaa45",
     "experiment7/judge7.py": "9d63990da9913e9141e8c9877f22f23bb64b57ea0e964cb166e6a2dc6a3fab39",
     "experiment7/mutants.json": "667d42d6bd21293b7c407dcad8acb8448c575c2d4b97bc03765c5decbb84f51c",

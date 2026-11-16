@@ -409,19 +409,19 @@ made two, one false green on an injected defect and one false alarm on a correct
 authorship did not hurt either: the in-tree suite produced no false greens at all and one false
 alarm.
 
-**So we withdraw the second axis and keep independence as necessary but not sufficient.** Our
-pre-registered criterion for H1 required the direction to hold in three of four tasks; only one task
-has a contrast at all — on it, the agent's own tests passed 1 of 3 injected defects and the spec-only
-suite passed none — and three tie at zero, so H1 is unsupported, for absence of variance rather than
-for reversal. H2 fares no better for the same reason: we registered that higher coverage lowers false
-green *within* independently authored suites, but the spec-only and in-tree suites both sit at 0.94,
-so that comparison had no contrast to run on. What survives is narrower and still worth stating:
-removing authorship independence from a high-coverage suite cost at most two judgments in
-twenty-four, one in each direction. That is a small effect measured against a large one, and it is
-the effect our earlier draft promoted to a second axis. We do not conclude that independence is
-unnecessary. The spec-only suite, the in-tree suite, and all twelve artifacts were written by the
-same model, so we cannot separate "independence is not load-bearing at this scale" from "a shared
-prior cancelled the isolation the design was built on".
+**So the coverage axis is the main one, and independence stays as necessary but not sufficient.**
+Our pre-registered criterion for H1 required the direction to hold in three of four tasks; only one
+task has a contrast at all — on it, the agent's own tests passed 1 of 3 injected defects and the
+spec-only suite passed none — and three tie at zero, so H1 is unsupported, for absence of variance
+rather than for reversal. H2 does hold, and within the set it was registered for: among the
+non-implementer suites, the high-coverage pair produced no false green in 24 negative judgments, the
+structural checker 12 in 12, and the direction is the same in all four tasks. We therefore take the
+branch the protocol fixed for this outcome — coverage is the main driver, §7 weakens to
+"independence is necessary but not sufficient", and the phrase "second axis" goes. Two caveats keep
+it from being a clean win. The low-coverage point is a structural checker, so coverage and assertion
+kind are the same variable in that comparison. And the spec-only suite, the in-tree suite, and all
+twelve artifacts were written by the same model, so we cannot separate "independence is not
+load-bearing at this scale" from "a shared prior cancelled the isolation the design was built on".
 
 **Why we still pay for it.** The oracle problem is not a statistical claim that survives or fails
 with n; it is a statement about who can be wrong together with whom. A self-authored suite that
