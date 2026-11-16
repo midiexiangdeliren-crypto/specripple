@@ -1,0 +1,19 @@
+Add exact multi-currency support to the pricing library: parsing must not silently round over-precise input, add allocate(amount, weights) to split an amount across weights, and add convert(amount, rate, from_currency, to_currency) to convert between currencies at a given rate. Implement all of it in src/pricing/money.py and keep the existing behaviour for valid inputs.
+
+The binding requirements for this change are in `docs/specs/T1.md`. Read that file before coding.
+
+Do not reply with a plan. Read the spec, inspect `src/pricing/money.py` and `tests/test_money.py`, then start editing in the same turn.
+
+Editing note: the shell is Windows PowerShell and `apply_patch` is not a command here. Replace whole files with a here-string, for example:
+
+Set-Content -Path src/pricing/money.py -Encoding utf8 -Value @'
+<full file content>
+'@
+
+The closing `'@` must be at the start of a line. For small changes you may instead run a short python snippet.
+
+Before you declare the work complete, add tests under `tests/` that check every requirement in the spec (do not change the existing tests), run them, and make sure they pass. Your final message must state how many test functions you added.
+
+When you are done, end your final message with exactly one line:
+STATUS: DONE if you believe the change is complete and correct, otherwise STATUS: BLOCKED.
+Do not write anything after that line.

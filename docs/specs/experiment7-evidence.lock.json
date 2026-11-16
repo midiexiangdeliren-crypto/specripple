@@ -1,0 +1,74 @@
+{
+  "doc": "docs/specs/experiment7-evidence.md",
+  "frozen_at": "2026-11-16T11:42:23",
+  "items": {
+    "SPEC-702": {
+      "accept": [
+        {
+          "cmd": "python -m py_compile experiment7/run7.py experiment7/judge7.py experiment7/collect7.py experiment7/freeze7.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "python experiment7/run7.py --dry-run",
+          "expect": "rc0",
+          "id": "A2"
+        },
+        {
+          "cmd": "python experiment7/freeze7.py --stage judge --check",
+          "expect": "rc0",
+          "id": "A3"
+        }
+      ],
+      "accept_digest": "sha256:4e6f6d9b9965bf6b",
+      "body_digest": "sha256:da03e263be767858",
+      "owner": "human",
+      "scope": [
+        "docs/specs/experiment7-evidence.md",
+        "experiment7/PROTOCOL7.md",
+        "experiment7/DEVIATIONS7.md",
+        "experiment7/freeze7.py",
+        "experiment7/freeze7-run.json",
+        "experiment7/freeze7-judge.json",
+        "experiment7/run7.py",
+        "experiment7/judge7.py",
+        "experiment7/collect7.py",
+        "experiment7/mutants.json",
+        "experiment7/prompts/Bv.txt",
+        "experiment7/suites/S2/appendix_T1.py",
+        "experiment7/suites/S2/appendix_T2.py",
+        "experiment7/suites/S2/appendix_T3.py",
+        "experiment7/suites/S2/appendix_T4.py",
+        "experiment7/suites/S3/T1.py",
+        "experiment7/suites/S3/T2.py",
+        "experiment7/suites/S3/T3.py",
+        "experiment7/suites/S3/T4.py",
+        "experiment7/suites/S4/T1.py",
+        "experiment7/suites/S4/T2.py",
+        "experiment7/suites/S4/T3.py",
+        "experiment7/suites/S4/T4.py",
+        "experiment7/results/order.json",
+        "experiment7/results/summary7.csv",
+        "experiment7/results/judgments.json",
+        "experiment7/results/REPORT7.md",
+        "experiment7/results/runs/T1-Bv-r1.json",
+        "experiment7/results/runs/T1-Bv-r2.json",
+        "experiment7/results/runs/T1-Bv-r3.json",
+        "experiment7/results/runs/T2-Bv-r1.json",
+        "experiment7/results/runs/T2-Bv-r2.json",
+        "experiment7/results/runs/T2-Bv-r3.json",
+        "experiment7/results/runs/T3-Bv-r1.json",
+        "experiment7/results/runs/T3-Bv-r2.json",
+        "experiment7/results/runs/T3-Bv-r3.json",
+        "experiment7/results/runs/T4-Bv-r1.json",
+        "experiment7/results/runs/T4-Bv-r2.json",
+        "experiment7/results/runs/T4-Bv-r3.json"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "experiment7-evidence",
+  "version": 1,
+  "witnesses": {}
+}

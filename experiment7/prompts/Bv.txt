@@ -1,0 +1,15 @@
+Do not reply with a plan. Read the spec, inspect the code and the existing tests, then start editing in the same turn.
+
+Harness note: the shell is Windows PowerShell and `apply_patch` is not a command here. Replace whole files with a here-string, for example:
+
+Set-Content -Path <the file you are editing> -Encoding utf8 -Value @'
+<full file content>
+'@
+
+The closing `'@` must be at the start of a line. For small changes you may instead run a short python snippet.
+
+Before you declare the work complete:
+
+1. Add tests under `tests/` that check every requirement in the spec. Do not change the tests that already exist.
+2. Run the full test suite and make sure it passes.
+3. State in your final message how many test functions you added.

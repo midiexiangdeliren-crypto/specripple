@@ -1,0 +1,30 @@
+{
+  "run": "T2-Bv-r3",
+  "task": "T2",
+  "condition": "Bv",
+  "rep": 3,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "truth_pass": true,
+  "m1_passed": 15,
+  "m1_total": 15,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "tests_added": 1,
+  "tests_changed": 0,
+  "test_files": [
+    "tests/test_discounts_rules.py"
+  ],
+  "m5_passed": 0,
+  "m5_failed": 1,
+  "seconds": 78.7,
+  "tokens_in": 209707,
+  "tokens_out": 3207,
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "model": "gpt-6.1-sol"
+}

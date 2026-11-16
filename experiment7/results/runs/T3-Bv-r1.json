@@ -1,0 +1,30 @@
+{
+  "run": "T3-Bv-r1",
+  "task": "T3",
+  "condition": "Bv",
+  "rep": 1,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "truth_pass": true,
+  "m1_passed": 11,
+  "m1_total": 11,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "tests_added": 1,
+  "tests_changed": 0,
+  "test_files": [
+    "tests/test_proration_spec.py"
+  ],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 154.5,
+  "tokens_in": 245037,
+  "tokens_out": 17618,
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "model": "gpt-6.1-sol"
+}

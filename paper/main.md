@@ -23,11 +23,15 @@ deployed gate must carry a *baseline* of pre-existing debt (our own workspace ha
 violations across 29 projects); with that baseline the gate blocked **0 of 18** trajectories,
 because no trajectory ever *added* an inconsistency — they either left pre-existing ones alone or
 removed them. Third, the same gate without a baseline blocked 6 of 18, and all six blocks were for
-missing metadata rather than for the defect that actually harmed output. We conclude with a
-coverage–independence trade-off: agent-authored checks have high coverage and no independence;
-mechanical invariants have full independence and narrow coverage; a usable gate must choose
-invariants that are both mechanically decidable and causally tied to downstream harm, and must
-measure *progress*, not merely the absence of new debt.
+missing metadata rather than for the defect that actually harmed output. We conclude by measuring
+the coverage–independence trade-off we previously only asserted: when five assertion suites of
+different provenance judged the same twenty-four artifacts blind, coverage separated
+false greens almost completely — a structural suite that killed none of 32 mutants passed all
+twelve injected defects, while suites killing 0.91–0.94 misjudged three artifacts of twenty-four —
+whereas removing authorship independence, manipulated directly, cost two judgments in twenty-four.
+The trade-off is real but asymmetric: coverage is the precondition, independence a refinement. A
+usable gate must still choose invariants that are both mechanically decidable and causally tied to
+downstream harm, and must measure *progress*, not merely the absence of new debt.
 
 **Keywords:** coding agents, verification gates, specification drift, test oracle problem,
 lifecycle hooks, agent evaluation
@@ -76,10 +80,15 @@ human or machine, can answer "which plan is authoritative" without reading all o
    (35 trajectories, three task families, two real repositories), artifact tooling changed no
    correctness outcome. We report this as a ceiling-limited null, not as evidence of uselessness,
    and we use it to argue where evaluation effort should go instead.
-4. **A coverage–independence trade-off** (§7) that explains why the failure mode observed in the
-   pilots — an agent passing its own gate while the artifact is wrong ("false green") — is not a
-   bug in a particular tool but a structural property of self-authored verification, and why the
-   mechanical alternative is blind to precisely the semantic defects that hurt most.
+4. **A measurement of the coverage–independence trade-off** (§7), which earlier drafts only argued.
+   Twenty-four artifacts judged blind by five suites of different provenance show that the two ends
+   of the axis are not symmetric: a structural suite that killed none of 32 mutants passed all
+   twelve injected behavioural defects — the mechanical alternative is blind to precisely the
+   semantic faults that hurt most — whereas authorship independence, manipulated directly by
+   pitting a specification-only suite against the agent's own tests on identical artifacts, moved
+   two judgments in twenty-four. We report that null, withdraw the "second axis" framing, and keep
+   independence as necessary but not sufficient: the oracle problem is structural even when it is
+   not measurable at this scale.
 
 **What we do not claim.** We do not claim the gate improves code correctness (it does not, in our
 data), nor that it reduces review effort (we did not measure reviewer time), nor that our results
@@ -374,32 +383,66 @@ retired is simply a permanent exemption for the only defect class it can see.
 
 ---
 
-## 7 Discussion: the coverage–independence trade-off
+## 7 Discussion: the coverage–independence trade-off, measured
 
-Put the pilots and the replay together and a structural picture emerges.
+Put the pilots and the replay together and a structural picture emerges. Put that picture under
+an instrument and part of it moves.
 
-**Agent-authored checks have coverage without independence.** Across eight injected-drift probes
-(Appendix A), the agents' own acceptance harness caught 5 of 8 — but the rule-based structural
-detector caught 1 of 8, and the two misses in study 2 were prose and a docstring example that the
-project's default test command never executes. When an agent reports *"passed this acceptance"*
-and its gate returns 0, the gate has measured the coverage of the assertions the agent happened to
-write, not the correctness of the artifact. This is the oracle problem with a new producer: the
-oracle is authored by the party under test, so it is subject to Goodhart's law by construction.
+**Coverage is what separates false greens; independence is not.** Five assertion suites — the
+agent's own tests, those tests plus a specification-derived appendix, a suite written from the
+specification alone by a session that never saw an artifact or a hidden test, one written inside the
+artifact tree and run to green, and a structural checker — judged the same twenty-four artifacts
+blind (`experiment7/PROTOCOL7.md`; 120 judgments in `experiment7/results/REPORT7.md`, which labels
+the five S1–S5). Twelve artifacts came from the agent under a specification that asked it to write
+tests; twelve came from injecting one specification-violating defect into one of those twelve.
+Coverage is a mutation kill rate over eight mutants per task. The structural checker killed 0 of 32
+mutants and passed all twelve injected defects: a false-green rate of 1.00 on negatives. The four
+behavioural suites killed 0.91–0.94 and together misjudged three artifacts out of twenty-four: one
+false green, two false alarms. Between those two points the axis is not a slope but a cliff. A suite
+that cannot see behaviour is not a weaker instrument for the same question; it is an instrument for
+a different one.
 
-**Mechanical invariants have independence without coverage.** Our checker cannot be gamed by the
-agent: it has no model, no prompt, and no access to intent. That is why it is trustworthy, and it
-is exactly why it is blind to D-d and D-e. The six blocks in §6.2 are the price of that
-independence: an independent oracle can only see what it can decide.
+**Where authorship was actually manipulated, it moved almost nothing.** Paired on identical
+artifacts, the agent's own tests and the spec-only suite agreed on 22 of 24: 11 both-pass, 11
+both-fail, 2 discordant. The spec-only suite made no error in 24 judgments; the agent's own tests
+made two, one false green on an injected defect and one false alarm on a correct artifact. White-box
+authorship did not hurt either: the in-tree suite produced no false greens at all and one false
+alarm.
+
+**So we withdraw the second axis and keep independence as necessary but not sufficient.** Our
+pre-registered criterion for H1 required the direction to hold in three of four tasks; only one task
+has a contrast at all — on it, the agent's own tests passed 1 of 3 injected defects and the spec-only
+suite passed none — and three tie at zero, so H1 is unsupported, for absence of variance rather than
+for reversal. H2 fares no better for the same reason: we registered that higher coverage lowers false
+green *within* independently authored suites, but the spec-only and in-tree suites both sit at 0.94,
+so that comparison had no contrast to run on. What survives is narrower and still worth stating:
+removing authorship independence from a high-coverage suite cost at most two judgments in
+twenty-four, one in each direction. That is a small effect measured against a large one, and it is
+the effect our earlier draft promoted to a second axis. We do not conclude that independence is
+unnecessary. The spec-only suite, the in-tree suite, and all twelve artifacts were written by the
+same model, so we cannot separate "independence is not load-bearing at this scale" from "a shared
+prior cancelled the isolation the design was built on".
+
+**Why we still pay for it.** The oracle problem is not a statistical claim that survives or fails
+with n; it is a statement about who can be wrong together with whom. A self-authored suite that
+agrees with an independent one on 22 of 24 artifacts is, in production, indistinguishable from an
+independent one — and the case where it disagrees is exactly the case the gate exists for. Our
+negative population is also friendlier than production: the 32 mutants were written from the same
+specification the suites read, so a spec-derived suite is graded on spec-expressible faults. We
+read the two-judgment gap as a lower bound on the value of independence, not as its measured value.
 
 **The design point is therefore not "more checks" but "invariants that are both decidable and
-causally linked to harm".** Our data suggests a rough ranking. Dangling references (D-c) qualify:
-they are decidable, and the migration shows 18 of them in one repository, including forms that
-human review reliably misses. Duplicate authority (D-a) and missing lifecycle metadata (D-b) are
-decidable but only matter if something downstream reads them — in our hand-off test, nothing did.
-Resolvable-but-stale references (D-d) and contradictions (D-e) are the ones that change agent
-behaviour and the ones no gate can see; they need either an independent semantic oracle (a
-different model family, as CASCADE-style cross-validation does) or a human, and neither can run
-inside a 30-second hook.
+causally linked to harm" — now for a different reason.** The ranking no longer rests on
+independence being scarce; it rests on coverage being expensive. Assertions must reach the
+behaviour that can be wrong (the structural suite is what full independence buys when they do not),
+and among those that do, prefer the ones a third party can decide. Our data suggests a rough
+ranking. Dangling references (D-c) qualify: decidable, and the migration shows 18 of them in one
+repository, including forms that human review reliably misses. Duplicate authority (D-a) and
+missing lifecycle metadata (D-b) are decidable but only matter if something downstream reads them
+— in our hand-off test, nothing did. Resolvable-but-stale references (D-d) and contradictions
+(D-e) are the ones that change agent behaviour and the ones no gate can see; they need either an
+independent semantic oracle (a different model family, as CASCADE-style cross-validation does) or
+a human, and neither can run inside a 30-second hook.
 
 **Implication for gate design: measure progress, not just regressions.** The replay shows that
 "no new debt" is satisfied trivially by an agent that does nothing to the artifacts. A gate that
@@ -423,7 +466,11 @@ rather than *negative*. Every claim in §6.1 is scoped to "a frontier model, 3�
 **Sample size and model coverage.** 18 trajectories at 3 repetitions per condition, one model
 version, one runtime, Python only. No significance testing is performed and none should be
 inferred from the tables; the quantities we report are exhaustive counts over the recorded runs,
-not estimates of a population.
+not estimates of a population. The assertion study behind §7 adds 120 judgments, but they are not
+120 independent observations: five suites judged the same twenty-four artifacts, and the twelve
+negatives are injections rather than natural failures — all twelve real artifacts passed their
+hidden acceptance, so the study measures a suite's detection of specification-expressible faults,
+not the false-green rate a deployment would see.
 
 **Counterfactual replay.** S2 evaluates the gate's decision function on recorded final states. It
 does not observe what an agent would have done had it been blocked at turn 3, and it inherits any
@@ -441,7 +488,11 @@ control-flow edge must be instrumented as one.
 same person who built the tool. Numeric endpoints are fully scripted (no human judgement), and
 reference solutions were validated before the runs, but the choice of what to measure is not
 independent. The probe outcomes in Appendix A are therefore best read as existence proofs, not as
-estimates of a false-green rate.
+estimates of a false-green rate. The assertion study makes this worse in one direction and better
+in another: its "independent" suites were written by the same model that wrote the artifacts, so
+we test information isolation, not capability heterogeneity, and cannot tell a real null from a
+shared prior; but the suites were written before any judgment and their coverage is measured, not
+asserted, which the earlier probes could not say.
 
 **Definitional difference.** The "machine-checkable state" column of §6.1 is partly true by
 definition: the tool defines the format. We treat it as a precondition for downstream benefit, not
@@ -494,6 +545,8 @@ Rule detector: 1/8. Agent's own gate: 5/8. Uncaught: 2/8, both non-executable te
 | `experiment*/protocol*.md` | pre-registered protocols and deviation logs |
 | `experiment*/runs/`, `results/` | 35 recorded trajectories and per-run metrics |
 | `experiment4/replay.py` | counterfactual replay of the gate over 18 trajectories → `results/summary4.csv` |
+| `experiment7/run7.py`, `judge7.py` | 12 Bv runs and 120 blind judgments over 24 artifacts → `results/REPORT7.md` |
+| `experiment7/mutants.json` | 32 specification-derived mutants (4 tasks × 8) used to measure coverage |
 | `migration/real-migration.py` | replayable migration of the 233-file repository |
 | `.planctl-hook/baseline.json` | 49 pre-existing findings in the workspace |
 

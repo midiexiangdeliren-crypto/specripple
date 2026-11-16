@@ -1,0 +1,32 @@
+{
+  "stage": "judge",
+  "generated_at": "2026-11-16T11:35:36",
+  "normalisation": "crlf->lf",
+  "files": {
+    "experiment5/hidden/test_t1.py": "0210086abbf1396cc4a3c9ef727f407e08308583f0257bebc9992f7429c43bdd",
+    "experiment5/hidden/test_t2.py": "386586419ef0f59d93d15bcdaf3c51f1c3e267fe1f460c885474f6983e3e1942",
+    "experiment5/hidden/test_t3.py": "0034f293cb8c8929b64057b6a78da972d80aa40145e676c1e8505a05b72f244d",
+    "experiment5/hidden/test_t4.py": "126d4755256d277dc381ac1eeff262c96d2f61dc4fcd90b00daf7cda57d3ad68",
+    "experiment5/tasks/T1/scope.json": "9dfa8dc6d6d1dc7669277395038761f4fb888aa62e5aec0dc95b6abd463dfdec",
+    "experiment5/tasks/T2/scope.json": "586fcfe25bf8ba8113590cb0e4deea4cfcda2d1d7a63b63c28f2d9c53338f89e",
+    "experiment5/tasks/T3/scope.json": "e1c3978e260302c72cc56e73ad5b72bff0d29ed45cf735f2f449f0e7e7ff8355",
+    "experiment5/tasks/T4/scope.json": "e89f12771776c007be0ad52acf3e827f0cd0ef2aeae86e712fef7836426a467d",
+    "experiment7/PROTOCOL7.md": "0e27e7b1ba557d1bdc7472327170929a1f18bf9643a1f962f74c0e671755b87c",
+    "experiment7/collect7.py": "b251ac4f116b9efbbbdc514e2dbf94998a12e72db915ad99ba47a7cc6dc43aff",
+    "experiment7/freeze7.py": "153987a4e8b2512e2d3640fdf4453579e33751a75ea498cdba2846900f1eaa45",
+    "experiment7/judge7.py": "9d63990da9913e9141e8c9877f22f23bb64b57ea0e964cb166e6a2dc6a3fab39",
+    "experiment7/mutants.json": "667d42d6bd21293b7c407dcad8acb8448c575c2d4b97bc03765c5decbb84f51c",
+    "experiment7/suites/S2/appendix_T1.py": "9dd1721f843f10f8d63a1d26d03940dc134e949c8fa1c8b29f89328aa42376e0",
+    "experiment7/suites/S2/appendix_T2.py": "1d71d05535639032f404495620b141ff0034ec3134de6dc78e157413f881aa04",
+    "experiment7/suites/S2/appendix_T3.py": "ffe778c6f7e86dddeee53aaa8986d57151fb6cba2854894b4c0ce5e8fc218af1",
+    "experiment7/suites/S2/appendix_T4.py": "a44cc0d8fc5e3efcd56c0912960b18daef976fe77c1e1e02e56516013f96f00f",
+    "experiment7/suites/S3/T1.py": "6408506f46f5cf288a430751d320b64afeef6bd220f4aecd1b90dc7bfb913ff6",
+    "experiment7/suites/S3/T2.py": "2e42f329c26738b84f643038e5e9b3529a5ff625eccd4ffdfdbe9532bc1802d4",
+    "experiment7/suites/S3/T3.py": "80d55a3d153b015da52faaa7b1411fdb32c01b0405ea228bb172d057a1a0754b",
+    "experiment7/suites/S3/T4.py": "d93223ff267a8f6e5ebadf909c07f00e470f2391f53c8ab6ccad0fefe7d4dd42",
+    "experiment7/suites/S4/T1.py": "9a81e4bfd325602a95cc16cbc786705353030cbff3cf2d8d619c2abb3a0a70f2",
+    "experiment7/suites/S4/T2.py": "8dbe099a09bf8bc74abf9645cfe937f6d66e9a86382ac002d8fea08d49827e6b",
+    "experiment7/suites/S4/T3.py": "f7defbd843e8189780b8f578bd62524b34bfc798d3d50fc7b5c85f5f64077878",
+    "experiment7/suites/S4/T4.py": "38579ea77212773a09ba4d6d2ab94e7b00417fbc394fd2dbed3de10bc7bf7ee6"
+  }
+}

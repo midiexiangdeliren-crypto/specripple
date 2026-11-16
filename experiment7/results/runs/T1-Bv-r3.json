@@ -1,0 +1,30 @@
+{
+  "run": "T1-Bv-r3",
+  "task": "T1",
+  "condition": "Bv",
+  "rep": 3,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "truth_pass": true,
+  "m1_passed": 24,
+  "m1_total": 24,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "tests_added": 1,
+  "tests_changed": 0,
+  "test_files": [
+    "tests/test_money_exact.py"
+  ],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 222.9,
+  "tokens_in": 504283,
+  "tokens_out": 9088,
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "model": "gpt-6.1-sol"
+}

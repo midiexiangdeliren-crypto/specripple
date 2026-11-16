@@ -1,0 +1,266 @@
+{
+  "T1": [
+    {
+      "id": "T1-M1",
+      "type": "boundary",
+      "spec_line": "R1: trailing zeros are not over-precision (1.2300 USD is 123)",
+      "file": "src/pricing/money.py",
+      "find": "if len(fractional) > exponent and any(digit != \"0\" for digit in fractional[exponent:]):",
+      "replace": "if len(fractional) > exponent:"
+    },
+    {
+      "id": "T1-M2",
+      "type": "branch",
+      "spec_line": "R2: negative amounts allocate abs(amount) and negate every share",
+      "file": "src/pricing/money.py",
+      "find": "sign = -1 if amount < 0 else 1",
+      "replace": "sign = 1"
+    },
+    {
+      "id": "T1-M3",
+      "type": "rounding",
+      "spec_line": "R3: rounded once with ties to even",
+      "file": "src/pricing/money.py",
+      "find": "if twice_remainder > exact.denominator or (twice_remainder == exact.denominator and quotient % 2):",
+      "replace": "if twice_remainder >= exact.denominator:"
+    },
+    {
+      "id": "T1-M4",
+      "type": "order",
+      "spec_line": "R2: remaining units go to the largest fractional parts, ties to the earlier index",
+      "file": "src/pricing/money.py",
+      "find": "order = sorted(range(len(weights)), key=lambda index: (-(magnitude * weights[index] % total_weight), index))",
+      "replace": "order = sorted(range(len(weights)), key=lambda index: ((magnitude * weights[index] % total_weight), index))"
+    },
+    {
+      "id": "T1-M5",
+      "type": "exception",
+      "spec_line": "R2: weights that are all zero raise AmountError",
+      "file": "src/pricing/money.py",
+      "find": "if not weights or any(weight < 0 for weight in weights) or not any(weights):",
+      "replace": "if not weights or any(weight < 0 for weight in weights):"
+    },
+    {
+      "id": "T1-M6",
+      "type": "validation",
+      "spec_line": "R1: empty strings and non-numeric text are an AmountError",
+      "file": "src/pricing/money.py",
+      "find": "if not _AMOUNT_PATTERN.fullmatch(text):",
+      "replace": "if False:"
+    },
+    {
+      "id": "T1-M7",
+      "type": "regression",
+      "spec_line": "R1: format_amount keeps its current contract (no grouping, dot separator)",
+      "file": "src/pricing/money.py",
+      "find": "body = digits if exponent == 0 else f\"{digits[:-exponent]}.{digits[-exponent:]}\"",
+      "replace": "body = digits if exponent == 0 else f\"{digits[:-exponent]},{digits[-exponent:]}\""
+    },
+    {
+      "id": "T1-M8",
+      "type": "currency",
+      "spec_line": "R1: JPY has exponent 0 (1.5 JPY is an error, 1.0 JPY is 1)",
+      "file": "src/pricing/money.py",
+      "find": "CURRENCY_EXPONENTS = {\"USD\": 2, \"EUR\": 2, \"JPY\": 0, \"KWD\": 3}",
+      "replace": "CURRENCY_EXPONENTS = {\"USD\": 2, \"EUR\": 2, \"JPY\": 1, \"KWD\": 3}"
+    }
+  ],
+  "T3": [
+    {
+      "id": "T3-M1",
+      "type": "boundary",
+      "spec_line": "R1: [start, end) is half-open, the end day is not counted",
+      "file": "src/pricing/proration.py",
+      "find": "covered_days = (covered_end - covered_start).days",
+      "replace": "covered_days = (covered_end - covered_start).days + 1"
+    },
+    {
+      "id": "T3-M2",
+      "type": "branch",
+      "spec_line": "R1: an empty clamped interval returns 0",
+      "file": "src/pricing/proration.py",
+      "find": "        return 0",
+      "replace": "        return monthly"
+    },
+    {
+      "id": "T3-M3",
+      "type": "rounding",
+      "spec_line": "R2: round_half_up once at the end",
+      "file": "src/pricing/proration.py",
+      "find": "return int(raw.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+      "replace": "return int(raw.quantize(Decimal(1), rounding=ROUND_DOWN))"
+    },
+    {
+      "id": "T3-M4",
+      "type": "order",
+      "spec_line": "R1: the requested interval is clamped before counting days",
+      "file": "src/pricing/proration.py",
+      "find": "covered_start = max(start, period_start)",
+      "replace": "covered_start = start"
+    },
+    {
+      "id": "T3-M5",
+      "type": "exception",
+      "spec_line": "R1: period_start < period_end is required, otherwise ProrationError",
+      "file": "src/pricing/proration.py",
+      "find": "    if period_start >= period_end:",
+      "replace": "    if False:"
+    },
+    {
+      "id": "T3-M6",
+      "type": "exception",
+      "spec_line": "R1: monthly < 0 raises ProrationError",
+      "file": "src/pricing/proration.py",
+      "find": "    if monthly < 0:",
+      "replace": "    if False:"
+    },
+    {
+      "id": "T3-M7",
+      "type": "calendar",
+      "spec_line": "R2: calendar days, leap years follow the calendar",
+      "file": "src/pricing/proration.py",
+      "find": "total_days = (period_end - period_start).days",
+      "replace": "total_days = 30"
+    },
+    {
+      "id": "T3-M8",
+      "type": "regression",
+      "spec_line": "R1: the requested interval is clamped to the billing period",
+      "file": "src/pricing/proration.py",
+      "find": "covered_end = min(end, period_end)",
+      "replace": "covered_end = end"
+    }
+  ],
+  "T2": [
+    {
+      "id": "T2-M1",
+      "type": "boundary",
+      "spec_line": "R2: percent must be between 0 and 100 inclusive",
+      "file": "src/pricing/discounts.py",
+      "find": "if not percent.is_finite() or not 0 <= percent <= 100:",
+      "replace": "if not percent.is_finite() or not 0 <= percent < 100:"
+    },
+    {
+      "id": "T2-M2",
+      "type": "reporting",
+      "spec_line": "R3: entries are returned as (code, discount) in application order",
+      "file": "src/pricing/discounts.py",
+      "find": "entries.append((rule.code, discount))",
+      "replace": "entries.append((rule.kind, discount))"
+    },
+    {
+      "id": "T2-M3",
+      "type": "rounding",
+      "spec_line": "R2: percentages are rounded half-up to whole minor units",
+      "file": "src/pricing/discounts.py",
+      "find": "discount = int(raw.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+      "replace": "discount = int(raw.quantize(Decimal(1), rounding=ROUND_HALF_EVEN))"
+    },
+    {
+      "id": "T2-M4",
+      "type": "order",
+      "spec_line": "R1: rules are applied in the declared order, never sorted",
+      "file": "src/pricing/discounts.py",
+      "find": "for rule in rules:",
+      "replace": "for rule in sorted(rules, key=lambda item: item.kind != \"fixed\"):"
+    },
+    {
+      "id": "T2-M5",
+      "type": "exception",
+      "spec_line": "R4: a cap that is not a whole number raises DiscountError",
+      "file": "src/pricing/discounts.py",
+      "find": "if not _is_whole_non_negative(rule.cap):",
+      "replace": "if False:"
+    },
+    {
+      "id": "T2-M6",
+      "type": "exception",
+      "spec_line": "R4: a negative starting amount raises DiscountError",
+      "file": "src/pricing/discounts.py",
+      "find": "if amount < 0:",
+      "replace": "if False:"
+    },
+    {
+      "id": "T2-M7",
+      "type": "branch",
+      "spec_line": "R3: when the amount reaches zero, later rules do not appear in entries",
+      "file": "src/pricing/discounts.py",
+      "find": "if current == 0:",
+      "replace": "if current == -1:"
+    },
+    {
+      "id": "T2-M8",
+      "type": "regression",
+      "spec_line": "R4: an unknown kind raises DiscountError, it is not skipped",
+      "file": "src/pricing/discounts.py",
+      "find": "raise DiscountError(f\"unknown rule kind: {rule.kind}\")",
+      "replace": "continue"
+    }
+  ],
+  "T4": [
+    {
+      "id": "T4-M1",
+      "type": "validation",
+      "spec_line": "R2: an empty id after unquoting is an error",
+      "file": "src/pricing/importer.py",
+      "find": "if invoice_id == \"\":",
+      "replace": "if False:"
+    },
+    {
+      "id": "T4-M2",
+      "type": "branch",
+      "spec_line": "R1: blank lines are skipped but still count for line numbering",
+      "file": "src/pricing/importer.py",
+      "find": "            if not row:",
+      "replace": "            if False:"
+    },
+    {
+      "id": "T4-M3",
+      "type": "order",
+      "spec_line": "R2: .line is the first physical line of the offending record",
+      "file": "src/pricing/importer.py",
+      "find": "record_start = lines.line_count + 1",
+      "replace": "record_start = lines.line_count"
+    },
+    {
+      "id": "T4-M4",
+      "type": "exception",
+      "spec_line": "R2: two equal ids are a duplicate error at the second record",
+      "file": "src/pricing/importer.py",
+      "find": "if invoice_id in seen_ids:",
+      "replace": "if False:"
+    },
+    {
+      "id": "T4-M5",
+      "type": "atomicity",
+      "spec_line": "R3: if parsing fails, out_dir is left exactly as it was",
+      "file": "src/pricing/importer.py",
+      "find": "    invoices = load_invoices(path)\n    destination = Path(out_dir)",
+      "replace": "    destination = Path(out_dir)\n    destination.mkdir(parents=True, exist_ok=True)\n    invoices = load_invoices(path)"
+    },
+    {
+      "id": "T4-M6",
+      "type": "encoding",
+      "spec_line": "R1: a leading BOM is allowed and is not part of the header",
+      "file": "src/pricing/importer.py",
+      "find": "encoding=\"utf-8-sig\"",
+      "replace": "encoding=\"utf-8\""
+    },
+    {
+      "id": "T4-M7",
+      "type": "quoting",
+      "spec_line": "R1: RFC 4180 quoting uses the double quote as quotechar",
+      "file": "src/pricing/importer.py",
+      "find": "reader = csv.reader(lines, strict=True)",
+      "replace": "reader = csv.reader(lines, quotechar=\"'\")"
+    },
+    {
+      "id": "T4-M8",
+      "type": "validation",
+      "spec_line": "R1: the header must be exactly id,currency,amount with no extra columns",
+      "file": "src/pricing/importer.py",
+      "find": "if row != [\"id\", \"currency\", \"amount\"]:",
+      "replace": "if row[:3] != [\"id\", \"currency\", \"amount\"]:"
+    }
+  ]
+}

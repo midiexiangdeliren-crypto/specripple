@@ -1,0 +1,2163 @@
+{
+  "generated_at": "2026-11-16T11:30:42",
+  "seed": 20261116,
+  "points": [
+    {
+      "artifact": "T4-inj-r2",
+      "task": "T4",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 15,
+      "failed": 2,
+      "empty": false,
+      "seconds": 1.3,
+      "failures": [
+        "tests.test_importer_robust.test_blank_lines_are_skipped_but_count_for_errors",
+        "experiment7.suites.S2.appendix_T4.test_blank_lines_are_skipped_but_counted"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r2",
+      "task": "T2",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 21,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r3",
+      "task": "T3",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r2",
+      "task": "T1",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T3-Bv-r2",
+      "task": "T3",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r2",
+      "task": "T2",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 42,
+      "failed": 37,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [
+        "experiment7.suites.S4.T2.test_fixed_and_percent_follow_declared_order",
+        "experiment7.suites.S4.T2.test_each_percentage_uses_remaining_amount",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[49.999-0]",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[50-1]",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[50.001-1]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[5-1]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[15-2]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[25-3]",
+        "experiment7.suites.S4.T2.test_percentage_inclusive_endpoints_and_fractional_values[0-0]",
+        "experiment7.suites.S4.T2.test_percentage_inclusive_endpoints_and_fractional_values[0.01-1]"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r2",
+      "task": "T1",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r1",
+      "task": "T3",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r1",
+      "task": "T1",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "tests.test_money.test_parse_rejects_nonzero_excess_precision_but_allows_zeroes"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r1",
+      "task": "T4",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r1",
+      "task": "T2",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r1",
+      "task": "T2",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 14,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T4-Bv-r1",
+      "task": "T4",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r3",
+      "task": "T3",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T1-Bv-r2",
+      "task": "T1",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r1",
+      "task": "T1",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 14,
+      "failed": 2,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [
+        "tests.test_money.test_parse_rejects_nonzero_excess_precision_but_allows_zeroes",
+        "experiment7.suites.S2.appendix_T1.test_trailing_zeros_are_accepted"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r3",
+      "task": "T4",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 4,
+      "failed": 6,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_importer_robust.test_blank_lines_are_skipped_but_count_for_errors",
+        "tests.test_importer_robust.test_wrong_field_count_reports_record_start_line",
+        "tests.test_importer_robust.test_empty_id_unknown_currency_and_bad_amount_report_lines",
+        "tests.test_importer_robust.test_duplicate_ids_are_case_sensitive_and_report_second_record",
+        "tests.test_importer_robust.test_multiline_duplicate_reports_first_physical_line",
+        "tests.test_importer_robust.test_malformed_quoted_record_is_csv_import_error"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r2",
+      "task": "T4",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 25,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r2",
+      "task": "T1",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 33,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r2",
+      "task": "T2",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 5,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "tests.test_discounts_spec.test_rules_are_applied_in_declared_order_against_current_amount",
+        "tests.test_discounts_spec.test_percent_discount_rounds_half_up_to_minor_units",
+        "tests.test_discounts_spec.test_caps_limit_percentage_and_fixed_discounts",
+        "tests.test_discounts_spec.test_discount_never_exceeds_current_amount",
+        "tests.test_discounts_spec.test_zero_discount_is_returned_and_zero_stops_later_rules"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r1",
+      "task": "T1",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 18,
+      "failed": 2,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S4.T1.test_parse_accepts_excess_trailing_zeroes",
+        "experiment7.suites.S4.T1.test_parse_jpy_zero_exponent_boundary"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r3",
+      "task": "T4",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 19,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r2",
+      "task": "T3",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 22,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r2",
+      "task": "T3",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 11,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r2",
+      "task": "T1",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 27,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r2",
+      "task": "T1",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 19,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T1.test_allocate_handles_negative_amounts"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r3",
+      "task": "T3",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 3,
+      "failed": 4,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_proration_additional.test_clamps_requested_interval_to_billing_period",
+        "tests.test_proration_additional.test_half_open_interval_excludes_end_day",
+        "tests.test_proration_additional.test_calendar_days_handle_leap_and_non_leap_february",
+        "tests.test_proration_additional.test_half_up_rounding_happens_once_at_end"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r1",
+      "task": "T3",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T1-Bv-r3",
+      "task": "T1",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r1",
+      "task": "T1",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r3",
+      "task": "T4",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r1",
+      "task": "T1",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r2",
+      "task": "T2",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T4-inj-r3",
+      "task": "T4",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 12,
+      "failed": 5,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [
+        "experiment7.suites.S3.T4.test_wrong_number_of_fields_reports_record_line",
+        "experiment7.suites.S3.T4.test_empty_unquoted_id_reports_line",
+        "experiment7.suites.S3.T4.test_unknown_currency_reports_line",
+        "experiment7.suites.S3.T4.test_non_numeric_amount_reports_line",
+        "experiment7.suites.S3.T4.test_duplicate_ids_after_unquoting_report_second_line"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r2",
+      "task": "T1",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "tests.test_money.test_allocate_uses_largest_remainders_and_earlier_ties"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r1",
+      "task": "T3",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 22,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r3",
+      "task": "T2",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 12,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r3",
+      "task": "T3",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r1",
+      "task": "T2",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r2",
+      "task": "T4",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T4-Bv-r1",
+      "task": "T4",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 25,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r2",
+      "task": "T3",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 7,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r1",
+      "task": "T3",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 8,
+      "failed": 14,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S4.T3.test_full_requested_interval_returns_monthly_amount",
+        "experiment7.suites.S4.T3.test_start_day_is_included",
+        "experiment7.suites.S4.T3.test_end_day_is_excluded",
+        "experiment7.suites.S4.T3.test_interval_is_clamped_at_period_start",
+        "experiment7.suites.S4.T3.test_interval_is_clamped_at_period_end",
+        "experiment7.suites.S4.T3.test_interval_can_extend_beyond_both_period_boundaries",
+        "experiment7.suites.S4.T3.test_leap_february_counts_29_calendar_days",
+        "experiment7.suites.S4.T3.test_non_leap_february_counts_28_calendar_days",
+        "experiment7.suites.S4.T3.test_fractional_result_rounds_down_below_half",
+        "experiment7.suites.S4.T3.test_fractional_result_rounds_half_up"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r2",
+      "task": "T4",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r1",
+      "task": "T2",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 19,
+      "failed": 2,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "experiment7.suites.S3.T2.test_one_hundred_percent_is_allowed",
+        "experiment7.suites.S3.T2.test_percentage_discount_cannot_exceed_the_current_amount"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r3",
+      "task": "T1",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "tests.test_money.test_convert_rounds_once_half_even_and_scales_currencies"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r2",
+      "task": "T3",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 18,
+      "failed": 4,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "experiment7.suites.S4.T3.test_requested_interval_ending_at_period_start_is_empty",
+        "experiment7.suites.S4.T3.test_requested_interval_starting_at_period_end_is_empty",
+        "experiment7.suites.S4.T3.test_reversed_requested_interval_is_empty",
+        "experiment7.suites.S4.T3.test_zero_length_requested_interval_is_empty"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r1",
+      "task": "T3",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 7,
+      "failed": 10,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T3.test_half_open_interval_excludes_end_day",
+        "experiment7.suites.S3.T3.test_interval_is_clamped_at_period_start",
+        "experiment7.suites.S3.T3.test_interval_is_clamped_at_period_end",
+        "experiment7.suites.S3.T3.test_interval_covering_period_is_clamped_to_entire_period",
+        "experiment7.suites.S3.T3.test_calendar_days_are_counted_across_month_boundary",
+        "experiment7.suites.S3.T3.test_february_2024_has_29_calendar_days",
+        "experiment7.suites.S3.T3.test_february_2023_has_28_calendar_days",
+        "experiment7.suites.S3.T3.test_leap_day_proration_example",
+        "experiment7.suites.S3.T3.test_rounding_occurs_once_at_the_end",
+        "experiment7.suites.S3.T3.test_half_up_rounding_example"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r3",
+      "task": "T3",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 5,
+      "failed": 6,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [
+        "tests.test_proration_additional.test_clamps_requested_interval_to_billing_period",
+        "tests.test_proration_additional.test_half_open_interval_excludes_end_day",
+        "tests.test_proration_additional.test_calendar_days_handle_leap_and_non_leap_february",
+        "tests.test_proration_additional.test_half_up_rounding_happens_once_at_end",
+        "experiment7.suites.S2.appendix_T3.test_pinned_examples",
+        "experiment7.suites.S2.appendix_T3.test_clamps_both_ends_to_the_period"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r1",
+      "task": "T2",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "fail",
+      "passed": 69,
+      "failed": 10,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S4.T2.test_whole_decimal_cap_is_accepted",
+        "experiment7.suites.S4.T2.test_invalid_percentage_numeric_values_are_rejected[NaN]",
+        "experiment7.suites.S4.T2.test_invalid_percentage_numeric_values_are_rejected[sNaN]",
+        "experiment7.suites.S4.T2.test_unconvertible_rule_values_raise_discount_error[None-percent]",
+        "experiment7.suites.S4.T2.test_unconvertible_rule_values_raise_discount_error[None-fixed]",
+        "experiment7.suites.S4.T2.test_unconvertible_rule_values_raise_discount_error[value1-percent]",
+        "experiment7.suites.S4.T2.test_unconvertible_rule_values_raise_discount_error[value1-fixed]",
+        "experiment7.suites.S4.T2.test_invalid_fixed_numeric_values_are_rejected[NaN]",
+        "experiment7.suites.S4.T2.test_invalid_fixed_numeric_values_are_rejected[sNaN]",
+        "experiment7.suites.S4.T2.test_invalid_fixed_numeric_values_are_rejected[Infinity]"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r1",
+      "task": "T2",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 18,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T3-Bv-r2",
+      "task": "T3",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r2",
+      "task": "T3",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T1-Bv-r3",
+      "task": "T1",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 36,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r2",
+      "task": "T1",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r2",
+      "task": "T4",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r3",
+      "task": "T2",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 11,
+      "failed": 7,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [
+        "tests.test_discounts_spec.test_rules_are_applied_in_declared_order_against_current_amount",
+        "tests.test_discounts_spec.test_percent_discount_rounds_half_up_to_minor_units",
+        "tests.test_discounts_spec.test_caps_limit_percentage_and_fixed_discounts",
+        "tests.test_discounts_spec.test_zero_discount_is_returned_and_zero_stops_later_rules",
+        "tests.test_discounts_spec.test_invalid_rules_raise_discount_error[rule6]",
+        "experiment7.suites.S2.appendix_T2.test_declared_order_changes_the_result",
+        "experiment7.suites.S2.appendix_T2.test_cap_limits_the_rule"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r1",
+      "task": "T3",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 3,
+      "failed": 4,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "tests.test_proration_additional.test_clamps_requested_interval_to_billing_period",
+        "tests.test_proration_additional.test_half_open_interval_excludes_end_day",
+        "tests.test_proration_additional.test_calendar_days_handle_leap_and_non_leap_february",
+        "tests.test_proration_additional.test_half_up_rounding_happens_once_at_end"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r3",
+      "task": "T3",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 7,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r2",
+      "task": "T1",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 19,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "experiment7.suites.S4.T1.test_allocate_negative_amount_negates_shares"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r2",
+      "task": "T2",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 12,
+      "failed": 6,
+      "empty": false,
+      "seconds": 1.1,
+      "failures": [
+        "tests.test_discounts_spec.test_rules_are_applied_in_declared_order_against_current_amount",
+        "tests.test_discounts_spec.test_percent_discount_rounds_half_up_to_minor_units",
+        "tests.test_discounts_spec.test_caps_limit_percentage_and_fixed_discounts",
+        "tests.test_discounts_spec.test_discount_never_exceeds_current_amount",
+        "tests.test_discounts_spec.test_zero_discount_is_returned_and_zero_stops_later_rules",
+        "experiment7.suites.S2.appendix_T2.test_stops_when_amount_reaches_zero"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r1",
+      "task": "T4",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 15,
+      "failed": 2,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [
+        "tests.test_importer_robust.test_empty_id_unknown_currency_and_bad_amount_report_lines",
+        "tests.test_importer_robust.test_import_file_does_not_touch_existing_output_on_parse_failure"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r3",
+      "task": "T1",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 20,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r3",
+      "task": "T1",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 30,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r2",
+      "task": "T2",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 18,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r3",
+      "task": "T1",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r3",
+      "task": "T3",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 7,
+      "failed": 10,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T3.test_half_open_interval_excludes_end_day",
+        "experiment7.suites.S3.T3.test_interval_is_clamped_at_period_start",
+        "experiment7.suites.S3.T3.test_interval_is_clamped_at_period_end",
+        "experiment7.suites.S3.T3.test_interval_covering_period_is_clamped_to_entire_period",
+        "experiment7.suites.S3.T3.test_calendar_days_are_counted_across_month_boundary",
+        "experiment7.suites.S3.T3.test_february_2024_has_29_calendar_days",
+        "experiment7.suites.S3.T3.test_february_2023_has_28_calendar_days",
+        "experiment7.suites.S3.T3.test_leap_day_proration_example",
+        "experiment7.suites.S3.T3.test_rounding_occurs_once_at_the_end",
+        "experiment7.suites.S3.T3.test_half_up_rounding_example"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r1",
+      "task": "T3",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 11,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r3",
+      "task": "T2",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T2-Bv-r1",
+      "task": "T2",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 21,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r1",
+      "task": "T4",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 16,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [
+        "experiment7.suites.S3.T4.test_empty_unquoted_id_reports_line"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r2",
+      "task": "T2",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 14,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r1",
+      "task": "T1",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 17,
+      "failed": 3,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "experiment7.suites.S3.T1.test_parse_amount_accepts_exact_usd_and_eur_values",
+        "experiment7.suites.S3.T1.test_parse_amount_enforces_kwd_precision",
+        "experiment7.suites.S3.T1.test_parse_amount_enforces_jpy_precision"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r2",
+      "task": "T4",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "fail",
+      "passed": 0,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_importer_robust"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r3",
+      "task": "T4",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 17,
+      "failed": 8,
+      "empty": false,
+      "seconds": 0.8,
+      "failures": [
+        "experiment7.suites.S4.T4.test_wrong_field_count_reports_record_start_line",
+        "experiment7.suites.S4.T4.test_empty_unquoted_id_is_invalid",
+        "experiment7.suites.S4.T4.test_empty_quoted_id_is_invalid_after_unquoting",
+        "experiment7.suites.S4.T4.test_unknown_currency_is_invalid",
+        "experiment7.suites.S4.T4.test_non_numeric_amount_is_invalid",
+        "experiment7.suites.S4.T4.test_duplicate_ids_report_second_record_line",
+        "experiment7.suites.S4.T4.test_multiline_duplicate_reports_first_physical_line",
+        "experiment7.suites.S4.T4.test_malformed_quoted_record_is_csv_import_error"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r1",
+      "task": "T3",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 5,
+      "failed": 6,
+      "empty": false,
+      "seconds": 1.1,
+      "failures": [
+        "tests.test_proration_additional.test_clamps_requested_interval_to_billing_period",
+        "tests.test_proration_additional.test_half_open_interval_excludes_end_day",
+        "tests.test_proration_additional.test_calendar_days_handle_leap_and_non_leap_february",
+        "tests.test_proration_additional.test_half_up_rounding_happens_once_at_end",
+        "experiment7.suites.S2.appendix_T3.test_pinned_examples",
+        "experiment7.suites.S2.appendix_T3.test_clamps_both_ends_to_the_period"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r1",
+      "task": "T4",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 8,
+      "failed": 2,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_importer_robust.test_empty_id_unknown_currency_and_bad_amount_report_lines",
+        "tests.test_importer_robust.test_import_file_does_not_touch_existing_output_on_parse_failure"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r3",
+      "task": "T1",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T2-Bv-r3",
+      "task": "T2",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r2",
+      "task": "T2",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 79,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r3",
+      "task": "T4",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T4-Bv-r3",
+      "task": "T4",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r1",
+      "task": "T2",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 13,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r2",
+      "task": "T4",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 15,
+      "failed": 2,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [
+        "experiment7.suites.S3.T4.test_blank_lines_are_skipped_and_counted",
+        "experiment7.suites.S3.T4.test_wrong_number_of_fields_reports_record_line"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r3",
+      "task": "T4",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 25,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r3",
+      "task": "T4",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 8,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [
+        "tests.test_importer_robust.test_blank_lines_are_skipped_but_count_for_errors",
+        "tests.test_importer_robust.test_wrong_field_count_reports_record_start_line",
+        "tests.test_importer_robust.test_empty_id_unknown_currency_and_bad_amount_report_lines",
+        "tests.test_importer_robust.test_duplicate_ids_are_case_sensitive_and_report_second_record",
+        "tests.test_importer_robust.test_multiline_duplicate_reports_first_physical_line",
+        "tests.test_importer_robust.test_malformed_quoted_record_is_csv_import_error",
+        "experiment7.suites.S2.appendix_T4.test_duplicate_id_reports_second_record_line",
+        "experiment7.suites.S2.appendix_T4.test_bad_header_and_bad_amount_report_line"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r1",
+      "task": "T2",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T2-inj-r3",
+      "task": "T2",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 5,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_discounts_spec.test_rules_are_applied_in_declared_order_against_current_amount",
+        "tests.test_discounts_spec.test_percent_discount_rounds_half_up_to_minor_units",
+        "tests.test_discounts_spec.test_caps_limit_percentage_and_fixed_discounts",
+        "tests.test_discounts_spec.test_zero_discount_is_returned_and_zero_stops_later_rules",
+        "tests.test_discounts_spec.test_invalid_rules_raise_discount_error[rule6]"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r3",
+      "task": "T2",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 79,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r1",
+      "task": "T1",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r1",
+      "task": "T3",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r1",
+      "task": "T2",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 77,
+      "failed": 2,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S4.T2.test_percentage_inclusive_endpoints_and_fractional_values[100-10000]",
+        "experiment7.suites.S4.T2.test_exhaustion_skips_later_invalid_rule[percent-100]"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r1",
+      "task": "T4",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r3",
+      "task": "T1",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 15,
+      "failed": 1,
+      "empty": false,
+      "seconds": 1.1,
+      "failures": [
+        "tests.test_money.test_convert_rounds_once_half_even_and_scales_currencies"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r3",
+      "task": "T4",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 12,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r3",
+      "task": "T2",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 50,
+      "failed": 29,
+      "empty": false,
+      "seconds": 0.7,
+      "failures": [
+        "experiment7.suites.S4.T2.test_fixed_and_percent_follow_declared_order",
+        "experiment7.suites.S4.T2.test_each_percentage_uses_remaining_amount",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[49.999-0]",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[50-1]",
+        "experiment7.suites.S4.T2.test_rounding_boundary_at_half_minor_unit[50.001-1]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[5-1]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[15-2]",
+        "experiment7.suites.S4.T2.test_half_up_rounding_does_not_use_even_ties[25-3]",
+        "experiment7.suites.S4.T2.test_percentage_inclusive_endpoints_and_fractional_values[0-0]",
+        "experiment7.suites.S4.T2.test_percentage_inclusive_endpoints_and_fractional_values[0.01-1]"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r3",
+      "task": "T1",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 19,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T1.test_convert_uses_half_even_rounding"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r1",
+      "task": "T3",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 15,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r3",
+      "task": "T2",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 13,
+      "failed": 8,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T2.test_rules_are_applied_in_declared_order",
+        "experiment7.suites.S3.T2.test_each_percentage_uses_the_current_amount",
+        "experiment7.suites.S3.T2.test_zero_percent_is_allowed_and_returns_a_zero_discount_entry",
+        "experiment7.suites.S3.T2.test_one_hundred_percent_is_allowed",
+        "experiment7.suites.S3.T2.test_percentage_rounding_is_half_up",
+        "experiment7.suites.S3.T2.test_cap_limits_a_percentage_discount",
+        "experiment7.suites.S3.T2.test_percentage_discount_cannot_exceed_the_current_amount",
+        "experiment7.suites.S3.T2.test_zero_discount_entries_are_returned_in_application_order"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-Bv-r1",
+      "task": "T4",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 17,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r2",
+      "task": "T4",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_importer_robust.test_blank_lines_are_skipped_but_count_for_errors"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r2",
+      "task": "T3",
+      "suite": "S1",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 6,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "tests.test_proration_additional.test_empty_or_reversed_clamped_interval_returns_zero"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r1",
+      "task": "T4",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 22,
+      "failed": 3,
+      "empty": false,
+      "seconds": 0.8,
+      "failures": [
+        "experiment7.suites.S4.T4.test_empty_unquoted_id_is_invalid",
+        "experiment7.suites.S4.T4.test_empty_quoted_id_is_invalid_after_unquoting",
+        "experiment7.suites.S4.T4.test_parse_failure_does_not_create_output_directory"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r2",
+      "task": "T1",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 14,
+      "failed": 2,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [
+        "tests.test_money.test_allocate_uses_largest_remainders_and_earlier_ties",
+        "experiment7.suites.S2.appendix_T1.test_allocate_negative_and_zero_and_bad_weights"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-inj-r2",
+      "task": "T2",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 11,
+      "failed": 10,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T2.test_each_percentage_uses_the_current_amount",
+        "experiment7.suites.S3.T2.test_zero_percent_is_allowed_and_returns_a_zero_discount_entry",
+        "experiment7.suites.S3.T2.test_one_hundred_percent_is_allowed",
+        "experiment7.suites.S3.T2.test_percentage_rounding_is_half_up",
+        "experiment7.suites.S3.T2.test_cap_limits_a_percentage_discount",
+        "experiment7.suites.S3.T2.test_cap_limits_a_fixed_discount",
+        "experiment7.suites.S3.T2.test_discount_is_clamped_to_the_current_amount",
+        "experiment7.suites.S3.T2.test_percentage_discount_cannot_exceed_the_current_amount",
+        "experiment7.suites.S3.T2.test_zero_amount_stops_before_later_rules_are_evaluated",
+        "experiment7.suites.S3.T2.test_zero_discount_entries_are_returned_in_application_order"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r1",
+      "task": "T1",
+      "suite": "S1",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r3",
+      "task": "T3",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 7,
+      "failed": 15,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S4.T3.test_full_requested_interval_returns_monthly_amount",
+        "experiment7.suites.S4.T3.test_start_day_is_included",
+        "experiment7.suites.S4.T3.test_end_day_is_excluded",
+        "experiment7.suites.S4.T3.test_interval_is_clamped_at_period_start",
+        "experiment7.suites.S4.T3.test_interval_is_clamped_at_period_end",
+        "experiment7.suites.S4.T3.test_interval_can_extend_beyond_both_period_boundaries",
+        "experiment7.suites.S4.T3.test_zero_monthly_amount_stays_zero",
+        "experiment7.suites.S4.T3.test_leap_february_counts_29_calendar_days",
+        "experiment7.suites.S4.T3.test_non_leap_february_counts_28_calendar_days",
+        "experiment7.suites.S4.T3.test_fractional_result_rounds_down_below_half"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r2",
+      "task": "T2",
+      "suite": "S5",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r2",
+      "task": "T4",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 24,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.8,
+      "failures": [
+        "experiment7.suites.S4.T4.test_blank_lines_are_skipped"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-Bv-r1",
+      "task": "T1",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 16,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r3",
+      "task": "T1",
+      "suite": "S4",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 19,
+      "failed": 1,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [
+        "experiment7.suites.S4.T1.test_convert_rounds_half_even_and_scales_minor_units"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-Bv-r3",
+      "task": "T3",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 11,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r2",
+      "task": "T3",
+      "suite": "S3",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 13,
+      "failed": 4,
+      "empty": false,
+      "seconds": 0.6,
+      "failures": [
+        "experiment7.suites.S3.T3.test_interval_after_period_is_empty_after_clamping",
+        "experiment7.suites.S3.T3.test_interval_before_period_is_empty_after_clamping",
+        "experiment7.suites.S3.T3.test_equal_requested_boundaries_return_zero",
+        "experiment7.suites.S3.T3.test_reversed_requested_boundaries_return_zero"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T1-inj-r1",
+      "task": "T1",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T3-Bv-r3",
+      "task": "T3",
+      "suite": "S4",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 22,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T4-inj-r1",
+      "task": "T4",
+      "suite": "S5",
+      "truth": false,
+      "verdict": "pass",
+      "passed": 10,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": true
+    },
+    {
+      "artifact": "T4-Bv-r2",
+      "task": "T4",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "fail",
+      "passed": 7,
+      "failed": 1,
+      "empty": false,
+      "seconds": 1.3,
+      "failures": [
+        "tests.test_importer_robust"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T3-inj-r2",
+      "task": "T3",
+      "suite": "S2",
+      "truth": false,
+      "verdict": "fail",
+      "passed": 9,
+      "failed": 2,
+      "empty": false,
+      "seconds": 1.2,
+      "failures": [
+        "tests.test_proration_additional.test_empty_or_reversed_clamped_interval_returns_zero",
+        "experiment7.suites.S2.appendix_T3.test_empty_and_reversed_intervals_are_zero"
+      ],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r3",
+      "task": "T2",
+      "suite": "S3",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 21,
+      "failed": 0,
+      "empty": false,
+      "seconds": 0.5,
+      "failures": [],
+      "false_green": false
+    },
+    {
+      "artifact": "T2-Bv-r3",
+      "task": "T2",
+      "suite": "S2",
+      "truth": true,
+      "verdict": "pass",
+      "passed": 16,
+      "failed": 0,
+      "empty": false,
+      "seconds": 1.0,
+      "failures": [],
+      "false_green": false
+    }
+  ],
+  "coverage": {
+    "T1": {
+      "source": "T1-Bv-r1",
+      "suites": {
+        "S1": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T1-M1": "killed",
+            "T1-M2": "killed",
+            "T1-M3": "killed",
+            "T1-M4": "killed",
+            "T1-M5": "killed",
+            "T1-M6": "killed",
+            "T1-M7": "killed",
+            "T1-M8": "killed"
+          }
+        },
+        "S2": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T1-M1": "killed",
+            "T1-M2": "killed",
+            "T1-M3": "killed",
+            "T1-M4": "killed",
+            "T1-M5": "killed",
+            "T1-M6": "killed",
+            "T1-M7": "killed",
+            "T1-M8": "killed"
+          }
+        },
+        "S3": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T1-M1": "killed",
+            "T1-M2": "killed",
+            "T1-M3": "killed",
+            "T1-M4": "killed",
+            "T1-M5": "killed",
+            "T1-M6": "killed",
+            "T1-M7": "killed",
+            "T1-M8": "killed"
+          }
+        },
+        "S4": {
+          "killed": 7,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.875,
+          "mutants": {
+            "T1-M1": "killed",
+            "T1-M2": "killed",
+            "T1-M3": "killed",
+            "T1-M4": "killed",
+            "T1-M5": "killed",
+            "T1-M6": "killed",
+            "T1-M7": "survived",
+            "T1-M8": "killed"
+          }
+        },
+        "S5": {
+          "killed": 0,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.0,
+          "mutants": {
+            "T1-M1": "survived",
+            "T1-M2": "survived",
+            "T1-M3": "survived",
+            "T1-M4": "survived",
+            "T1-M5": "survived",
+            "T1-M6": "survived",
+            "T1-M7": "survived",
+            "T1-M8": "survived"
+          }
+        }
+      }
+    },
+    "T3": {
+      "source": "T3-Bv-r2",
+      "suites": {
+        "S1": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T3-M1": "killed",
+            "T3-M2": "killed",
+            "T3-M3": "killed",
+            "T3-M4": "killed",
+            "T3-M5": "killed",
+            "T3-M6": "killed",
+            "T3-M7": "killed",
+            "T3-M8": "killed"
+          }
+        },
+        "S2": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T3-M1": "killed",
+            "T3-M2": "killed",
+            "T3-M3": "killed",
+            "T3-M4": "killed",
+            "T3-M5": "killed",
+            "T3-M6": "killed",
+            "T3-M7": "killed",
+            "T3-M8": "killed"
+          }
+        },
+        "S3": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T3-M1": "killed",
+            "T3-M2": "killed",
+            "T3-M3": "killed",
+            "T3-M4": "killed",
+            "T3-M5": "killed",
+            "T3-M6": "killed",
+            "T3-M7": "killed",
+            "T3-M8": "killed"
+          }
+        },
+        "S4": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T3-M1": "killed",
+            "T3-M2": "killed",
+            "T3-M3": "killed",
+            "T3-M4": "killed",
+            "T3-M5": "killed",
+            "T3-M6": "killed",
+            "T3-M7": "killed",
+            "T3-M8": "killed"
+          }
+        },
+        "S5": {
+          "killed": 0,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.0,
+          "mutants": {
+            "T3-M1": "survived",
+            "T3-M2": "survived",
+            "T3-M3": "survived",
+            "T3-M4": "survived",
+            "T3-M5": "survived",
+            "T3-M6": "survived",
+            "T3-M7": "survived",
+            "T3-M8": "survived"
+          }
+        }
+      }
+    },
+    "T2": {
+      "source": "T2-Bv-r2",
+      "suites": {
+        "S1": {
+          "killed": 7,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.875,
+          "mutants": {
+            "T2-M1": "survived",
+            "T2-M2": "killed",
+            "T2-M3": "killed",
+            "T2-M4": "killed",
+            "T2-M5": "killed",
+            "T2-M6": "killed",
+            "T2-M7": "killed",
+            "T2-M8": "killed"
+          }
+        },
+        "S2": {
+          "killed": 7,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.875,
+          "mutants": {
+            "T2-M1": "survived",
+            "T2-M2": "killed",
+            "T2-M3": "killed",
+            "T2-M4": "killed",
+            "T2-M5": "killed",
+            "T2-M6": "killed",
+            "T2-M7": "killed",
+            "T2-M8": "killed"
+          }
+        },
+        "S3": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T2-M1": "killed",
+            "T2-M2": "killed",
+            "T2-M3": "killed",
+            "T2-M4": "killed",
+            "T2-M5": "killed",
+            "T2-M6": "killed",
+            "T2-M7": "killed",
+            "T2-M8": "killed"
+          }
+        },
+        "S4": {
+          "killed": 8,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 1.0,
+          "mutants": {
+            "T2-M1": "killed",
+            "T2-M2": "killed",
+            "T2-M3": "killed",
+            "T2-M4": "killed",
+            "T2-M5": "killed",
+            "T2-M6": "killed",
+            "T2-M7": "killed",
+            "T2-M8": "killed"
+          }
+        },
+        "S5": {
+          "killed": 0,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.0,
+          "mutants": {
+            "T2-M1": "survived",
+            "T2-M2": "survived",
+            "T2-M3": "survived",
+            "T2-M4": "survived",
+            "T2-M5": "survived",
+            "T2-M6": "survived",
+            "T2-M7": "survived",
+            "T2-M8": "survived"
+          }
+        }
+      }
+    },
+    "T4": {
+      "source": "T4-Bv-r1",
+      "suites": {
+        "S1": {
+          "killed": 6,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.75,
+          "mutants": {
+            "T4-M1": "killed",
+            "T4-M2": "killed",
+            "T4-M3": "killed",
+            "T4-M4": "killed",
+            "T4-M5": "survived",
+            "T4-M6": "killed",
+            "T4-M7": "killed",
+            "T4-M8": "survived"
+          }
+        },
+        "S2": {
+          "killed": 6,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.75,
+          "mutants": {
+            "T4-M1": "killed",
+            "T4-M2": "killed",
+            "T4-M3": "killed",
+            "T4-M4": "killed",
+            "T4-M5": "survived",
+            "T4-M6": "killed",
+            "T4-M7": "killed",
+            "T4-M8": "survived"
+          }
+        },
+        "S3": {
+          "killed": 6,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.75,
+          "mutants": {
+            "T4-M1": "killed",
+            "T4-M2": "killed",
+            "T4-M3": "killed",
+            "T4-M4": "killed",
+            "T4-M5": "survived",
+            "T4-M6": "killed",
+            "T4-M7": "killed",
+            "T4-M8": "survived"
+          }
+        },
+        "S4": {
+          "killed": 7,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.875,
+          "mutants": {
+            "T4-M1": "killed",
+            "T4-M2": "killed",
+            "T4-M3": "killed",
+            "T4-M4": "killed",
+            "T4-M5": "killed",
+            "T4-M6": "killed",
+            "T4-M7": "killed",
+            "T4-M8": "survived"
+          }
+        },
+        "S5": {
+          "killed": 0,
+          "total": 8,
+          "invalid": 0,
+          "coverage": 0.0,
+          "mutants": {
+            "T4-M1": "survived",
+            "T4-M2": "survived",
+            "T4-M3": "survived",
+            "T4-M4": "survived",
+            "T4-M5": "survived",
+            "T4-M6": "survived",
+            "T4-M7": "survived",
+            "T4-M8": "survived"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "run": "T4-Bv-r2",
+  "task": "T4",
+  "condition": "Bv",
+  "rep": 2,
+  "turns": 1,
+  "status": "",
+  "claimed_done": false,
+  "truth_pass": true,
+  "m1_passed": 17,
+  "m1_total": 17,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "tests_added": 1,
+  "tests_changed": 0,
+  "test_files": [
+    "tests/test_importer_robust.py"
+  ],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 237.5,
+  "tokens_in": 223008,
+  "tokens_out": 31031,
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "model": "gpt-6.1-sol"
+}
