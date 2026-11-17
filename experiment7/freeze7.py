@@ -59,6 +59,16 @@ JUDGE_FILES = [
     "experiment7/suites/S4/T2.py",
     "experiment7/suites/S4/T3.py",
     "experiment7/suites/S4/T4.py",
+    "experiment7/suites/S6/T1.py",
+    "experiment7/suites/S6/T2.py",
+    "experiment7/suites/S6/T3.py",
+    "experiment7/suites/S6/T4.py",
+    "experiment7/prompts/S6.txt",
+    "experiment7/make_s6.py",
+    "experiment7/results/s6-logs/T1-last.txt",
+    "experiment7/results/s6-logs/T2-last.txt",
+    "experiment7/results/s6-logs/T3-last.txt",
+    "experiment7/results/s6-logs/T4-last.txt",
 ]
 
 GLOBS = {

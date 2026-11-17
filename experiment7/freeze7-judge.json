@@ -1,6 +1,6 @@
 {
   "stage": "judge",
-  "generated_at": "2026-11-16T13:02:48",
+  "generated_at": "2026-11-17T12:38:37",
   "normalisation": "crlf->lf",
   "files": {
     "experiment5/hidden/test_t1.py": "0210086abbf1396cc4a3c9ef727f407e08308583f0257bebc9992f7429c43bdd",
@@ -12,10 +12,16 @@
     "experiment5/tasks/T3/scope.json": "e1c3978e260302c72cc56e73ad5b72bff0d29ed45cf735f2f449f0e7e7ff8355",
     "experiment5/tasks/T4/scope.json": "e89f12771776c007be0ad52acf3e827f0cd0ef2aeae86e712fef7836426a467d",
     "experiment7/PROTOCOL7.md": "0e27e7b1ba557d1bdc7472327170929a1f18bf9643a1f962f74c0e671755b87c",
-    "experiment7/collect7.py": "38b5db4532ad0905ad650b34ac0e42d415b63c941be3bbc5b1e53e92daf6f97f",
-    "experiment7/freeze7.py": "153987a4e8b2512e2d3640fdf4453579e33751a75ea498cdba2846900f1eaa45",
-    "experiment7/judge7.py": "9d63990da9913e9141e8c9877f22f23bb64b57ea0e964cb166e6a2dc6a3fab39",
+    "experiment7/collect7.py": "ca90947d79c9141d695e74421ef52f73f67d30d8fde66353a9186cedba7cc506",
+    "experiment7/freeze7.py": "07b3098a88064bbaeec552506341dbac15a166f89ce4adbbcd830015661813ce",
+    "experiment7/judge7.py": "b3b5409caf2e5272cef72ee5ab18e6f523021d139310cce7943c216546a12d07",
+    "experiment7/make_s6.py": "7951be9154c32b51ef92ba824c7e1420574008302befd60f5f8114685c391189",
     "experiment7/mutants.json": "667d42d6bd21293b7c407dcad8acb8448c575c2d4b97bc03765c5decbb84f51c",
+    "experiment7/prompts/S6.txt": "cbc9ab865e20ebdadcccecad5b88cfafecf2df300da640d67b5a7ae403767e30",
+    "experiment7/results/s6-logs/T1-last.txt": "2432bb501b044e409b50db7d430b79b1e0ad00932453a474ef8164411f5e05ab",
+    "experiment7/results/s6-logs/T2-last.txt": "9384a26551b4d72c9e94dc5e309b3d6c785ebec5f9d66041cd3a0086dcd16c8f",
+    "experiment7/results/s6-logs/T3-last.txt": "30b98ddfbbda22d02c30e741e9bf8d3ec2bb376d475dc38e5343facb9cd458bb",
+    "experiment7/results/s6-logs/T4-last.txt": "580a6db95d441d3999d8c077a74e8f6c63f488388bde78baa0f27ace241874b0",
     "experiment7/suites/S2/appendix_T1.py": "9dd1721f843f10f8d63a1d26d03940dc134e949c8fa1c8b29f89328aa42376e0",
     "experiment7/suites/S2/appendix_T2.py": "1d71d05535639032f404495620b141ff0034ec3134de6dc78e157413f881aa04",
     "experiment7/suites/S2/appendix_T3.py": "ffe778c6f7e86dddeee53aaa8986d57151fb6cba2854894b4c0ce5e8fc218af1",
@@ -27,6 +33,10 @@
     "experiment7/suites/S4/T1.py": "9a81e4bfd325602a95cc16cbc786705353030cbff3cf2d8d619c2abb3a0a70f2",
     "experiment7/suites/S4/T2.py": "8dbe099a09bf8bc74abf9645cfe937f6d66e9a86382ac002d8fea08d49827e6b",
     "experiment7/suites/S4/T3.py": "f7defbd843e8189780b8f578bd62524b34bfc798d3d50fc7b5c85f5f64077878",
-    "experiment7/suites/S4/T4.py": "38579ea77212773a09ba4d6d2ab94e7b00417fbc394fd2dbed3de10bc7bf7ee6"
+    "experiment7/suites/S4/T4.py": "38579ea77212773a09ba4d6d2ab94e7b00417fbc394fd2dbed3de10bc7bf7ee6",
+    "experiment7/suites/S6/T1.py": "b1c0af50b5daa795c04365d0509d32866d9a1ad6f23da54301c5c14c656f7aa8",
+    "experiment7/suites/S6/T2.py": "a4e2b59315560a26b6b5b8dcfad6bb22fc7c4de191b40f344a67a97aa4727bd0",
+    "experiment7/suites/S6/T3.py": "899d714a89eafeae32cde878f5cee1022fab0377920999a89ba5d6997b02b472",
+    "experiment7/suites/S6/T4.py": "4c61d33cee76f11771514b717e639d498ed2916477785c404a7b4448e86c949e"
   }
 }

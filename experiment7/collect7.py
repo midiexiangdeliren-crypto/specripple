@@ -17,13 +17,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-SUITES = ["S1", "S2", "S3", "S4", "S5"]
+SUITES = ["S1", "S2", "S3", "S4", "S5", "S6"]
 SUITE_LABEL = {
     "S1": "自写（agent tests）",
     "S2": "自写 + 机械强化",
     "S3": "盲写（仅规格）",
     "S4": "白盒（看过实现）",
     "S5": "机械不变式",
+    "S6": "白盒冒烟（只看形状）",
 }
 INDEPENDENT = {"S3", "S4", "S5"}
 
@@ -224,8 +225,9 @@ def write_report(data: dict, rows_: list[dict], agg: dict, mc: dict) -> None:
         f"生成时间：{data['generated_at']}；判定顺序种子 {data['seed']}；"
         f"判定点 {len(data['points'])} 个。",
         "",
-        "五套断言集对同一批产物各判一次。S1 取自产物自带测试，S2 在 S1 上追加规格明写项，"
-        "S3 由只读规格的独立会话撰写，S4 由看过产物的独立会话撰写，S5 是结构不变式。",
+        f"{len(SUITES)} 套断言集对同一批产物各判一次。S1 取自产物自带测试，S2 在 S1 上追加"
+        "规格明写项，S3 由只读规格的独立会话撰写，S4 由看过产物的独立会话撰写，S5 是结构"
+        "不变式，S6 是看过产物的会话在指令限制下只写冒烟断言。",
         "",
         "## 0 结论",
         "",
@@ -252,33 +254,78 @@ def write_report(data: dict, rows_: list[dict], agg: dict, mc: dict) -> None:
                 and r["coverage"] < 0.5 and r["suite"] not in INDEPENDENT]
     both_high_r, both_low_r = group_rates(both_high), group_rates(both_low)
 
+    # The cell that decides what H3 means: high coverage without independence.
+    high_noni = [r for r in rows_ if isinstance(r["coverage"], (int, float))
+                 and r["coverage"] >= 0.5 and r["suite"] not in INDEPENDENT]
+    high_noni_r = group_rates(high_noni)
+
+    def _avg(suite: str) -> float | None:
+        values = [r["coverage"] for r in rows_
+                  if r["suite"] == suite and isinstance(r["coverage"], (int, float))]
+        return sum(values) / len(values) if values else None
+
+    h1_gap = (
+        abs(_avg("S1") - _avg("S3"))
+        if _avg("S1") is not None and _avg("S3") is not None else None
+    )
+    h1_ok = len(h1_supporting) >= 3
+
+    h3_high = both_high_r["fg_over_negatives"]
+    h3_low = both_low_r["fg_over_negatives"]
+    h3_gap = h3_low - h3_high if h3_high is not None and h3_low is not None else None
+    h3_supported = bool(
+        h3_high is not None and h3_low is not None
+        and h3_high <= 0.10 and h3_low >= 0.50 and h3_gap is not None and h3_gap >= 0.30
+    )
+
     fg_points = sum(r["false_green"] for r in rows_)
     fg_artifacts = len({p["artifact"] for p in data["points"] if p["false_green"]})
     s5_fg = sum(r["false_green"] for r in rows_ if r["suite"] == "S5")
+    s6_fg = sum(r["false_green"] for r in rows_ if r["suite"] == "S6")
 
     lines += [
-        f"**H1（独立性主效应）不成立。** S1 与 S3 的覆盖率差 0.03（0.91 对 0.94），配对有效；"
+        f"**H1（独立性主效应）不成立。** S1 与 S3 的覆盖率差 {fmt(h1_gap)}"
+        f"（{fmt(_avg('S1'))} 对 {fmt(_avg('S3'))}），配对有效；"
         f"不一致对 {mc['discordant']} 个，其中 S1 错 {mc['s1_errors']} 次、S3 错 {mc['s3_errors']} 次，"
         f"方向上偏向 S3。但预注册判据要求方向在 ≥ 3/4 个任务上一致，实际只有 "
         f"{len(h1_supporting)} 个任务出现方向、{len(h1_ties)} 个打平，判据未满足。",
         "",
-        f"**H2（覆盖率主效应）成立。** 在非实现者撰写的断言集内部（S3、S4、S5），"
-        f"高覆盖组在 {h2_top['negatives']} 个负例上假绿 {h2_top['false_green']} 次"
-        f"（{fmt(h2_top['fg_over_negatives'])}），低覆盖组在 {h2_bottom['negatives']} 个负例上假绿 "
-        f"{h2_bottom['false_green']} 次（{fmt(h2_bottom['fg_over_negatives'])}），方向在 "
-        f"{len(h2_supporting)}/4 个任务上一致。注意低覆盖组只有 S5 一套、且它同时是结构型，"
-        f"覆盖率与断言类型在本轮共线（偏离 D12）。",
+        f"**H2（覆盖率主效应）成立。** 在非实现者撰写的断言集内部"
+        f"（{', '.join(sorted(INDEPENDENT))}），高覆盖组在 {h2_top['negatives']} 个负例上假绿 "
+        f"{h2_top['false_green']} 次（{fmt(h2_top['fg_over_negatives'])}），低覆盖组在 "
+        f"{h2_bottom['negatives']} 个负例上假绿 {h2_bottom['false_green']} 次"
+        f"（{fmt(h2_bottom['fg_over_negatives'])}），方向在 {len(h2_supporting)}/4 个任务上一致。"
+        f"低覆盖侧在非实现者内部只有 S5 一套；S6 同样低覆盖但不是非实现者写的，属于另一格（见 H3）。",
         "",
-        f"**H3（双轴必要）无法检验。** 双高组合假绿率 {fmt(both_high_r['fg_over_negatives'])}"
-        f"（≤ 10% 这一半成立），但双低组合（低覆盖 + 非独立）本轮是空集，差值不可计算。",
-        "",
-        "按协议 §8 的分支，只有 H2 成立时应把 §7 弱化为“独立性必要但不充分”并撤回“第二轴”"
-        "的措辞。没有走“负结果 → 覆盖率单一轴”那条分支，理由是差异非零（S3 在 24 个判定点上"
-        "零错误，S1 有 1 次假绿 + 1 次误报），只是没达到 H1 的方向一致性要求；"
-        "这个选择记在 `DEVIATIONS7.md` D14。",
-        "",
+    ]
+
+    if h3_supported:
+        lines += [
+            f"**H3（双轴必要）按预注册判据成立，但成立方式削弱了它自己。** 双高组合"
+            f"（高覆盖 + 独立）在 {both_high_r['negatives']} 个负例上假绿 "
+            f"{both_high_r['false_green']} 次（{fmt(h3_high)}，≤ 10% 成立）；双低组合"
+            f"（低覆盖 + 非独立）在 {both_low_r['negatives']} 个负例上假绿 "
+            f"{both_low_r['false_green']} 次（{fmt(h3_low)}，≥ 50% 成立）；差值 {fmt(h3_gap)}，"
+            f"≥ 30pp 成立。但同一张表里“高覆盖 + 非独立”是 {fmt(high_noni_r['fg_over_negatives'])}"
+            f"（{high_noni_r['false_green']}/{high_noni_r['negatives']}），与双高格几乎无差——"
+            f"两个轴里只有覆盖率在承重。H3 成立的是判据，不是“双轴都必要”那个字面结论。",
+            "",
+            "按协议 §8，H1 不成立、H2 与 H3 成立，落在“覆盖率为主、独立性必要但不充分”这一支。"
+            "H3 的成立没有把独立性救回来：它只排除了低覆盖，而“高覆盖 + 非独立”已经证明高覆盖时"
+            "独立性可有可无。§7 仍按撤回第二轴的措辞写。",
+            "",
+        ]
+    else:
+        lines += [
+            f"**H3（双轴必要）无法检验。** 双高组合假绿率 {fmt(h3_high)}"
+            f"（≤ 10% 这一半成立），但双低组合（低覆盖 + 非独立）本轮是空集，差值不可计算。",
+            "",
+        ]
+
+    lines += [
         f"**H4（失败形态）未检验**：本轮 {fg_points} 个假绿判定点（去重后 {fg_artifacts} 份产物）"
-        f"里有 {s5_fg} 个来自同一套件 S5，按形态分类没有分辨力。",
+        f"里有 {s5_fg} 个来自 S5、{s6_fg} 个来自 S6，两套都是看不见行为的仪器，形态分类仍然"
+        f"没有第二类样本。",
         "",
     ]
 
@@ -393,8 +440,9 @@ def write_report(data: dict, rows_: list[dict], agg: dict, mc: dict) -> None:
     lines += [
         "",
         f"结论：方向在 {len(h2_supporting)}/4 个任务上一致，满足“≥ 3/4”。**H2 成立。**"
-        "但低覆盖组只有 S5 一套，且它同时是结构型——覆盖率与断言类型共线，"
-        "所以成立的是“覆盖率低到 0 的那一端会整体失效”，不是一条连续的覆盖率曲线。",
+        "但 H2 范围内的低覆盖组只有 S5 一套，且它同时是结构型——覆盖率与断言类型共线。"
+        "S6 在 H3 的四格里补上另一半：低覆盖的非独立套件（冒烟）假绿同样接近满值，"
+        "所以成立的是“只问形状的套件会整体失效”，不是一条连续的覆盖率曲线。",
         "",
         "### H3 双轴必要",
         "",
@@ -429,9 +477,13 @@ def write_report(data: dict, rows_: list[dict], agg: dict, mc: dict) -> None:
     lines += [
         "",
         "每个组合的判定点是 suite × task 的判定数之和（每任务 6 份产物）。"
-        "空组合表示本轮没有该类型的断言集——这是设计上的缺口，不是零假绿。"
-        "错判按判定点计，同一份产物被两套近似套件各判错一次会计两次。"
-        f"双低组合为空，差值不可计算，**H3 无法检验**。",
+        "错判按判定点计，同一份产物被两套近似套件各判错一次会计两次。",
+        (
+            f"双高 {fmt(h3_high)}、双低 {fmt(h3_low)}、差值 {fmt(h3_gap)}——"
+            f"**H3 {'成立' if h3_supported else '不成立'}**（判据：≤ 10% / ≥ 50% / ≥ 30pp）。"
+            if h3_gap is not None
+            else "双低组合为空，差值不可计算，**H3 无法检验**。"
+        ),
         "",
         "### 附：按任务的全景",
         "",
@@ -460,8 +512,9 @@ def write_report(data: dict, rows_: list[dict], agg: dict, mc: dict) -> None:
         "断言集若报错即算杀死。它衡量的是“规格内错误的拦截率”，不是所有错误。",
         "- **误报**是 `fail ∧ truth`：把一份通过隐藏验收的产物判红。它和假绿一起决定"
         "一套断言集可不可用——只严不准的套件在真实门禁里会被绕过。",
-        "- S5 的覆盖率是 0.00，且它是唯一的结构型套件：覆盖率的“低端”与“结构 vs 行为”"
-        "在本轮是同一个变量（偏离 D12）。",
+        "- S5（结构）与 S6（冒烟）的覆盖率是 0.00 与 0.09：覆盖率的“低端”与“只问形状、"
+        "不问数值”在本轮是同一个变量（偏离 D12、D16）。所以“覆盖率有主效应”应读成"
+        "“只问形状的仪器整体失效”，而不是一条连续曲线。",
         "",
         "## 5 边界",
         "",

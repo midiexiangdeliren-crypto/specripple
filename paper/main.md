@@ -24,11 +24,12 @@ violations across 29 projects); with that baseline the gate blocked **0 of 18** 
 because no trajectory ever *added* an inconsistency — they either left pre-existing ones alone or
 removed them. Third, the same gate without a baseline blocked 6 of 18, and all six blocks were for
 missing metadata rather than for the defect that actually harmed output. We conclude by measuring
-the coverage–independence trade-off we previously only asserted: when five assertion suites of
-different provenance judged the same twenty-four artifacts blind, coverage separated
-false greens almost completely — a structural suite that killed none of 32 mutants passed all
-twelve injected defects, while suites killing 0.91–0.94 misjudged three artifacts of twenty-four —
-whereas removing authorship independence, manipulated directly, cost two judgments in twenty-four.
+the coverage–independence trade-off we previously only asserted: when six assertion suites of
+different provenance judged the same twenty-four artifacts blind, coverage separated false greens
+almost completely — the two suites that assert only shape killed 0.00 and 0.09 of 32 mutants and
+passed twelve and ten of the twelve injected defects, while suites killing 0.91–0.94 misjudged three
+artifacts of twenty-four — whereas removing authorship independence, manipulated directly, cost two
+judgments in twenty-four.
 The trade-off is real but asymmetric: coverage is the precondition, independence a refinement. A
 usable gate must still choose invariants that are both mechanically decidable and causally tied to
 downstream harm, and must measure *progress*, not merely the absence of new debt.
@@ -81,14 +82,14 @@ human or machine, can answer "which plan is authoritative" without reading all o
    correctness outcome. We report this as a ceiling-limited null, not as evidence of uselessness,
    and we use it to argue where evaluation effort should go instead.
 4. **A measurement of the coverage–independence trade-off** (§7), which earlier drafts only argued.
-   Twenty-four artifacts judged blind by five suites of different provenance show that the two ends
-   of the axis are not symmetric: a structural suite that killed none of 32 mutants passed all
-   twelve injected behavioural defects — the mechanical alternative is blind to precisely the
-   semantic faults that hurt most — whereas authorship independence, manipulated directly by
-   pitting a specification-only suite against the agent's own tests on identical artifacts, moved
-   two judgments in twenty-four. We report that null, withdraw the "second axis" framing, and keep
-   independence as necessary but not sufficient: the oracle problem is structural even when it is
-   not measurable at this scale.
+   Twenty-four artifacts judged blind by six suites of different provenance show that the two ends
+   of the axis are not symmetric: the two suites that assert only shape killed 0.00 and 0.09 of 32
+   mutants and passed twelve and ten of the twelve injected behavioural defects — an instrument
+   that cannot see a value is blind to precisely the semantic faults that hurt most — whereas
+   authorship independence, manipulated directly by pitting a specification-only suite against the
+   agent's own tests on identical artifacts, moved two judgments in twenty-four. We report that
+   null, withdraw the "second axis" framing, and keep independence as necessary but not sufficient:
+   the oracle problem is structural even when it is not measurable at this scale.
 
 **What we do not claim.** We do not claim the gate improves code correctness (it does not, in our
 data), nor that it reduces review effort (we did not measure reviewer time), nor that our results
@@ -388,19 +389,20 @@ retired is simply a permanent exemption for the only defect class it can see.
 Put the pilots and the replay together and a structural picture emerges. Put that picture under
 an instrument and part of it moves.
 
-**Coverage is what separates false greens; independence is not.** Five assertion suites — the
-agent's own tests, those tests plus a specification-derived appendix, a suite written from the
-specification alone by a session that never saw an artifact or a hidden test, one written inside the
-artifact tree and run to green, and a structural checker — judged the same twenty-four artifacts
-blind (`experiment7/PROTOCOL7.md`; 120 judgments in `experiment7/results/REPORT7.md`, which labels
-the five S1–S5). Twelve artifacts came from the agent under a specification that asked it to write
-tests; twelve came from injecting one specification-violating defect into one of those twelve.
-Coverage is a mutation kill rate over eight mutants per task. The structural checker killed 0 of 32
-mutants and passed all twelve injected defects: a false-green rate of 1.00 on negatives. The four
-behavioural suites killed 0.91–0.94 and together misjudged three artifacts out of twenty-four: one
-false green, two false alarms. Between those two points the axis is not a slope but a cliff. A suite
-that cannot see behaviour is not a weaker instrument for the same question; it is an instrument for
-a different one.
+**Coverage is what separates false greens; independence is not.** Six assertion suites judged the
+same twenty-four artifacts blind (`experiment7/PROTOCOL7.md`; 144 judgments in
+`experiment7/results/REPORT7.md`, which labels them S1–S6): the agent's own tests, those tests plus
+a specification-derived appendix, a suite written from the specification alone by a session that
+never saw an artifact or a hidden test, one written inside the artifact tree and run to green, a
+structural checker, and a smoke suite written by a session that could read the implementation but
+was told to assert nothing about values. Twelve artifacts came from the agent under a specification
+that asked it to write tests; twelve came from injecting one specification-violating defect into one
+of those twelve. Coverage is a mutation kill rate over eight mutants per task. The two suites that
+assert only *shape* killed 0.00 and 0.09 of 32 mutants and passed 12 and 10 of the twelve injected
+defects. The four behavioural suites killed 0.91–0.94 and together misjudged three artifacts out of
+twenty-four: one false green, two false alarms. Between those two points the axis is not a slope but
+a cliff. A suite that cannot see behaviour is not a weaker instrument for the same question; it is
+an instrument for a different one.
 
 **Where authorship was actually manipulated, it moved almost nothing.** Paired on identical
 artifacts, the agent's own tests and the spec-only suite agreed on 22 of 24: 11 both-pass, 11
@@ -415,13 +417,22 @@ task has a contrast at all — on it, the agent's own tests passed 1 of 3 inject
 spec-only suite passed none — and three tie at zero, so H1 is unsupported, for absence of variance
 rather than for reversal. H2 does hold, and within the set it was registered for: among the
 non-implementer suites, the high-coverage pair produced no false green in 24 negative judgments, the
-structural checker 12 in 12, and the direction is the same in all four tasks. We therefore take the
-branch the protocol fixed for this outcome — coverage is the main driver, the claim weakens to
-"independence is necessary but not sufficient", and the phrase "second axis" goes. Two caveats keep
-it from being a clean win. The low-coverage point is a structural checker, so coverage and assertion
-kind are the same variable in that comparison. And the spec-only suite, the in-tree suite, and all
-twelve artifacts were written by the same model, so we cannot separate "independence is not
-load-bearing at this scale" from "a shared prior cancelled the isolation the design was built on".
+structural checker 12 in 12, and the direction is the same in all four tasks.
+
+**H3 holds as well, and that is the interesting part.** Its fourth cell — low coverage without
+independence — was empty in the first pass and is now filled by the smoke suite: it passed 10 of 12
+injected defects, a false-green rate of 0.83, against 0.00 for the high-coverage independent pair
+and 0.08 for the high-coverage non-independent pair. The registered criterion (both-high ≤ 10%,
+both-low ≥ 50%, gap ≥ 30 pp) is satisfied. But H3 satisfies it only in the sense that low coverage
+on its own is fatal. The cell that would show independence carrying weight is the one at 0.08, and
+it sits next to 0.00. We therefore take the branch the protocol fixed for this outcome — coverage is
+the main driver, the claim weakens to "independence is necessary but not sufficient", and the phrase
+"second axis" goes. Two caveats keep it from being a clean win. The low-coverage corner is now two
+suites, a structural checker and a smoke suite, and both assert nothing about values, so coverage
+and assertion depth remain the same variable, with two examples instead of one. And the spec-only
+suite, the in-tree suite, the smoke suite and all twelve artifacts were written by the same model,
+so we cannot separate "independence is not load-bearing at this scale" from "a shared prior
+cancelled the isolation the design was built on".
 
 **Why we still pay for it.** The oracle problem is not a statistical claim that survives or fails
 with n; it is a statement about who can be wrong together with whom. A self-authored suite that
@@ -466,11 +477,13 @@ rather than *negative*. Every claim in §6.1 is scoped to "a frontier model, 3�
 **Sample size and model coverage.** 18 trajectories at 3 repetitions per condition, one model
 version, one runtime, Python only. No significance testing is performed and none should be
 inferred from the tables; the quantities we report are exhaustive counts over the recorded runs,
-not estimates of a population. The assertion study behind §7 adds 120 judgments, but they are not
-120 independent observations: five suites judged the same twenty-four artifacts, and the twelve
+not estimates of a population. The assertion study behind §7 adds 144 judgments, but they are not
+144 independent observations: six suites judged the same twenty-four artifacts, and the twelve
 negatives are injections rather than natural failures — all twelve real artifacts passed their
 hidden acceptance, so the study measures a suite's detection of specification-expressible faults,
-not the false-green rate a deployment would see.
+not the false-green rate a deployment would see. The fourth cell of the 2×2 was added after the
+first pass showed it empty, which is a design change made with the results in hand; the prompt that
+defines that suite was frozen before it produced anything, but the decision to add it was not.
 
 **Counterfactual replay.** S2 evaluates the gate's decision function on recorded final states. It
 does not observe what an agent would have done had it been blocked at turn 3, and it inherits any
@@ -517,12 +530,13 @@ design point is narrower than we expected: mechanical invariants over *machine-m
 18 silent dangling references found in a real 233-file migration), and gates that demand progress
 rather than merely forbidding regression.
 
-The assertion layer obeys the same rule one level down. When five suites — from the agent's own
+The assertion layer obeys the same rule one level down. When six suites — from the agent's own
 tests to a structural checker with no model and no prompt — judged the same twenty-four artifacts
-blind, what separated a trustworthy "passed" from a hollow one was coverage, not authorship: a
-suite that killed none of 32 mutants passed all twelve injected defects, while removing authorship
-independence from a high-coverage suite moved two judgments in twenty-four. A gate that reads "the
-tests pass" should first ask what those tests can see.
+blind, what separated a trustworthy "passed" from a hollow one was coverage, not authorship: the
+two suites that assert only shape killed 0.00 and 0.09 of 32 mutants and passed twelve and ten of
+the twelve injected defects, while removing authorship independence from a high-coverage suite
+moved two judgments in twenty-four. A gate that reads "the tests pass" should first ask what those
+tests can see.
 
 ---
 
@@ -552,7 +566,8 @@ Rule detector: 1/8. Agent's own gate: 5/8. Uncaught: 2/8, both non-executable te
 | `experiment*/protocol*.md` | pre-registered protocols and deviation logs |
 | `experiment*/runs/`, `results/` | 35 recorded trajectories and per-run metrics |
 | `experiment4/replay.py` | counterfactual replay of the gate over 18 trajectories → `results/summary4.csv` |
-| `experiment7/run7.py`, `judge7.py` | 12 Bv runs and 120 blind judgments over 24 artifacts → `results/REPORT7.md` |
+| `experiment7/run7.py`, `judge7.py` | 12 Bv runs and 144 blind judgments over 24 artifacts → `results/REPORT7.md` |
+| `experiment7/make_s6.py` | regenerates the smoke suite from the prompt, per task |
 | `experiment7/mutants.json` | 32 specification-derived mutants (4 tasks × 8) used to measure coverage |
 | `migration/real-migration.py` | replayable migration of the 233-file repository |
 | `.planctl-hook/baseline.json` | 49 pre-existing findings in the workspace |

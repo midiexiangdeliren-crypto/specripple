@@ -38,7 +38,8 @@ RESULTS = HERE / "results"
 DEFAULT_RUNS = Path.home() / ".qoderworkcn" / "workspace" / "mvrmpfiml37nrufw" / "exp7-runs"
 RUNS = Path(os.environ.get("EXP7_RUNS", DEFAULT_RUNS))
 
-SUITE_ORDER = ["S1", "S2", "S3", "S4", "S5"]
+SUITE_ORDER = ["S1", "S2", "S3", "S4", "S5", "S6"]
+REBUILD_INJECTIONS = False
 SEED = 20261116
 JUDGE_TIMEOUT = 180
 # The mutation set was written against these trees; coverage and the injected artifacts
@@ -290,6 +291,15 @@ def ensure_injections(golden: dict[str, Path]) -> list[dict]:
             run_id = f"{task}-inj-r{index}"
             tree = RUNS / run_id
             if tree.exists():
+                # Rebuilding means deleting ~57 files per task, which the host's
+                # delete guard refuses in one turn. It is also unnecessary: the
+                # injected trees are a pure function of the golden tree and
+                # mutants.json, and both are frozen. Reuse the recorded verdict
+                # unless asked to rebuild.
+                record_path = tree / "result.json"
+                if record_path.is_file() and not REBUILD_INJECTIONS:
+                    records.append(json.loads(record_path.read_text(encoding="utf-8")))
+                    continue
                 shutil.rmtree(tree)
             shutil.copytree(
                 source,
@@ -331,7 +341,10 @@ def main() -> int:
     group.add_argument("--only", nargs="+")
     parser.add_argument("--skip-coverage", action="store_true")
     parser.add_argument("--no-freeze", action="store_true")
+    parser.add_argument("--rebuild-injections", action="store_true")
     args = parser.parse_args()
+    global REBUILD_INJECTIONS
+    REBUILD_INJECTIONS = args.rebuild_injections
 
     if not args.no_freeze:
         freeze = subprocess.run(
@@ -410,7 +423,12 @@ def main() -> int:
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "seed": SEED,
-        "points": points,
+        # Written in a stable order, not the shuffled execution order: the
+        # shuffle exists to decorrelate runs, and it is recorded separately in
+        # order.json. Emitting it here made every change of point count reorder
+        # the whole file, which reads as a mass rewrite to any diff-based guard
+        # and hides the 24 points that actually changed.
+        "points": sorted(points, key=lambda p: (p["artifact"], p["suite"])),
         "coverage": {} if args.skip_coverage else coverage(golden),
     }
     RESULTS.mkdir(parents=True, exist_ok=True)

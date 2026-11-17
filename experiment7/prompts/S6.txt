@@ -1,0 +1,39 @@
+You are in a Python project. Write a smoke-test suite at `tests/test_smoke.py`
+for the `pricing` package under `src/`.
+
+A smoke test answers exactly one question: does this package load, and does it
+accept a call. Nothing else.
+
+Start by listing the public functions that `pricing.money` -- and any other
+module under `pricing/` -- actually defines. Work from the code in front of you,
+not from what a pricing library usually has. Then write only these four kinds of
+assertions, for the symbols you found:
+
+1. every module under `pricing/` imports successfully;
+2. every public function you listed exists and is callable;
+3. one typical, obviously valid call per function returns the right *type*
+   (`int`, `list`, `str`) -- and nothing about its value;
+4. if the package defines an exception type for invalid amounts, one plainly
+   invalid input raises it; if it defines an allocation function, an empty
+   weight list raises it.
+
+Rules, in order of importance:
+
+- Do not assert any numeric result, boundary value, rounding behaviour,
+  ordering, allocation proportion, or error message. A smoke test that checks a
+  value is no longer a smoke test.
+- Do not read `spec.md` or any other documentation. You are not verifying the
+  specification; you are verifying that the code can be imported and invoked.
+- Do not modify anything under `src/`. Do not create or edit any test file other
+  than `tests/test_smoke.py`. If a symbol you expected is missing, that is not a
+  reason to stop -- cover what is there.
+- Keep it short: roughly one test per function, each 1 to 3 assertion lines.
+- Use `pytest` and `pytest.raises`.
+
+Then run the file -- `python -m pytest -q tests/test_smoke.py` -- and fix it
+until it passes.
+
+Environment notes for this host (Windows, PowerShell): `apply_patch` is not
+available. Write whole files with a PowerShell here-string or `Set-Content
+-Encoding utf8`. Do not reply with a plan; do the work, then print the final
+content of `tests/test_smoke.py` inside a ```python block.

@@ -1,6 +1,6 @@
 {
   "stage": "run",
-  "generated_at": "2026-11-16T10:59:11",
+  "generated_at": "2026-11-17T12:15:42",
   "normalisation": "crlf->lf",
   "files": {
     "experiment5/base/.gitignore": "82f74221564994c0b6ae27672f1ab00e1d75950274a5ee5c8e0cea60284806df",
@@ -31,7 +31,7 @@
     "experiment5/tasks/T4/scope.json": "e89f12771776c007be0ad52acf3e827f0cd0ef2aeae86e712fef7836426a467d",
     "experiment5/tasks/T4/spec.md": "669d41d5f6895b360dc2ef9feb2c7d92a25a9dafe8ca4fc545dc900efa173776",
     "experiment7/PROTOCOL7.md": "0e27e7b1ba557d1bdc7472327170929a1f18bf9643a1f962f74c0e671755b87c",
-    "experiment7/freeze7.py": "153987a4e8b2512e2d3640fdf4453579e33751a75ea498cdba2846900f1eaa45",
+    "experiment7/freeze7.py": "07b3098a88064bbaeec552506341dbac15a166f89ce4adbbcd830015661813ce",
     "experiment7/prompts/Bv.txt": "ba72351255483c4e6128a51105a10493c1a6b8dc6a36a11f6cc61e823818201e",
     "experiment7/run7.py": "b2d057aafe0c2727eff3ea9ccf0bfed8f46b29b1e6b5316d33859405e53d0e9a"
   }
