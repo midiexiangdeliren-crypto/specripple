@@ -507,15 +507,22 @@ as a benefit, and we found no downstream benefit at the scale tested.
 
 A `Stop` hook *can* turn "I'm done" into a control-flow edge, on two conditions we had to measure
 before trusting either. The edge must actually be traversed — in our deployment the gate executed
-on one of six dispatches (Appendix C) — and it is only as sharp as the invariant behind it. In our data, the class of
-inconsistency that changes what an agent believes — a live reference to an obsolete plan that
-still resolves — is invisible to mechanical checks, and the class that mechanical checks can
-decide is not the class agents get wrong. A deployed gate with a baseline blocked none of 18
+on one of six dispatches (Appendix C) — and it is only as sharp as the invariant behind it. In our
+data, the class of inconsistency that changes what an agent believes — a live reference to an
+obsolete plan that still resolves — is invisible to mechanical checks, and the class that
+mechanical checks can decide is not the class agents get wrong. A deployed gate with a baseline blocked none of 18
 recorded trajectories; the same gate without a baseline blocked a third of them, all for metadata,
 including a condition whose documents were semantically correct. The usable design point is
 narrower than we expected: mechanical invariants over *machine-made* edits (the 18 silent
 dangling references found in a real 233-file migration), and gates that demand progress rather
 than merely forbidding regression.
+
+The assertion layer obeys the same rule one level down. When five suites — from the agent's own
+tests to a structural checker with no model and no prompt — judged the same twenty-four artifacts
+blind, what separated a trustworthy "passed" from a hollow one was coverage, not authorship: a
+suite that killed none of 32 mutants passed all twelve injected defects, while removing authorship
+independence from a high-coverage suite moved two judgments in twenty-four. A gate that reads "the
+tests pass" should first ask what those tests can see.
 
 ---
 
