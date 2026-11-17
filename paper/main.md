@@ -399,10 +399,13 @@ was told to assert nothing about values. Twelve artifacts came from the agent un
 that asked it to write tests; twelve came from injecting one specification-violating defect into one
 of those twelve. Coverage is a mutation kill rate over eight mutants per task. The two suites that
 assert only *shape* killed 0.00 and 0.09 of 32 mutants and passed 12 and 10 of the twelve injected
-defects. The four behavioural suites killed 0.91–0.94 and together misjudged three artifacts out of
-twenty-four: one false green, two false alarms. Between those two points the axis is not a slope but
-a cliff. A suite that cannot see behaviour is not a weaker instrument for the same question; it is
-an instrument for a different one.
+defects. All three of the smoke suite's kills are crashes the mutants introduced by accident — a
+rounding change that also dropped a `ROUND_HALF_EVEN` import, surfacing as a `NameError` on a
+typical call — not value errors it detected; its behavioural coverage is 0.00. The four behavioural
+suites killed 0.91–0.94 and together misjudged three artifacts out of twenty-four: one false green,
+two false alarms. Between those two points the axis is not a slope but a cliff. A suite that cannot
+see behaviour is not a weaker instrument for the same question; it is an instrument for a different
+one.
 
 **Where authorship was actually manipulated, it moved almost nothing.** Paired on identical
 artifacts, the agent's own tests and the spec-only suite agreed on 22 of 24: 11 both-pass, 11
