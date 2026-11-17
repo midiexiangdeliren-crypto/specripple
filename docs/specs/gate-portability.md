@@ -16,6 +16,7 @@ budget: 3000
 scope:
   - planctl/planctl.py
   - planctl/tests/test_planctl.py
+  - planctl/tests/test_accept_isolation.py
   - .github/workflows/ci.yml
   - tests/test_selfcheck.py
 accept:
@@ -36,6 +37,9 @@ accept:
     expect: rc0
   - id: A6
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a6 tests/test_selfcheck.py
+    expect: rc0
+  - id: A7
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a7 planctl/tests/test_accept_isolation.py
     expect: rc0
 ```
 
@@ -74,6 +78,18 @@ CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_arc
 `budget: 600` 是显式声明：本轮同时删掉了 `test_planctl.py` 里 161 行重复粘贴的测试块
 （同一批 `run_hook` 与 5 个测试被贴了两遍，后一份静默覆盖前一份），删除量远超"语义变化量"。
 按 `PLAN-spec-first.md` §6.3，机械性删除必须在一个被人审过的条目里申请额度，不能靠命令行绕过。
+
+2026-11-17：11-03 那条只修了**探针**与验收共用 basetemp。验收与验收之间仍在共用
+`addopts` 里那个固定的 `.pytest-tmp`，而 pytest 进入时清空 basetemp，于是后一条命令删掉
+前一条的 `tmp_path` 树——同一个根因，高一层。表现和 11-03 一模一样：全绿时 305 tests，
+出问题时 "276 errors in 22.57s"，紧接着重跑又绿，所以三次里只有一次被当成真的。区别是
+这次不在测试里，而在 `run_accept`：它现在给每条命令生成
+`.pytest-tmp-planctl-<pid>-<ns>`，经 `PYTEST_ADDOPTS` 注入并在命令结束后清理。命令里显式
+写的 `--basetemp` 仍然优先（pytest 在 argv 之前应用 `PYTEST_ADDOPTS`），所以十条早已各自
+命名目录的验收一字未改。固定路径本身不能删：Windows 沙箱下 pytest 写不了系统临时目录。
+A7 用替身钉住「两次调用拿到不同路径」「不传参数时不注入」「已有的 `PYTEST_ADDOPTS` 不被
+覆盖」三点；真正的判据是并发——修复前四条 accept 同时跑必然互删，修复后四条同时通过，
+但这个检查要起四个真 pytest 进程，留在手工侧。
 
 ## SPEC-102 变更入口只读前后不一致的部分
 

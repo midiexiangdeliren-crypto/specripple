@@ -21,6 +21,7 @@ import os
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -1762,13 +1763,24 @@ def build_lock(root: Path, doc: Doc, items: list[SpecItem],
         "witnesses": {spec_id: dict(paths) for spec_id, paths in (witnesses or {}).items() if paths},
     }
 
-def _accept_env() -> dict[str, str]:
+def _accept_env(basetemp: str = "") -> dict[str, str]:
     env = dict(os.environ)
     env["PLANCTL_ACCEPT"] = "1"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     # PYTHONIOENCODING is deliberately left alone: forcing utf-8 on a cp936
     # console produces mojibake the moment a command fails, which is exactly
     # when the captured text is supposed to be readable.
+    if basetemp:
+        # The project pins a fixed --basetemp in addopts because the Windows
+        # sandbox cannot write the system temp directory. A fixed path makes
+        # back-to-back accepts share one directory, and pytest wipes basetemp on
+        # entry: the second run then deletes the first one's tmp_path tree, and
+        # every test that touches tmp_path errors instead of failing. That is
+        # how a green suite once reported 276 errors. Each command now gets its
+        # own directory; an explicit --basetemp on the command line still wins,
+        # because pytest applies PYTEST_ADDOPTS before argv.
+        prior = env.get("PYTEST_ADDOPTS", "").strip()
+        env["PYTEST_ADDOPTS"] = f"{prior} --basetemp={basetemp}".strip()
     return env
 
 def _split_accept_command(cmd: str) -> list[str]:
@@ -1821,12 +1833,13 @@ def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
         argv, blocked = _accept_argv(cmd)
         if argv is None:
             return 126, time.monotonic() - started, False, f"[planctl] accept runner blocked: {blocked}"
+    basetemp = f".pytest-tmp-planctl-{os.getpid()}-{time.monotonic_ns()}"
     try:
         proc = subprocess.run(
             cmd if runner == "shell" else argv,
             shell=runner == "shell",
             cwd=str(root), capture_output=True, text=True,
-            timeout=timeout, env=_accept_env(), errors="replace",
+            timeout=timeout, env=_accept_env(basetemp), errors="replace",
         )
         return proc.returncode, time.monotonic() - started, False, (proc.stdout or "") + (proc.stderr or "")
     except subprocess.TimeoutExpired as exc:
@@ -1835,6 +1848,16 @@ def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
         return 124, time.monotonic() - started, True, partial + f"\n[planctl] timed out after {timeout:g}s"
     except OSError as exc:
         return 127, time.monotonic() - started, False, f"[planctl] could not start the command: {exc}"
+    finally:
+        # pytest leaves its basetemp tree behind, and this directory belongs to
+        # exactly one command. ignore_errors because a released handle on
+        # Windows can still be closing -- a leftover directory is harmless, a
+        # crash in a cleanup path is not.
+        target = root / basetemp
+        shutil.rmtree(target, ignore_errors=True)
+        if target.exists():
+            time.sleep(0.1)
+            shutil.rmtree(target, ignore_errors=True)
 
 def accept_ok(run: AcceptRun) -> bool:
     if not run.ran or run.timed_out:
