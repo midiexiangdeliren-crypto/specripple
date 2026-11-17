@@ -2,8 +2,8 @@
 kind: topic
 topic: gate-scan-scope
 status: active
-version: 3
-updated: 2026-11-11
+version: 4
+updated: 2026-11-17
 targets: [planctl/planctl.py, planctl/tests/test_planctl.py, .planctlignore]
 merged_from: [T-2026-10-30-scan-scope]
 ---
@@ -27,4 +27,5 @@ E6/E7/E8 的引用扫描只读"活文件"：
 - 2026-10-30 v1：建立主题文档。
 - 2026-10-30 v2：引用扫描与项目发现尊重 .planctlignore 与隐藏目录；check l2 由数百条 E7 降为 0/0；SPEC-301 冻结（来自任务 T-2026-10-30-scan-scope）
 - 2026-11-11 v3：复核 W2 漂移——`planctl.py` 与 `test_planctl.py` 在 11-03 因条目级 Git 基线改动；扫描范围只读活文件的规则未变，结论仍成立
+- 2026-11-17 v4：复核 W2 漂移——`planctl.py` 在 11-17 因“每条 accept 独占 basetemp”（e1f8e6e）改动，此后每条 accept 会在根目录留下形如 `.pytest-tmp-planctl-<pid>-<纳秒>` 的目录。它们仍以 `.pytest-tmp` 开头、仍是隐藏目录，按本主题的两条规则都不算活文件，扫描范围无需扩写；被 kill 的运行会留下这种目录，属于本地状态，已手工清掉四个
 

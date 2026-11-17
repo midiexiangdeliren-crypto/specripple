@@ -2,8 +2,8 @@
 kind: topic
 topic: gate-generated-outputs
 status: active
-version: 3
-updated: 2026-11-11
+version: 4
+updated: 2026-11-17
 targets: [planctl/planctl.py, planctl/tests/test_change.py]
 merged_from: [T-2026-10-30-specmap-output]
 ---
@@ -24,4 +24,5 @@ E11/E15/E18 不对它开口。判定按仓库根下的那个文件名精确匹�
 - 2026-10-30 v1：建立主题文档。
 - 2026-10-30 v2：根 .specmap.json 不再算代码；回归用例红证通过；SPEC-102 范围扩写并重冻结（来自任务 T-2026-10-30-specmap-output）
 - 2026-11-11 v3：复核 W2 漂移——`planctl.py` 与 `test_change.py` 在 11-03 因 P5/P5.3 与 `.tex` 归散文改动；生成物按仓库根文件名精确匹配的规则未变，结论仍成立
+- 2026-11-17 v4：复核 W2 漂移——`planctl.py` 在 11-17 因“每条 accept 独占 basetemp”（e1f8e6e）改动；变更层对生成物的分类不读 accept 执行状态，结论仍成立
 
