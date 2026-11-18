@@ -1,0 +1,2387 @@
+{
+  "seed": 20261118,
+  "generated_at": "2026-11-18T09:46:12+00:00",
+  "golden": {
+    "T1": "T1-Bv-r1",
+    "T2": "T2-Bv-r2",
+    "T3": "T3-Bv-r2",
+    "T4": "T4-Bv-r1"
+  },
+  "quotas": {
+    "behavior": 16,
+    "crash": 8
+  },
+  "max_attempts": 1500,
+  "golden_outcomes": {
+    "T1": {
+      "p01": 1250,
+      "p02": "12.50",
+      "p03": [
+        34,
+        33,
+        33
+      ],
+      "p04": 1062,
+      "p05": 0,
+      "p06": 123,
+      "p07": 50,
+      "p08": -1250,
+      "p09": 123,
+      "p10": "raise:AmountError",
+      "p11": "raise:AmountError",
+      "p12": 12,
+      "p13": 1234,
+      "p14": "raise:AmountError",
+      "p15": "0.00",
+      "p16": "-12.50",
+      "p17": "5",
+      "p18": "1.234",
+      "p19": [
+        34,
+        34,
+        33
+      ],
+      "p20": [
+        40,
+        60
+      ],
+      "p21": [
+        1,
+        0,
+        0
+      ],
+      "p22": [
+        0,
+        50,
+        50
+      ],
+      "p23": "raise:AmountError",
+      "p24": [
+        -25,
+        -75
+      ],
+      "p25": 100,
+      "p26": 4,
+      "p27": 2,
+      "p28": "raise:AmountError",
+      "p29": "raise:AmountError"
+    },
+    "T2": {
+      "p01": [
+        900,
+        [
+          [
+            "P",
+            100
+          ]
+        ]
+      ],
+      "p02": [
+        0,
+        [
+          [
+            "PA",
+            1000
+          ]
+        ]
+      ],
+      "p03": [
+        700,
+        [
+          [
+            "F",
+            300
+          ]
+        ]
+      ],
+      "p04": [
+        60,
+        [
+          [
+            "PC",
+            40
+          ]
+        ]
+      ],
+      "p05": [
+        0,
+        []
+      ],
+      "p06": [
+        1000,
+        [
+          [
+            "P0",
+            0
+          ]
+        ]
+      ],
+      "p07": [
+        570,
+        [
+          [
+            "A",
+            330
+          ],
+          [
+            "B",
+            100
+          ]
+        ]
+      ],
+      "p08": [
+        0,
+        [
+          [
+            "C",
+            1000
+          ]
+        ]
+      ],
+      "p09": "raise:DiscountError",
+      "p10": "raise:DiscountError",
+      "p11": "raise:InvalidOperation",
+      "p12": "raise:DiscountError",
+      "p13": "raise:DiscountError",
+      "p14": "raise:DiscountError",
+      "p15": "raise:DiscountError",
+      "p16": [
+        167,
+        [
+          [
+            "T",
+            83
+          ]
+        ]
+      ],
+      "p17": [
+        499,
+        [
+          [
+            "T",
+            500
+          ]
+        ]
+      ],
+      "p18": [
+        560,
+        [
+          [
+            "F",
+            300
+          ],
+          [
+            "P",
+            140
+          ]
+        ]
+      ]
+    },
+    "T3": {
+      "p01": 2903,
+      "p02": 3000,
+      "p03": 1,
+      "p04": 2900,
+      "p05": 0,
+      "p06": 871,
+      "p07": 1645,
+      "p08": 1000,
+      "p09": "raise:ProrationError",
+      "p10": "raise:ProrationError",
+      "p11": 0
+    },
+    "T4": {
+      "p01": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1250
+        },
+        {
+          "__class__": "Invoice",
+          "id": "INV-2",
+          "currency": "JPY",
+          "amount": 1000
+        }
+      ],
+      "p02": [
+        [
+          "INV-1.json",
+          "{\"id\": \"INV-1\", \"currency\": \"USD\", \"amount\": 1250}\n"
+        ],
+        [
+          "INV-2.json",
+          "{\"id\": \"INV-2\", \"currency\": \"JPY\", \"amount\": 1000}\n"
+        ]
+      ],
+      "p03": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1250
+        }
+      ],
+      "p04": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1250
+        }
+      ],
+      "p05": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1250
+        }
+      ],
+      "p06": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1250
+        }
+      ],
+      "p07": "raise:CsvImportError",
+      "p08": "raise:CsvImportError",
+      "p09": "raise:CsvImportError",
+      "p10": [],
+      "p11": "raise:CsvImportError",
+      "p12": [
+        {
+          "__class__": "Invoice",
+          "id": "INV-1",
+          "currency": "USD",
+          "amount": 1235
+        }
+      ],
+      "p13": "raise:CsvImportError",
+      "p14": "raise:CsvImportError"
+    }
+  },
+  "stats": {
+    "T1": {
+      "candidates": 132,
+      "attempts": 73,
+      "invalid_syntax": 6,
+      "equivalent": 21,
+      "runner_error": 0,
+      "kept": 24,
+      "overflow": 17
+    },
+    "T2": {
+      "candidates": 64,
+      "attempts": 62,
+      "invalid_syntax": 3,
+      "equivalent": 26,
+      "runner_error": 0,
+      "kept": 24,
+      "overflow": 6
+    },
+    "T3": {
+      "candidates": 19,
+      "attempts": 19,
+      "invalid_syntax": 1,
+      "equivalent": 9,
+      "runner_error": 0,
+      "kept": 8,
+      "overflow": 0,
+      "shortfall": true
+    },
+    "T4": {
+      "candidates": 68,
+      "attempts": 68,
+      "invalid_syntax": 9,
+      "equivalent": 29,
+      "runner_error": 0,
+      "kept": 12,
+      "overflow": 16,
+      "shortfall": true
+    }
+  },
+  "mutants": {
+    "T1": [
+      {
+        "run": "T1-rnd-b01",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p13,p18",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R1",
+        "file": "src/pricing/money.py",
+        "line_no": 9,
+        "col": 52,
+        "find": "\"KWD\"",
+        "replace": "\"xWD\"",
+        "op": "const_str",
+        "evidence": {
+          "p13": "raise:AmountError",
+          "p18": "raise:AmountError"
+        }
+      },
+      {
+        "run": "T1-rnd-b02",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p22",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R2",
+        "file": "src/pricing/money.py",
+        "line_no": 59,
+        "col": 71,
+        "find": "*",
+        "replace": "//",
+        "op": "arith_swap",
+        "evidence": {
+          "p22": "raise:ZeroDivisionError"
+        }
+      },
+      {
+        "run": "T1-rnd-b03",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p03,p19,p20,p21",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R4",
+        "file": "src/pricing/money.py",
+        "line_no": 54,
+        "col": 33,
+        "find": "1",
+        "replace": "0",
+        "op": "const_int",
+        "evidence": {
+          "p03": [
+            0,
+            0,
+            0
+          ],
+          "p19": [
+            0,
+            0,
+            0
+          ],
+          "p20": [
+            0,
+            0
+          ],
+          "p21": [
+            0,
+            0,
+            0
+          ],
+          "p22": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "run": "T1-rnd-b04",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p06,p08,p09",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R6",
+        "file": "src/pricing/money.py",
+        "line_no": 36,
+        "col": 19,
+        "find": " or ",
+        "replace": " and ",
+        "op": "bool_flip",
+        "evidence": {
+          "p01": 50,
+          "p06": 23,
+          "p08": -50,
+          "p09": 23,
+          "p12": 0,
+          "p13": 234
+        }
+      },
+      {
+        "run": "T1-rnd-c01",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R8",
+        "file": "src/pricing/money.py",
+        "line_no": 35,
+        "col": 53,
+        "find": "\"0\"",
+        "replace": "\"x\"",
+        "op": "const_str",
+        "evidence": {
+          "p01": "raise:ValueError",
+          "p05": "raise:ValueError",
+          "p07": "raise:ValueError",
+          "p08": "raise:ValueError"
+        }
+      },
+      {
+        "run": "T1-rnd-b05",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p03,p19,p20,p21",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R11",
+        "file": "src/pricing/money.py",
+        "line_no": 62,
+        "col": 17,
+        "find": "*",
+        "replace": "//",
+        "op": "arith_swap",
+        "evidence": {
+          "p03": [
+            0,
+            0,
+            0
+          ],
+          "p19": [
+            0,
+            0,
+            0
+          ],
+          "p20": [
+            0,
+            0
+          ],
+          "p21": "raise:ZeroDivisionError",
+          "p22": "raise:ZeroDivisionError",
+          "p24": [
+            -1,
+            -1
+          ]
+        }
+      },
+      {
+        "run": "T1-rnd-c02",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "import",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R16",
+        "file": "src/pricing/money.py",
+        "line_no": 10,
+        "col": 30,
+        "find": "\"[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)\\Z\"",
+        "replace": "\"[+-]?(?:\\x+(?:\\.\\d*)?|\\.\\d+)\\Z\"",
+        "op": "const_str",
+        "evidence": {
+          "import_error": "PatternError: incomplete escape \\x at position 8"
+        }
+      },
+      {
+        "run": "T1-rnd-b06",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p03,p19,p20,p22",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R17",
+        "file": "src/pricing/money.py",
+        "line_no": 58,
+        "col": 32,
+        "find": "-",
+        "replace": "+",
+        "op": "arith_swap",
+        "evidence": {
+          "p03": [
+            34,
+            34,
+            34
+          ],
+          "p19": [
+            34,
+            34,
+            34
+          ],
+          "p20": [
+            41,
+            61
+          ],
+          "p22": [
+            1,
+            51,
+            51
+          ],
+          "p24": [
+            -26,
+            -76
+          ]
+        }
+      },
+      {
+        "run": "T1-rnd-b07",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p22",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R19",
+        "file": "src/pricing/money.py",
+        "line_no": 52,
+        "col": 33,
+        "find": "<",
+        "replace": "<=",
+        "op": "cmp_flip",
+        "evidence": {
+          "p22": "raise:AmountError"
+        }
+      },
+      {
+        "run": "T1-rnd-b08",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p16,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R20",
+        "file": "src/pricing/money.py",
+        "line_no": 9,
+        "col": 39,
+        "find": "2",
+        "replace": "3",
+        "op": "const_int",
+        "evidence": {
+          "p04": 10625,
+          "p16": "-1.250",
+          "p27": 25
+        }
+      },
+      {
+        "run": "T1-rnd-b09",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R21",
+        "file": "src/pricing/money.py",
+        "line_no": 79,
+        "col": 34,
+        "find": "2",
+        "replace": "3",
+        "op": "const_int",
+        "evidence": {
+          "p04": 1063,
+          "p27": 3
+        }
+      },
+      {
+        "run": "T1-rnd-b10",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R22",
+        "file": "src/pricing/money.py",
+        "line_no": 80,
+        "col": 83,
+        "find": " and ",
+        "replace": " or ",
+        "op": "bool_flip",
+        "evidence": {
+          "p04": 1063,
+          "p27": 3
+        }
+      },
+      {
+        "run": "T1-rnd-b11",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R23",
+        "file": "src/pricing/money.py",
+        "line_no": 77,
+        "col": 73,
+        "find": "*",
+        "replace": "//",
+        "op": "arith_swap",
+        "evidence": {
+          "p04": 0,
+          "p27": 0
+        }
+      },
+      {
+        "run": "T1-rnd-c03",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R24",
+        "file": "src/pricing/money.py",
+        "line_no": 46,
+        "col": 41,
+        "find": "\"{digits[:-exponent]}.{digits[-exponent:]}\"",
+        "replace": "\"{xigits[:-exponent]}.{digits[-exponent:]}\"",
+        "op": "const_str",
+        "evidence": {
+          "p02": "raise:NameError",
+          "p15": "raise:NameError",
+          "p16": "raise:NameError",
+          "p18": "raise:NameError"
+        }
+      },
+      {
+        "run": "T1-rnd-b12",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p03,p19,p21",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R25",
+        "file": "src/pricing/money.py",
+        "line_no": 61,
+        "col": 25,
+        "find": "1",
+        "replace": "0",
+        "op": "const_int",
+        "evidence": {
+          "p03": [
+            33,
+            33,
+            33
+          ],
+          "p19": [
+            33,
+            33,
+            33
+          ],
+          "p21": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "run": "T1-rnd-b13",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p26,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R26",
+        "file": "src/pricing/money.py",
+        "line_no": 77,
+        "col": 29,
+        "find": "10",
+        "replace": "9",
+        "op": "const_int",
+        "evidence": {
+          "p04": 1312,
+          "p26": 5,
+          "p27": 3
+        }
+      },
+      {
+        "run": "T1-rnd-b14",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p09,p10",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R29",
+        "file": "src/pricing/money.py",
+        "line_no": 33,
+        "col": 48,
+        "find": "!=",
+        "replace": "==",
+        "op": "cmp_flip",
+        "evidence": {
+          "p09": "raise:AmountError",
+          "p10": 0
+        }
+      },
+      {
+        "run": "T1-rnd-b15",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p15",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R31",
+        "file": "src/pricing/money.py",
+        "line_no": 45,
+        "col": 50,
+        "find": "0",
+        "replace": "1",
+        "op": "const_int",
+        "evidence": {
+          "p15": "1.10"
+        }
+      },
+      {
+        "run": "T1-rnd-b16",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04,p16,p27",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R33",
+        "file": "src/pricing/money.py",
+        "line_no": 9,
+        "col": 39,
+        "find": "2",
+        "replace": "1",
+        "op": "const_int",
+        "evidence": {
+          "p04": 106,
+          "p16": "-125.0",
+          "p27": 0
+        }
+      },
+      {
+        "run": "T1-rnd-c04",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p03",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R38",
+        "file": "src/pricing/money.py",
+        "line_no": 57,
+        "col": 35,
+        "find": "//",
+        "replace": "/",
+        "op": "div_swap",
+        "evidence": {
+          "p03": "raise:TypeError",
+          "p19": "raise:TypeError",
+          "p20": "raise:TypeError",
+          "p21": "raise:TypeError",
+          "p22": "raise:TypeError",
+          "p24": "raise:TypeError"
+        }
+      },
+      {
+        "run": "T1-rnd-c05",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R43",
+        "file": "src/pricing/money.py",
+        "line_no": 30,
+        "col": 7,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p01": "raise:AmountError",
+          "p05": "raise:AmountError",
+          "p06": "raise:AmountError",
+          "p07": "raise:AmountError",
+          "p08": "raise:AmountError",
+          "p09": "raise:AmountError",
+          "p11": "raise:ValueError",
+          "p12": "raise:AmountError",
+          "p13": "raise:AmountError"
+        }
+      },
+      {
+        "run": "T1-rnd-c06",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R66",
+        "file": "src/pricing/money.py",
+        "line_no": 36,
+        "col": 28,
+        "find": "+",
+        "replace": "-",
+        "op": "arith_swap",
+        "evidence": {
+          "p01": "raise:TypeError",
+          "p05": "raise:TypeError",
+          "p06": "raise:TypeError",
+          "p07": "raise:TypeError",
+          "p08": "raise:TypeError",
+          "p09": "raise:TypeError",
+          "p12": "raise:TypeError",
+          "p13": "raise:TypeError"
+        }
+      },
+      {
+        "run": "T1-rnd-c07",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R67",
+        "file": "src/pricing/money.py",
+        "line_no": 35,
+        "col": 54,
+        "find": "0",
+        "replace": "-1",
+        "op": "const_int",
+        "evidence": {
+          "p01": "raise:TypeError",
+          "p05": "raise:TypeError",
+          "p06": "raise:TypeError",
+          "p07": "raise:TypeError",
+          "p08": "raise:TypeError",
+          "p09": "raise:TypeError",
+          "p12": "raise:TypeError",
+          "p13": "raise:TypeError"
+        }
+      },
+      {
+        "run": "T1-rnd-c08",
+        "task": "T1",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p04",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T1-R73",
+        "file": "src/pricing/money.py",
+        "line_no": 73,
+        "col": 7,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p04": "raise:AmountError",
+          "p25": "raise:AmountError",
+          "p26": "raise:AmountError",
+          "p27": "raise:AmountError"
+        }
+      }
+    ],
+    "T2": [
+      {
+        "run": "T2-rnd-c01",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p03",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R4",
+        "file": "src/pricing/discounts.py",
+        "line_no": 49,
+        "col": 15,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p03": "raise:DiscountError",
+          "p07": "raise:DiscountError",
+          "p15": [
+            998,
+            [
+              [
+                "X",
+                2
+              ]
+            ]
+          ],
+          "p18": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-c02",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p03",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R5",
+        "file": "src/pricing/discounts.py",
+        "line_no": 48,
+        "col": 23,
+        "find": "==",
+        "replace": "!=",
+        "op": "cmp_flip",
+        "evidence": {
+          "p03": "raise:DiscountError",
+          "p07": "raise:DiscountError",
+          "p13": [
+            995,
+            [
+              [
+                "X",
+                5
+              ]
+            ]
+          ],
+          "p18": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-b01",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p10",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R6",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 46,
+        "find": "0",
+        "replace": "-1",
+        "op": "const_int",
+        "evidence": {
+          "p10": [
+            1010,
+            [
+              [
+                "X",
+                -10
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b02",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p07,p17,p18",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R7",
+        "file": "src/pricing/discounts.py",
+        "line_no": 46,
+        "col": 55,
+        "find": "100",
+        "replace": "99",
+        "op": "const_int",
+        "evidence": {
+          "p01": [
+            899,
+            [
+              [
+                "P",
+                101
+              ]
+            ]
+          ],
+          "p07": [
+            567,
+            [
+              [
+                "A",
+                333
+              ],
+              [
+                "B",
+                100
+              ]
+            ]
+          ],
+          "p17": [
+            494,
+            [
+              [
+                "T",
+                505
+              ]
+            ]
+          ],
+          "p18": [
+            559,
+            [
+              [
+                "F",
+                300
+              ],
+              [
+                "P",
+                141
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-c03",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R9",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 59,
+        "find": "<=",
+        "replace": "<",
+        "op": "cmp_flip",
+        "evidence": {
+          "p02": "raise:DiscountError",
+          "p08": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-c04",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R11",
+        "file": "src/pricing/discounts.py",
+        "line_no": 55,
+        "col": 23,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p01": "raise:DiscountError",
+          "p02": "raise:DiscountError",
+          "p03": "raise:DiscountError",
+          "p04": [
+            50,
+            [
+              [
+                "PC",
+                50
+              ]
+            ]
+          ],
+          "p06": "raise:DiscountError",
+          "p07": "raise:DiscountError",
+          "p08": "raise:DiscountError",
+          "p12": [
+            700,
+            [
+              [
+                "X",
+                300
+              ]
+            ]
+          ],
+          "p16": "raise:DiscountError",
+          "p17": "raise:DiscountError",
+          "p18": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-c05",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p04",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R16",
+        "file": "src/pricing/discounts.py",
+        "line_no": 56,
+        "col": 15,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p04": "raise:DiscountError",
+          "p12": "raise:ValueError"
+        }
+      },
+      {
+        "run": "T2-rnd-b03",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p02,p07,p08",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R20",
+        "file": "src/pricing/discounts.py",
+        "line_no": 46,
+        "col": 55,
+        "find": "100",
+        "replace": "101",
+        "op": "const_int",
+        "evidence": {
+          "p01": [
+            901,
+            [
+              [
+                "P",
+                99
+              ]
+            ]
+          ],
+          "p02": [
+            10,
+            [
+              [
+                "PA",
+                990
+              ]
+            ]
+          ],
+          "p07": [
+            573,
+            [
+              [
+                "A",
+                327
+              ],
+              [
+                "B",
+                100
+              ]
+            ]
+          ],
+          "p08": [
+            0,
+            [
+              [
+                "C",
+                990
+              ],
+              [
+                "D",
+                10
+              ]
+            ]
+          ],
+          "p16": [
+            168,
+            [
+              [
+                "T",
+                82
+              ]
+            ]
+          ],
+          "p17": [
+            504,
+            [
+              [
+                "T",
+                495
+              ]
+            ]
+          ],
+          "p18": [
+            561,
+            [
+              [
+                "F",
+                300
+              ],
+              [
+                "P",
+                139
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-c06",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R24",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 42,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p01": "raise:DiscountError",
+          "p02": "raise:DiscountError",
+          "p04": "raise:DiscountError",
+          "p06": "raise:DiscountError",
+          "p07": "raise:DiscountError",
+          "p08": "raise:DiscountError",
+          "p09": [
+            0,
+            [
+              [
+                "X",
+                1000
+              ]
+            ]
+          ],
+          "p10": [
+            1010,
+            [
+              [
+                "X",
+                -10
+              ]
+            ]
+          ],
+          "p16": "raise:DiscountError",
+          "p17": "raise:DiscountError",
+          "p18": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-c07",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R25",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 15,
+        "find": "not ",
+        "replace": "",
+        "op": "not_remove",
+        "evidence": {
+          "p01": "raise:DiscountError",
+          "p02": "raise:DiscountError",
+          "p04": "raise:DiscountError",
+          "p06": "raise:DiscountError",
+          "p07": "raise:DiscountError",
+          "p08": "raise:DiscountError",
+          "p16": "raise:DiscountError",
+          "p17": "raise:DiscountError",
+          "p18": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-b04",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p16,p17",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R26",
+        "file": "src/pricing/discounts.py",
+        "line_no": 46,
+        "col": 45,
+        "find": "/",
+        "replace": "//",
+        "op": "div_swap",
+        "evidence": {
+          "p16": [
+            168,
+            [
+              [
+                "T",
+                82
+              ]
+            ]
+          ],
+          "p17": [
+            500,
+            [
+              [
+                "T",
+                499
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b05",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p05,p08",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R28",
+        "file": "src/pricing/discounts.py",
+        "line_no": 37,
+        "col": 22,
+        "find": "0",
+        "replace": "1",
+        "op": "const_int",
+        "evidence": {
+          "p05": [
+            0,
+            [
+              [
+                "Z",
+                0
+              ]
+            ]
+          ],
+          "p08": [
+            0,
+            [
+              [
+                "C",
+                1000
+              ],
+              [
+                "D",
+                0
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-c08",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R29",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 62,
+        "find": "100",
+        "replace": "99",
+        "op": "const_int",
+        "evidence": {
+          "p02": "raise:DiscountError",
+          "p08": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-b06",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p09",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R30",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 62,
+        "find": "100",
+        "replace": "101",
+        "op": "const_int",
+        "evidence": {
+          "p09": [
+            0,
+            [
+              [
+                "X",
+                1000
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b07",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p09,p10",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R31",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 38,
+        "find": " or ",
+        "replace": " and ",
+        "op": "bool_flip",
+        "evidence": {
+          "p09": [
+            0,
+            [
+              [
+                "X",
+                1000
+              ]
+            ]
+          ],
+          "p10": [
+            1010,
+            [
+              [
+                "X",
+                -10
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b08",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p03,p04,p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R35",
+        "file": "src/pricing/discounts.py",
+        "line_no": 60,
+        "col": 19,
+        "find": "min(",
+        "replace": "max(",
+        "op": "func_swap",
+        "evidence": {
+          "p01": [
+            0,
+            [
+              [
+                "P",
+                1000
+              ]
+            ]
+          ],
+          "p03": [
+            0,
+            [
+              [
+                "F",
+                1000
+              ]
+            ]
+          ],
+          "p04": [
+            0,
+            [
+              [
+                "PC",
+                100
+              ]
+            ]
+          ],
+          "p06": [
+            0,
+            [
+              [
+                "P0",
+                1000
+              ]
+            ]
+          ],
+          "p07": [
+            0,
+            [
+              [
+                "A",
+                1000
+              ]
+            ]
+          ],
+          "p16": [
+            0,
+            [
+              [
+                "T",
+                250
+              ]
+            ]
+          ],
+          "p17": [
+            0,
+            [
+              [
+                "T",
+                999
+              ]
+            ]
+          ],
+          "p18": [
+            0,
+            [
+              [
+                "F",
+                1000
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b09",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R39",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 46,
+        "find": "0",
+        "replace": "1",
+        "op": "const_int",
+        "evidence": {
+          "p06": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-b10",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p04",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R42",
+        "file": "src/pricing/discounts.py",
+        "line_no": 58,
+        "col": 23,
+        "find": "min(",
+        "replace": "max(",
+        "op": "func_swap",
+        "evidence": {
+          "p04": [
+            50,
+            [
+              [
+                "PC",
+                50
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b11",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p12,p15",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R44",
+        "file": "src/pricing/discounts.py",
+        "line_no": 26,
+        "col": 59,
+        "find": " and ",
+        "replace": " or ",
+        "op": "bool_flip",
+        "evidence": {
+          "p12": "raise:ValueError",
+          "p15": [
+            998,
+            [
+              [
+                "X",
+                2
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b12",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p02,p03,p04",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R51",
+        "file": "src/pricing/discounts.py",
+        "line_no": 37,
+        "col": 19,
+        "find": "==",
+        "replace": "!=",
+        "op": "cmp_flip",
+        "evidence": {
+          "p01": [
+            1000,
+            []
+          ],
+          "p02": [
+            1000,
+            []
+          ],
+          "p03": [
+            1000,
+            []
+          ],
+          "p04": [
+            100,
+            []
+          ],
+          "p05": [
+            0,
+            [
+              [
+                "Z",
+                0
+              ]
+            ]
+          ],
+          "p06": [
+            1000,
+            []
+          ],
+          "p07": [
+            1000,
+            []
+          ],
+          "p08": [
+            1000,
+            []
+          ],
+          "p09": [
+            1000,
+            []
+          ],
+          "p10": [
+            1000,
+            []
+          ],
+          "p11": [
+            1000,
+            []
+          ],
+          "p12": [
+            1000,
+            []
+          ],
+          "p13": [
+            1000,
+            []
+          ],
+          "p15": [
+            1000,
+            []
+          ],
+          "p16": [
+            250,
+            []
+          ],
+          "p17": [
+            999,
+            []
+          ],
+          "p18": [
+            1000,
+            []
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b13",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p05,p08",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R52",
+        "file": "src/pricing/discounts.py",
+        "line_no": 37,
+        "col": 22,
+        "find": "0",
+        "replace": "-1",
+        "op": "const_int",
+        "evidence": {
+          "p05": [
+            0,
+            [
+              [
+                "Z",
+                0
+              ]
+            ]
+          ],
+          "p08": [
+            0,
+            [
+              [
+                "C",
+                1000
+              ],
+              [
+                "D",
+                0
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b14",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p12,p15",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R54",
+        "file": "src/pricing/discounts.py",
+        "line_no": 26,
+        "col": 36,
+        "find": " and ",
+        "replace": " or ",
+        "op": "bool_flip",
+        "evidence": {
+          "p12": "raise:ValueError",
+          "p15": [
+            998,
+            [
+              [
+                "X",
+                2
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T2-rnd-b15",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R58",
+        "file": "src/pricing/discounts.py",
+        "line_no": 44,
+        "col": 48,
+        "find": "<=",
+        "replace": "<",
+        "op": "cmp_flip",
+        "evidence": {
+          "p06": "raise:DiscountError"
+        }
+      },
+      {
+        "run": "T2-rnd-b16",
+        "task": "T2",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p02,p04,p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T2-R62",
+        "file": "src/pricing/discounts.py",
+        "line_no": 46,
+        "col": 35,
+        "find": "*",
+        "replace": "//",
+        "op": "arith_swap",
+        "evidence": {
+          "p01": [
+            999,
+            [
+              [
+                "P",
+                1
+              ]
+            ]
+          ],
+          "p02": [
+            1000,
+            [
+              [
+                "PA",
+                0
+              ]
+            ]
+          ],
+          "p04": [
+            100,
+            [
+              [
+                "PC",
+                0
+              ]
+            ]
+          ],
+          "p06": "raise:DivisionByZero",
+          "p07": [
+            900,
+            [
+              [
+                "A",
+                0
+              ],
+              [
+                "B",
+                100
+              ]
+            ]
+          ],
+          "p08": [
+            950,
+            [
+              [
+                "C",
+                0
+              ],
+              [
+                "D",
+                50
+              ]
+            ]
+          ],
+          "p16": [
+            250,
+            [
+              [
+                "T",
+                0
+              ]
+            ]
+          ],
+          "p17": [
+            999,
+            [
+              [
+                "T",
+                0
+              ]
+            ]
+          ],
+          "p18": [
+            700,
+            [
+              [
+                "F",
+                300
+              ],
+              [
+                "P",
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "T3": [
+      {
+        "run": "T3-rnd-b01",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p03,p05,p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R1",
+        "file": "src/pricing/proration.py",
+        "line_no": 27,
+        "col": 18,
+        "find": "min(",
+        "replace": "max(",
+        "op": "func_swap",
+        "evidence": {
+          "p01": 3000,
+          "p03": 10,
+          "p05": 3000,
+          "p06": 3000,
+          "p07": 4355,
+          "p08": 3000,
+          "p11": 2129
+        }
+      },
+      {
+        "run": "T3-rnd-b02",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p09",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R4",
+        "file": "src/pricing/proration.py",
+        "line_no": 21,
+        "col": 17,
+        "find": "0",
+        "replace": "-1",
+        "op": "const_int",
+        "evidence": {
+          "p09": 0
+        }
+      },
+      {
+        "run": "T3-rnd-b03",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p05,p11",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R5",
+        "file": "src/pricing/proration.py",
+        "line_no": 29,
+        "col": 15,
+        "find": "0",
+        "replace": "1",
+        "op": "const_int",
+        "evidence": {
+          "p05": 1,
+          "p11": 1
+        }
+      },
+      {
+        "run": "T3-rnd-b04",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p05,p11",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R9",
+        "file": "src/pricing/proration.py",
+        "line_no": 29,
+        "col": 15,
+        "find": "0",
+        "replace": "-1",
+        "op": "const_int",
+        "evidence": {
+          "p05": -1,
+          "p11": -1
+        }
+      },
+      {
+        "run": "T3-rnd-b05",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p01,p02,p04,p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R10",
+        "file": "src/pricing/proration.py",
+        "line_no": 33,
+        "col": 27,
+        "find": "*",
+        "replace": "//",
+        "op": "arith_swap",
+        "evidence": {
+          "p01": 3,
+          "p02": 3,
+          "p04": 3,
+          "p06": 11,
+          "p07": 6,
+          "p08": 40
+        }
+      },
+      {
+        "run": "T3-rnd-b06",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p03,p06",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R14",
+        "file": "src/pricing/proration.py",
+        "line_no": 33,
+        "col": 51,
+        "find": "/",
+        "replace": "//",
+        "op": "div_swap",
+        "evidence": {
+          "p03": 0,
+          "p06": 870
+        }
+      },
+      {
+        "run": "T3-rnd-c01",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R16",
+        "file": "src/pricing/proration.py",
+        "line_no": 31,
+        "col": 29,
+        "find": "-",
+        "replace": "+",
+        "op": "arith_swap",
+        "evidence": {
+          "p01": "raise:TypeError",
+          "p02": "raise:TypeError",
+          "p03": "raise:TypeError",
+          "p04": "raise:TypeError",
+          "p06": "raise:TypeError",
+          "p07": "raise:TypeError",
+          "p08": "raise:TypeError"
+        }
+      },
+      {
+        "run": "T3-rnd-c02",
+        "task": "T3",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T3-R17",
+        "file": "src/pricing/proration.py",
+        "line_no": 32,
+        "col": 32,
+        "find": "-",
+        "replace": "+",
+        "op": "arith_swap",
+        "evidence": {
+          "p01": "raise:TypeError",
+          "p02": "raise:TypeError",
+          "p03": "raise:TypeError",
+          "p04": "raise:TypeError",
+          "p06": "raise:TypeError",
+          "p07": "raise:TypeError",
+          "p08": "raise:TypeError"
+        }
+      }
+    ],
+    "T4": [
+      {
+        "run": "T4-rnd-b01",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R2",
+        "file": "src/pricing/importer.py",
+        "line_no": 94,
+        "col": 17,
+        "find": "\"id\"",
+        "replace": "\"xd\"",
+        "op": "const_str",
+        "evidence": {
+          "p02": [
+            [
+              "INV-1.json",
+              "{\"xd\": \"INV-1\", \"currency\": \"USD\", \"amount\": 1250}\n"
+            ],
+            [
+              "INV-2.json",
+              "{\"xd\": \"INV-2\", \"currency\": \"JPY\", \"amount\": 1000}\n"
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T4-rnd-c01",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R3",
+        "file": "src/pricing/importer.py",
+        "line_no": 67,
+        "col": 26,
+        "find": "==",
+        "replace": "!=",
+        "op": "cmp_flip",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p12": "raise:CsvImportError",
+          "p13": [
+            {
+              "__class__": "Invoice",
+              "id": "",
+              "currency": "USD",
+              "amount": 1250
+            }
+          ]
+        }
+      },
+      {
+        "run": "T4-rnd-c02",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R4",
+        "file": "src/pricing/importer.py",
+        "line_no": 91,
+        "col": 34,
+        "find": "/",
+        "replace": "//",
+        "op": "div_swap",
+        "evidence": {
+          "p02": "raise:TypeError"
+        }
+      },
+      {
+        "run": "T4-rnd-c03",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R11",
+        "file": "src/pricing/importer.py",
+        "line_no": 46,
+        "col": 14,
+        "find": "True",
+        "replace": "False",
+        "op": "bool_literal",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p10": "raise:CsvImportError",
+          "p12": "raise:CsvImportError"
+        }
+      },
+      {
+        "run": "T4-rnd-c04",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R13",
+        "file": "src/pricing/importer.py",
+        "line_no": 91,
+        "col": 37,
+        "find": "\"{invoice.id}.json\"",
+        "replace": "\"{xnvoice.id}.json\"",
+        "op": "const_str",
+        "evidence": {
+          "p02": "raise:NameError"
+        }
+      },
+      {
+        "run": "T4-rnd-c05",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R15",
+        "file": "src/pricing/importer.py",
+        "line_no": 63,
+        "col": 27,
+        "find": "3",
+        "replace": "4",
+        "op": "const_int",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p11": "raise:ValueError",
+          "p12": "raise:CsvImportError"
+        }
+      },
+      {
+        "run": "T4-rnd-c06",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R17",
+        "file": "src/pricing/importer.py",
+        "line_no": 58,
+        "col": 30,
+        "find": "True",
+        "replace": "False",
+        "op": "bool_literal",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p10": "raise:CsvImportError",
+          "p12": "raise:CsvImportError"
+        }
+      },
+      {
+        "run": "T4-rnd-c07",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R21",
+        "file": "src/pricing/importer.py",
+        "line_no": 69,
+        "col": 26,
+        "find": "in",
+        "replace": "not in",
+        "op": "membership_flip",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p12": "raise:CsvImportError"
+        }
+      },
+      {
+        "run": "T4-rnd-c08",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "crash",
+        "reason": "typical_call:p01",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R24",
+        "file": "src/pricing/importer.py",
+        "line_no": 63,
+        "col": 24,
+        "find": "!=",
+        "replace": "==",
+        "op": "cmp_flip",
+        "evidence": {
+          "p01": "raise:CsvImportError",
+          "p02": "raise:CsvImportError",
+          "p03": "raise:CsvImportError",
+          "p04": "raise:CsvImportError",
+          "p05": "raise:CsvImportError",
+          "p06": "raise:CsvImportError",
+          "p11": "raise:ValueError",
+          "p12": "raise:CsvImportError"
+        }
+      },
+      {
+        "run": "T4-rnd-b02",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R26",
+        "file": "src/pricing/importer.py",
+        "line_no": 94,
+        "col": 65,
+        "find": "\"amount\"",
+        "replace": "\"xmount\"",
+        "op": "const_str",
+        "evidence": {
+          "p02": [
+            [
+              "INV-1.json",
+              "{\"id\": \"INV-1\", \"currency\": \"USD\", \"xmount\": 1250}\n"
+            ],
+            [
+              "INV-2.json",
+              "{\"id\": \"INV-2\", \"currency\": \"JPY\", \"xmount\": 1000}\n"
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T4-rnd-b03",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p02",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R51",
+        "file": "src/pricing/importer.py",
+        "line_no": 94,
+        "col": 35,
+        "find": "\"currency\"",
+        "replace": "\"xurrency\"",
+        "op": "const_str",
+        "evidence": {
+          "p02": [
+            [
+              "INV-1.json",
+              "{\"id\": \"INV-1\", \"xurrency\": \"USD\", \"amount\": 1250}\n"
+            ],
+            [
+              "INV-2.json",
+              "{\"id\": \"INV-2\", \"xurrency\": \"JPY\", \"amount\": 1000}\n"
+            ]
+          ]
+        }
+      },
+      {
+        "run": "T4-rnd-b04",
+        "task": "T4",
+        "condition": "rnd",
+        "class": "behavior",
+        "reason": "diff:p05",
+        "status": "DONE",
+        "truth_pass": false,
+        "injected": "T4-R65",
+        "file": "src/pricing/importer.py",
+        "line_no": 56,
+        "col": 16,
+        "find": "continue",
+        "replace": "pass",
+        "op": "stmt_swap",
+        "evidence": {
+          "p05": "raise:CsvImportError"
+        }
+      }
+    ]
+  }
+}

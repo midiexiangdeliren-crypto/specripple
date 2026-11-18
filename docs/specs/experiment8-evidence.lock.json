@@ -1,0 +1,56 @@
+{
+  "doc": "docs/specs/experiment8-evidence.md",
+  "frozen_at": "2026-11-18T17:58:34",
+  "items": {
+    "SPEC-801": {
+      "accept": [
+        {
+          "cmd": "python -m py_compile experiment8/make_mutants8.py experiment8/probe_runner.py experiment8/judge8.py experiment8/collect8.py experiment8/freeze8.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "python experiment8/freeze8.py --stage run --check",
+          "expect": "rc0",
+          "id": "A2"
+        },
+        {
+          "cmd": "python experiment8/freeze8.py --stage judge --check",
+          "expect": "rc0",
+          "id": "A3"
+        },
+        {
+          "cmd": "python experiment8/make_mutants8.py --task T3 --quota-behavior 6 --quota-crash 2 --max-attempts 19 --dry-run",
+          "expect": "rc0",
+          "id": "A4"
+        }
+      ],
+      "accept_digest": "sha256:775939c71e3864a9",
+      "body_digest": "sha256:11ec9a075eca4edd",
+      "owner": "human",
+      "scope": [
+        "docs/specs/experiment8-evidence.md",
+        "experiment8/PROTOCOL8.md",
+        "experiment8/DEVIATIONS8.md",
+        "experiment8/freeze8.py",
+        "experiment8/freeze8-run.json",
+        "experiment8/freeze8-judge.json",
+        "experiment8/probes.json",
+        "experiment8/probe_runner.py",
+        "experiment8/make_mutants8.py",
+        "experiment8/judge8.py",
+        "experiment8/collect8.py",
+        "experiment8/mutants8.json",
+        "experiment8/results/order8.json",
+        "experiment8/results/summary8.csv",
+        "experiment8/results/judgments.json",
+        "experiment8/results/REPORT8.md"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "experiment8-evidence",
+  "version": 1,
+  "witnesses": {}
+}

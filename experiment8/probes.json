@@ -1,0 +1,106 @@
+{
+  "note": "Experiment-8 differential probe battery. Inputs only: truth for each probe is the golden artifact's outcome, recorded once by make_mutants8.py at generation time. Probes are instrument, not judge: they belong to none of S1-S6 and are never shown to any suite. 'typical' marks the frozen happy-path table used for the crash-class cut (protocol §2.2, T5).",
+  "arg_encoding": {
+    "{\"d\": \"...\"}": "Decimal literal",
+    "{\"date\": \"YYYY-MM-DD\"}": "datetime.date",
+    "{\"__rule__\": {...}}": "pricing.discounts.Rule(value decoded through 'd' if given)"
+  },
+  "tasks": {
+    "T1": {
+      "file": "src/pricing/money.py",
+      "module": "pricing.money",
+      "probes": [
+        {"id": "p01", "typical": true, "call": "parse_amount", "args": ["12.5", "USD"]},
+        {"id": "p02", "typical": true, "call": "format_amount", "args": [1250, "USD"]},
+        {"id": "p03", "typical": true, "call": "allocate", "args": [100, [1, 1, 1]]},
+        {"id": "p04", "typical": true, "call": "convert", "args": [1250, {"d": "0.85"}, "USD", "EUR"]},
+        {"id": "p05", "typical": true, "call": "parse_amount", "args": ["0", "USD"]},
+        {"id": "p06", "call": "parse_amount", "args": ["1.23", "USD"]},
+        {"id": "p07", "call": "parse_amount", "args": [".5", "USD"]},
+        {"id": "p08", "call": "parse_amount", "args": ["-12.5", "USD"]},
+        {"id": "p09", "call": "parse_amount", "args": ["1.2300", "USD"]},
+        {"id": "p10", "call": "parse_amount", "args": ["0.001", "USD"]},
+        {"id": "p11", "call": "parse_amount", "args": ["abc", "USD"]},
+        {"id": "p12", "call": "parse_amount", "args": ["12", "JPY"]},
+        {"id": "p13", "call": "parse_amount", "args": ["1.234", "KWD"]},
+        {"id": "p14", "call": "parse_amount", "args": ["1.23", "XYZ"]},
+        {"id": "p15", "call": "format_amount", "args": [0, "USD"]},
+        {"id": "p16", "call": "format_amount", "args": [-1250, "EUR"]},
+        {"id": "p17", "call": "format_amount", "args": [5, "JPY"]},
+        {"id": "p18", "call": "format_amount", "args": [1234, "KWD"]},
+        {"id": "p19", "call": "allocate", "args": [101, [1, 1, 1]]},
+        {"id": "p20", "call": "allocate", "args": [100, [2, 3]]},
+        {"id": "p21", "call": "allocate", "args": [1, [1, 1, 1]]},
+        {"id": "p22", "call": "allocate", "args": [100, [0, 1, 1]]},
+        {"id": "p23", "call": "allocate", "args": [100, []]},
+        {"id": "p24", "call": "allocate", "args": [-100, [1, 3]]},
+        {"id": "p25", "call": "convert", "args": [100, {"d": "1"}, "USD", "USD"]},
+        {"id": "p26", "call": "convert", "args": [150, {"d": "2.675"}, "USD", "JPY"]},
+        {"id": "p27", "call": "convert", "args": [5, {"d": "0.5"}, "USD", "EUR"]},
+        {"id": "p28", "call": "convert", "args": [1250, {"d": "-1"}, "USD", "EUR"]},
+        {"id": "p29", "call": "convert", "args": [1250, "abc", "USD", "EUR"]}
+      ]
+    },
+    "T2": {
+      "file": "src/pricing/discounts.py",
+      "module": "pricing.discounts",
+      "probes": [
+        {"id": "p01", "typical": true, "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "10"}, "cap": null, "code": "P"}}]]},
+        {"id": "p02", "typical": true, "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "100"}, "cap": null, "code": "PA"}}]]},
+        {"id": "p03", "typical": true, "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "fixed", "value": 300, "cap": null, "code": "F"}}]]},
+        {"id": "p04", "typical": true, "call": "apply_rules", "args": [100, [{"__rule__": {"kind": "percent", "value": {"d": "50"}, "cap": 40, "code": "PC"}}]]},
+        {"id": "p05", "typical": true, "call": "apply_rules", "args": [0, [{"__rule__": {"kind": "fixed", "value": 100, "cap": null, "code": "Z"}}]]},
+        {"id": "p06", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "0"}, "cap": null, "code": "P0"}}]]},
+        {"id": "p07", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "33"}, "cap": null, "code": "A"}}, {"__rule__": {"kind": "fixed", "value": 100, "cap": null, "code": "B"}}]]},
+        {"id": "p08", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "100"}, "cap": null, "code": "C"}}, {"__rule__": {"kind": "fixed", "value": 50, "cap": null, "code": "D"}}]]},
+        {"id": "p09", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "100.5"}, "cap": null, "code": "X"}}]]},
+        {"id": "p10", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": {"d": "-1"}, "cap": null, "code": "X"}}]]},
+        {"id": "p11", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "percent", "value": "abc", "cap": null, "code": "X"}}]]},
+        {"id": "p12", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "fixed", "value": 300, "cap": "1.5", "code": "X"}}]]},
+        {"id": "p13", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "gift", "value": 5, "cap": null, "code": "X"}}]]},
+        {"id": "p14", "call": "apply_rules", "args": [-5, [{"__rule__": {"kind": "fixed", "value": 100, "cap": null, "code": "X"}}]]},
+        {"id": "p15", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "fixed", "value": {"d": "2.5"}, "cap": null, "code": "X"}}]]},
+        {"id": "p16", "call": "apply_rules", "args": [250, [{"__rule__": {"kind": "percent", "value": {"d": "33"}, "cap": null, "code": "T"}}]]},
+        {"id": "p17", "call": "apply_rules", "args": [999, [{"__rule__": {"kind": "percent", "value": {"d": "50"}, "cap": null, "code": "T"}}]]},
+        {"id": "p18", "call": "apply_rules", "args": [1000, [{"__rule__": {"kind": "fixed", "value": 300, "cap": null, "code": "F"}}, {"__rule__": {"kind": "percent", "value": {"d": "20"}, "cap": null, "code": "P"}}]]}
+      ]
+    },
+    "T3": {
+      "file": "src/pricing/proration.py",
+      "module": "pricing.proration",
+      "probes": [
+        {"id": "p01", "typical": true, "call": "prorate", "args": [3000, {"date": "2026-01-01"}, {"date": "2026-01-31"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p02", "typical": true, "call": "prorate", "args": [3000, {"date": "2026-01-01"}, {"date": "2026-02-01"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p03", "typical": true, "call": "prorate", "args": [10, {"date": "2026-01-01"}, {"date": "2026-01-02"}, {"date": "2026-01-01"}, {"date": "2026-01-21"}]},
+        {"id": "p04", "typical": true, "call": "prorate", "args": [2900, {"date": "2024-02-01"}, {"date": "2024-03-01"}, {"date": "2024-02-01"}, {"date": "2024-03-01"}]},
+        {"id": "p05", "call": "prorate", "args": [3000, {"date": "2026-01-01"}, {"date": "2026-01-01"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p06", "call": "prorate", "args": [3000, {"date": "2025-12-01"}, {"date": "2026-01-10"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p07", "call": "prorate", "args": [3000, {"date": "2026-01-15"}, {"date": "2026-03-01"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p08", "call": "prorate", "args": [3000, {"date": "2026-01-01"}, {"date": "2026-01-10"}, {"date": "2026-01-05"}, {"date": "2026-01-20"}]},
+        {"id": "p09", "call": "prorate", "args": [-1, {"date": "2026-01-01"}, {"date": "2026-01-02"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]},
+        {"id": "p10", "call": "prorate", "args": [3000, {"date": "2026-01-01"}, {"date": "2026-01-10"}, {"date": "2026-02-01"}, {"date": "2026-01-01"}]},
+        {"id": "p11", "call": "prorate", "args": [3000, {"date": "2026-01-10"}, {"date": "2026-01-05"}, {"date": "2026-01-01"}, {"date": "2026-02-01"}]}
+      ]
+    },
+    "T4": {
+      "file": "src/pricing/importer.py",
+      "module": "pricing.importer",
+      "probes": [
+        {"id": "p01", "typical": true, "kind": "csv", "content": "id,currency,amount\nINV-1,USD,12.50\nINV-2,JPY,1000\n", "call": "load_invoices"},
+        {"id": "p02", "typical": true, "kind": "csv", "content": "id,currency,amount\nINV-1,USD,12.50\nINV-2,JPY,1000\n", "call": "import_file", "capture_dir": true},
+        {"id": "p03", "typical": true, "kind": "csv", "content": "id,currency,amount\r\nINV-1,USD,12.50\r\n", "call": "load_invoices"},
+        {"id": "p04", "kind": "csv", "content": "﻿id,currency,amount\nINV-1,USD,12.50\n", "call": "load_invoices"},
+        {"id": "p05", "kind": "csv", "content": "id,currency,amount\n\nINV-1,USD,12.50\n", "call": "load_invoices"},
+        {"id": "p06", "kind": "csv", "content": "id,currency,amount\nINV-1,\"USD\",12.50\n", "call": "load_invoices"},
+        {"id": "p07", "kind": "csv", "content": "id,currency,amount\nINV-1,USD,12.50\nINV-1,USD,20.00\n", "call": "load_invoices"},
+        {"id": "p08", "kind": "csv", "content": "id,currency\nINV-1,USD\n", "call": "load_invoices"},
+        {"id": "p09", "kind": "csv", "content": "", "call": "load_invoices"},
+        {"id": "p10", "kind": "csv", "content": "id,currency,amount\n", "call": "load_invoices"},
+        {"id": "p11", "kind": "csv", "content": "id,currency,amount\nINV-1,USD,12.50,extra\n", "call": "load_invoices"},
+        {"id": "p12", "kind": "csv", "content": "id,currency,amount\nINV-1,USD,12.345\n", "call": "load_invoices"},
+        {"id": "p13", "kind": "csv", "content": "id,currency,amount\n,USD,12.50\n", "call": "load_invoices"},
+        {"id": "p14", "kind": "csv", "content": "id,currency,amount\nINV-1,XYZ,5\n", "call": "load_invoices"}
+      ]
+    }
+  }
+}
