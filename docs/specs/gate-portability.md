@@ -17,6 +17,7 @@ scope:
   - planctl/planctl.py
   - planctl/tests/test_planctl.py
   - planctl/tests/test_accept_isolation.py
+  - planctl/tests/test_accept_tail.py
   - .github/workflows/ci.yml
   - tests/test_selfcheck.py
 accept:
@@ -40,6 +41,9 @@ accept:
     expect: rc0
   - id: A7
     cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a7 planctl/tests/test_accept_isolation.py
+    expect: rc0
+  - id: A8
+    cmd: uv run --no-sync pytest -q --basetemp=.pytest-tmp-spec-101-a8 planctl/tests/test_accept_tail.py
     expect: rc0
 ```
 
@@ -90,6 +94,25 @@ CI 的 `govern` 作业改为 `fetch-depth: 0`：`verify` 里的 `tools/check_arc
 A7 用替身钉住「两次调用拿到不同路径」「不传参数时不注入」「已有的 `PYTEST_ADDOPTS` 不被
 覆盖」三点；真正的判据是并发——修复前四条 accept 同时跑必然互删，修复后四条同时通过，
 但这个检查要起四个真 pytest 进程，留在手工侧。
+
+2026-11-18：失败验收从今天起自带输出尾部。动机不是假设——两天里两次 `review` 呈现同一
+签名（一波验收 setup 级成片 error、数十 errors in seconds、立刻重跑全绿），而证据包只存
+状态和一行摘要，`describe_run` 只留最后一行，第一次红现场的错误文本在任何人想看之前就丢了。
+不可归因的失败不是证据，是传闻。现在 `_run_one` 在失败时截取 `output_tail`（最后 60 行、
+8000 字符封顶、截断必标注），`evidence_document` 把它写进条目的 `tails`，REVIEW 第 2.1 段
+渲染全文；绿跑不写任何额外字段，快照体量与输出长度解耦（E18 预算因此不受输出量影响）。
+A8 钉六点：尾部保尾舍头、字符封顶、短输出不加标记、失败才捕获、快照只对失败条目写
+`tails`、REVIEW 渲染尾部。
+
+尾部功能当天就完成了自己的使命：重跑评审时 SPEC-102/A2 与 SPEC-604/A2 先后失败，REVIEW
+2.1 段给出了完整现场——宿主的批量删除守卫（safe-delete shim）在 pytest 清理 basetemp 时
+走回收站，Windows IFileOperation 报 "Some operations were aborted"，守卫 fail-closed 抛
+OSError，整条验收 setup 级成片 error。这就是 11-17 与 11-18 两次"不可归因的红"的根因：
+上一轮留下的 basetemp 由 pytest 在 session 开始时并发清理，十几个 trash 操作同时进行被
+Windows 中止。修复分两层：`collect_evidence` 在启动任何命令**前**顺序预清理所有显式
+`--basetemp`（每个删除单独进行，守卫不再看到并发）；`run_accept` 的 finally 也清理命令
+自名的 basetemp，残留不再跨轮积累。所有清理经 `_rmtree_quietly`——守卫抛错只当警告，
+清理失败无害，评审崩溃有害。
 
 ## SPEC-102 变更入口只读前后不一致的部分
 

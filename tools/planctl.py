@@ -1652,6 +1652,29 @@ class AcceptRun:
     note: str = ""
     collected: list[str] = field(default_factory=list)
     witnesses: dict[str, str] = field(default_factory=dict)
+    # Output tail, captured only when the run failed. describe_run keeps one
+    # line and the evidence snapshot keeps none, so a flaky accept failure is
+    # undiagnosable after the fact: the text that named the actual error is
+    # gone by the time anyone looks. A failed run therefore carries its own
+    # last lines into evidence and the REVIEW table.
+    tail: str = ""
+
+def output_tail(output: str, max_lines: int = 60, max_chars: int = 8000) -> str:
+    """Last `max_lines` non-empty-stripped lines of `output`, capped by chars.
+
+    Truncation is marked so a reader can tell a complete tail from a clipped
+    one; an unmarked long tail would invite reading the cap as the whole story.
+    """
+    lines = [line for line in output.strip().splitlines() if line.strip()]
+    picked = lines[-max_lines:]
+    dropped = len(lines) - len(picked)
+    text = "\n".join(picked)
+    if len(text) > max_chars:
+        text = text[-max_chars:]
+        dropped += 1  # char cap clipped the head of the picked block
+    if dropped:
+        text = f"[output truncated, last {len(picked)} line(s)]\n{text}"
+    return text
 
 @dataclass
 class ItemEvidence:
@@ -1817,6 +1840,34 @@ def _accept_argv(cmd: str) -> tuple[list[str] | None, str]:
     return argv, ""
 
 
+def _explicit_basetemp(cmd: str) -> str:
+    """The `--basetemp=X` a command names for itself, if any.
+
+    Unlike the private stamp below, this path survives the run (pytest leaves
+    it behind by design), so the *next* run starts by wiping it.
+    """
+    for token in cmd.split():
+        if token.startswith("--basetemp="):
+            return token[len("--basetemp="):].strip("'\"")
+    return ""
+
+def _rmtree_quietly(target: Path, retries: int = 2) -> None:
+    """Remove a directory, treating every failure as a warning, not a crash.
+
+    The host's bulk-delete guard can raise out of `shutil.rmtree` even when
+    `ignore_errors=True` (it replaces the function, not the error report), and
+    a cleanup failure in a finally block would crash the whole review. A left
+    directory is harmless; a dead review is not.
+    """
+    for _ in range(max(1, retries)):
+        try:
+            shutil.rmtree(target, ignore_errors=True)
+        except OSError:
+            pass
+        if not target.exists():
+            return
+        time.sleep(0.1)
+
 def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
                runner: str = ACCEPT_RUNNER_DEFAULT) -> tuple[int, float, bool, str]:
     """Run one acceptance command in the project root. Returns (rc, seconds, timed_out, output).
@@ -1834,6 +1885,16 @@ def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
         if argv is None:
             return 126, time.monotonic() - started, False, f"[planctl] accept runner blocked: {blocked}"
     basetemp = f".pytest-tmp-planctl-{os.getpid()}-{time.monotonic_ns()}"
+    # Pre-clean the path the command names for itself, BEFORE launching it.
+    # pytest wipes basetemp on entry, and that wipe goes through the host's
+    # delete guard: when a dozen accepts wipe their leftovers concurrently the
+    # guard's trash operation is aborted by Windows ("Some operations were
+    # aborted") and fails closed, so every test in that command errors at
+    # setup. Doing the wipe here, sequentially in the caller's thread, keeps
+    # pytest's own wipe a no-op -- nothing left to delete, nothing to abort.
+    explicit = _explicit_basetemp(cmd)
+    if explicit and not _same_path(explicit, basetemp):
+        _rmtree_quietly(root / explicit)
     try:
         proc = subprocess.run(
             cmd if runner == "shell" else argv,
@@ -1850,14 +1911,13 @@ def run_accept(root: Path, cmd: str, timeout: float = ACCEPT_TIMEOUT,
         return 127, time.monotonic() - started, False, f"[planctl] could not start the command: {exc}"
     finally:
         # pytest leaves its basetemp tree behind, and this directory belongs to
-        # exactly one command. ignore_errors because a released handle on
-        # Windows can still be closing -- a leftover directory is harmless, a
-        # crash in a cleanup path is not.
-        target = root / basetemp
-        shutil.rmtree(target, ignore_errors=True)
-        if target.exists():
-            time.sleep(0.1)
-            shutil.rmtree(target, ignore_errors=True)
+        # exactly one command. The command's own --basetemp is cleaned too, so
+        # the next run's session-start wipe has nothing to do. ignore_errors
+        # because a released handle on Windows can still be closing -- a
+        # leftover directory is harmless, a crash in a cleanup path is not.
+        _rmtree_quietly(root / basetemp)
+        if explicit and not _same_path(explicit, basetemp):
+            _rmtree_quietly(root / explicit)
 
 def accept_ok(run: AcceptRun) -> bool:
     if not run.ran or run.timed_out:
@@ -2009,6 +2069,8 @@ def _run_one(root: Path, item: SpecItem, entry: dict, timeout: float,
     run.ran = True
     run.budget = timeout
     run.rc, run.seconds, run.timed_out, run.output = run_accept(root, cmd, timeout, runner)
+    if not accept_ok(run):
+        run.tail = output_tail(run.output)
     run.touched, run.hit, run.collected = _scope_hit(root, item, cmd, timeout, runner)
     if run.collected:
         # The assertion is the test file, not the scope. Freeze the former.
@@ -2050,6 +2112,14 @@ def collect_evidence(root: Path, items: list[SpecItem], timeout: float = ACCEPT_
             tasks.append((index, accept_entry))
 
     if tasks:
+        # Sequentially remove what the last run left behind at every named
+        # basetemp, before any command starts. Concurrent wipes of leftovers
+        # are what trips the host delete guard; here each removal runs alone,
+        # and pytest's own entry wipe then has nothing to delete.
+        for _, entry in tasks:
+            name = _explicit_basetemp(str(entry.get("cmd", "") or "").strip())
+            if name:
+                _rmtree_quietly(root / name)
         workers = max(1, min(jobs, len(tasks)))
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [(index, pool.submit(_run_one, root, evidence[index].item, entry, timeout, runner))
@@ -2447,11 +2517,18 @@ def evidence_document(root: Path, bundle: EvidenceBundle, report: Report,
     for entry in bundle.evidence:
         if entry.item.status != "active":
             continue
-        items[entry.item.id] = {
+        record: dict[str, object] = {
             "state": entry.state,
             "frozen_state": entry.frozen_state,
             "reason": entry.reason,
         }
+        tails = [{"accept": run.accept, "tail": run.tail}
+                 for run in entry.runs if not accept_ok(run) and run.tail]
+        if tails:
+            # Only failures carry text, so a green review writes nothing extra
+            # and the snapshot's size stays independent of output volume.
+            record["tails"] = tails
+        items[entry.item.id] = record
 
     errors = [finding.as_dict() for finding in report.findings if finding.level == ERR]
     reasons: list[str] = []
@@ -3699,6 +3776,16 @@ def render_review(root: Path, bundle: EvidenceBundle, changes: list[dict[str, st
                 lines.append(f"| {entry.item.id} | {run.accept} | {rc} | {run.seconds:.1f}s | {hit} | {mark} |")
     else:
         lines.append("未执行任何 accept（条目无 accept、owner 非 human，或本次未执行）。")
+
+    tails = [(entry.item.id, run) for entry in bundle.evidence
+             for run in entry.runs if not accept_ok(run) and run.tail]
+    if tails:
+        lines += ["", "### 2.1 失败 accept 的输出尾部", ""]
+        lines.append("失败只留一行摘要是不可归因的：瞬时、setup 级、成片 error 的现场"
+                     "需要完整结尾才能定位。尾部只保留最后若干行并标注截断。")
+        for item_id, run in tails:
+            rc = "timeout" if run.timed_out else ("-" if run.rc is None else str(run.rc))
+            lines += ["", f"**{item_id}/{run.accept}**（rc={rc}）", "", "```", run.tail, "```"]
 
     lines += ["", "## 3 未验证（E13）", ""]
     unverified = [entry for entry in bundle.evidence
