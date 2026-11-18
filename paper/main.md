@@ -29,7 +29,13 @@ different provenance judged the same twenty-four artifacts blind, coverage separ
 almost completely — the two suites that assert only shape killed 0.00 and 0.09 of 32 mutants and
 passed twelve and ten of the twelve injected defects, while suites killing 0.91–0.94 misjudged three
 artifacts of twenty-four — whereas removing authorship independence, manipulated directly, cost two
-judgments in twenty-four.
+judgments in twenty-four. A fourth study then took the experimenter out of the loop: a deterministic
+random mutator over the same artifacts produced a defect pool nobody curated (42 behavioural and 26
+crash-class artifacts, 480 judgments), and the cliff extrapolated — high-coverage suites 0.07 false
+greens on behavioural defects against 1.00 for the shape-only suites — but the zero did not: defects
+outside the specification's pinned examples lift the high-coverage side from 0.00–0.08 to 0.07–0.14,
+so the altitude of the cliff is a property of how far the specification pins behaviour down, not of
+the instrument alone.
 The trade-off is real but asymmetric: coverage is the precondition, independence a refinement. A
 usable gate must still choose invariants that are both mechanically decidable and causally tied to
 downstream harm, and must measure *progress*, not merely the absence of new debt.
@@ -437,13 +443,43 @@ suite, the in-tree suite, the smoke suite and all twelve artifacts were written 
 so we cannot separate "independence is not load-bearing at this scale" from "a shared prior
 cancelled the isolation the design was built on".
 
+**Off-list defects: the cliff extrapolates; the zero does not.** Every negative in the study above
+was chosen by an experimenter who had read the specification, so "high coverage and zero false
+greens" could be a property of the syllabus rather than of the instrument. The fourth study
+(`experiment8/PROTOCOL8.md`, 480 judgments in `experiment8/results/REPORT8.md`) removed the
+experimenter: a deterministic random mutator with a frozen operator table enumerates every
+single-point mutation of each golden artifact's own source, and a differential probe battery —
+written from the specification and belonging to none of the six suites, so that no suite's rate is
+defined by the filter — classifies each surviving mutant as behavioural (some observable outcome
+changes) or crash-class (dies on import or a typical call). The quotas fill to pool exhaustion:
+42 behavioural and 26 crash-class artifacts, each judged blind by the same six suites. All four
+pre-registered criteria hold. The cliff extrapolates: on behavioural defects the high-coverage
+suites miss 11 of 168 (0.07, CI 0.01–0.14) while S5 and S6 miss 84 of 84 (1.00); no layer
+inverts the ranking (H2); the smoke suite kills nothing behavioural and 0.23 of crashes (H3),
+confirming that its experiment-seven kills were indeed all cheap; and the sharpness costs almost
+nothing in false alarms (0.06, H4). But the zero that anchored the earlier reading does not
+extrapolate. Off-list defects lift the high-coverage side from 0.00–0.08 to 0.07–0.14, and the
+lift is not uniform: on one task a handful of mutants in corners the specification never pinned —
+precision edges the mutator found and the implementer never wrote tests for — fooled *every*
+behavioural suite. The registered verdict for the extrapolation hypothesis actually moved with
+that handful: at one pool composition it reads 0.14 (criterion fails at the 0.10 line), at another
+0.07 (it passes), and the confidence interval straddles the line for a reason. We record the move
+in `experiment8/DEVIATIONS8.md` rather than picking the favourable draw. The reading we keep is
+therefore: the *shape* of the cliff is robust — instruments that cannot see behaviour are still
+worthless, authorship still moves little — but the *altitude* of the high-coverage floor is a
+property of how far the specification pins behaviour down. A specification that leaves corners
+unpinned is the thing that manufactures false greens, whatever the suite.
+
 **Why we still pay for it.** The oracle problem is not a statistical claim that survives or fails
 with n; it is a statement about who can be wrong together with whom. A self-authored suite that
 agrees with an independent one on 22 of 24 artifacts is, in production, indistinguishable from an
 independent one — and the case where it disagrees is exactly the case the gate exists for. Our
 negative population is also friendlier than production: the 32 mutants were written from the same
-specification the suites read, so a spec-derived suite is graded on spec-expressible faults. We
-read the two-judgment gap as a lower bound on the value of independence, not as its measured value.
+specification the suites read, so a spec-derived suite is graded on spec-expressible faults. The
+random-mutator study removes the curation but not the source — its 68 mutants are still
+mutations of code an implementer wrote to that specification, and real bugs include timing,
+environment and requirement misunderstandings that no single-point mutation reaches. We read the
+two-judgment gap as a lower bound on the value of independence, not as its measured value.
 
 **The design point is therefore not "more checks" but "invariants that are both decidable and
 causally linked to harm" — now for a different reason.** The ranking no longer rests on
@@ -480,13 +516,20 @@ rather than *negative*. Every claim in §6.1 is scoped to "a frontier model, 3�
 **Sample size and model coverage.** 18 trajectories at 3 repetitions per condition, one model
 version, one runtime, Python only. No significance testing is performed and none should be
 inferred from the tables; the quantities we report are exhaustive counts over the recorded runs,
-not estimates of a population. The assertion study behind §7 adds 144 judgments, but they are not
-144 independent observations: six suites judged the same twenty-four artifacts, and the twelve
-negatives are injections rather than natural failures — all twelve real artifacts passed their
-hidden acceptance, so the study measures a suite's detection of specification-expressible faults,
-not the false-green rate a deployment would see. The fourth cell of the 2×2 was added after the
-first pass showed it empty, which is a design change made with the results in hand; the prompt that
-defines that suite was frozen before it produced anything, but the decision to add it was not.
+not estimates of a population. The assertion studies behind §7 add 144 and 480 judgments, but
+they are not independent observations: six suites judged the same artifacts, and the negatives
+are injections rather than natural failures — all twelve real artifacts passed their hidden
+acceptance, so the studies measure a suite's detection of specification-expressible faults, not
+the false-green rate a deployment would see. The fourth cell of the 2×2 was added after the
+first pass showed it empty, which is a design change made with the results in hand; the prompt
+that defines that suite was frozen before it produced anything, but the decision to add it was
+not. The random-mutator study relaxes one part of this — the negatives are no longer picked one
+by one — but not the rest: the operator table was still chosen by a person, so "off-list" means
+"not individually curated", never "outside human priors"; the differential probe that classifies
+mutants errs toward discarding subtle defects, which biases the high-coverage side conservatively
+(i.e. against our conclusion); and the extrapolation verdict moved with the pool's composition
+(0.14 → 0.07 across two seeding schemes, recorded as D6 in `experiment8/DEVIATIONS8.md`), so the
+0.07 headline should be read with its interval straddling the registered line.
 
 **Counterfactual replay.** S2 evaluates the gate's decision function on recorded final states. It
 does not observe what an agent would have done had it been blocked at turn 3, and it inherits any
@@ -538,8 +581,12 @@ tests to a structural checker with no model and no prompt — judged the same tw
 blind, what separated a trustworthy "passed" from a hollow one was coverage, not authorship: the
 two suites that assert only shape killed 0.00 and 0.09 of 32 mutants and passed twelve and ten of
 the twelve injected defects, while removing authorship independence from a high-coverage suite
-moved two judgments in twenty-four. A gate that reads "the tests pass" should first ask what those
-tests can see.
+moved two judgments in twenty-four. A random-mutator study (480 judgments) confirmed the shape
+off-list and sharpened the sentence: high-coverage suites miss 0.07 of behavioural defects a
+mutator finds outside the specification's pinned examples — not zero — and the corners it does
+miss are the ones the specification never pinned. A gate that reads "the tests pass" should first
+ask what those tests can see; and whoever writes the specification should ask which corners they
+left unpinned, because that is where false greens are manufactured.
 
 ---
 
@@ -572,6 +619,8 @@ Rule detector: 1/8. Agent's own gate: 5/8. Uncaught: 2/8, both non-executable te
 | `experiment7/run7.py`, `judge7.py` | 12 Bv runs and 144 blind judgments over 24 artifacts → `results/REPORT7.md` |
 | `experiment7/make_s6.py` | regenerates the smoke suite from the prompt, per task |
 | `experiment7/mutants.json` | 32 specification-derived mutants (4 tasks × 8) used to measure coverage |
+| `experiment8/make_mutants8.py`, `probe_runner.py` | deterministic random mutator (frozen operator table, seed 20261118) and the differential probe battery → `mutants8.json`, 42 behavioural + 26 crash-class artifacts |
+| `experiment8/judge8.py`, `collect8.py` | 480 blind judgments over 80 artifacts → `results/REPORT8.md` |
 | `migration/real-migration.py` | replayable migration of the 233-file repository |
 | `.planctl-hook/baseline.json` | 49 pre-existing findings in the workspace |
 

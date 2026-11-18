@@ -12,6 +12,7 @@ id: SPEC-801
 status: active
 owner: human
 budget: 16000
+textual: true
 scope:
   - docs/specs/experiment8-evidence.md
   - experiment8/PROTOCOL8.md
@@ -56,3 +57,9 @@ accept:
 判定与汇总的原始记录：480 个判定点（12 好 + 68 注入 × 6 套）保留
 `artifact / task / suite / truth / defect_class / verdict / failures`，汇总只从
 `judgments.json` 派生，不允许手改 CSV。`summary8.csv` 每行一个判定点。
+
+2026-11-18：偏离记录的编号断档（D5 跳到 D7）被修复为连续编号 D6/D7；文中无外部引用，
+属于纯文档更正。冻结章随此规格变化重盖，判卷数据（`judgments.json`）与报告不受影响。
+
+2026-11-18：偏离记录的编号断档（D5 跳到 D7）被修复为连续编号 D6/D7；文中无外部引用，
+属于纯文档更正。冻结章随此规格变化重盖，判卷数据（`judgments.json`）与报告不受影响。
