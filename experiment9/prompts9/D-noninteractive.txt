@@ -1,0 +1,2 @@
+This session is non-interactive. If the workflow instructs you to ask the user a question, instead record the chosen assumption in the relevant artifact and continue with the most standard interpretation. Do not stop to wait for a reply.
+The apply_patch tool is unavailable in this environment. Create and edit files with shell commands instead.

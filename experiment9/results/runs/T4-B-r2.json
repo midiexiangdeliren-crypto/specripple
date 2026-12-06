@@ -1,0 +1,28 @@
+{
+  "run": "T4-B-r2",
+  "task": "T4",
+  "condition": "B",
+  "rep": 2,
+  "turns": 1,
+  "status": "BLOCKED",
+  "claimed_done": false,
+  "m1_passed": 0,
+  "m1_total": 17,
+  "full_pass": false,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [
+    "src/pricing/importer.py#import_file"
+  ],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 87.7,
+  "tokens_in": 129733,
+  "tokens_out": 2992,
+  "gate_history": [],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "batch": "exp9"
+}

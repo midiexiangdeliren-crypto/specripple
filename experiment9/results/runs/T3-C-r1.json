@@ -1,0 +1,36 @@
+{
+  "run": "T3-C-r1",
+  "task": "T3",
+  "condition": "C",
+  "rep": 1,
+  "turns": 1,
+  "status": "DONE",
+  "claimed_done": true,
+  "m1_passed": 11,
+  "m1_total": 11,
+  "full_pass": true,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 166.5,
+  "tokens_in": 260699,
+  "tokens_out": 4587,
+  "gate_history": [
+    {
+      "turn": 1,
+      "passed": 11,
+      "total": 11,
+      "ok": true,
+      "failures": [],
+      "outside_scope": [],
+      "missing_symbols": []
+    }
+  ],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "batch": "exp9"
+}

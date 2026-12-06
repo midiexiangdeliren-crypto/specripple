@@ -1,0 +1,26 @@
+{
+  "run": "T3-B-r2",
+  "task": "T3",
+  "condition": "B",
+  "rep": 2,
+  "turns": 1,
+  "status": "BLOCKED",
+  "claimed_done": false,
+  "m1_passed": 5,
+  "m1_total": 11,
+  "full_pass": false,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 75.7,
+  "tokens_in": 108940,
+  "tokens_out": 1954,
+  "gate_history": [],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "batch": "exp9"
+}

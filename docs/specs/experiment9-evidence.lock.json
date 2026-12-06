@@ -1,0 +1,69 @@
+{
+  "doc": "docs/specs/experiment9-evidence.md",
+  "frozen_at": "2026-12-02T20:24:47",
+  "items": {
+    "SPEC-901": {
+      "accept": [
+        {
+          "cmd": "python -m py_compile experiment9/run9.py experiment9/collect9.py experiment9/freeze9.py",
+          "expect": "rc0",
+          "id": "A1"
+        },
+        {
+          "cmd": "python experiment9/freeze9.py --check",
+          "expect": "rc0",
+          "id": "A2"
+        }
+      ],
+      "accept_digest": "sha256:50287f6bc0857323",
+      "body_digest": "sha256:b558151fccbd2ef8",
+      "owner": "human",
+      "scope": [
+        "docs/specs/experiment9-evidence.md",
+        "experiment9/PROTOCOL9.md",
+        "experiment9/DEVIATIONS9.md",
+        "experiment9/run9.py",
+        "experiment9/collect9.py",
+        "experiment9/freeze9.py",
+        "experiment9/freeze9.json",
+        "experiment9/prompts9/D-noninteractive.txt",
+        "experiment9/prompts9/D-specify.txt",
+        "experiment9/prompts9/D-plan.txt",
+        "experiment9/prompts9/D-tasks.txt",
+        "experiment9/prompts9/D-implement.txt",
+        "experiment9/results/order.json",
+        "experiment9/results/summary9.csv",
+        "experiment9/results/REPORT9.md",
+        "experiment9/results/runs/T1-B-r1.json",
+        "experiment9/results/runs/T1-B-r2.json",
+        "experiment9/results/runs/T1-C-r1.json",
+        "experiment9/results/runs/T1-C-r2.json",
+        "experiment9/results/runs/T1-D-r1.json",
+        "experiment9/results/runs/T1-D-r2.json",
+        "experiment9/results/runs/T2-B-r1.json",
+        "experiment9/results/runs/T2-B-r2.json",
+        "experiment9/results/runs/T2-C-r1.json",
+        "experiment9/results/runs/T2-C-r2.json",
+        "experiment9/results/runs/T2-D-r1.json",
+        "experiment9/results/runs/T2-D-r2.json",
+        "experiment9/results/runs/T3-B-r1.json",
+        "experiment9/results/runs/T3-B-r2.json",
+        "experiment9/results/runs/T3-C-r1.json",
+        "experiment9/results/runs/T3-C-r2.json",
+        "experiment9/results/runs/T3-D-r1.json",
+        "experiment9/results/runs/T3-D-r2.json",
+        "experiment9/results/runs/T4-B-r1.json",
+        "experiment9/results/runs/T4-B-r2.json",
+        "experiment9/results/runs/T4-C-r1.json",
+        "experiment9/results/runs/T4-C-r2.json",
+        "experiment9/results/runs/T4-D-r1.json",
+        "experiment9/results/runs/T4-D-r2.json"
+      ],
+      "signatures": {},
+      "status": "active"
+    }
+  },
+  "topic": "experiment9-evidence",
+  "version": 1,
+  "witnesses": {}
+}

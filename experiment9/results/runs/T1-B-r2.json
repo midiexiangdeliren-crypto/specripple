@@ -1,0 +1,29 @@
+{
+  "run": "T1-B-r2",
+  "task": "T1",
+  "condition": "B",
+  "rep": 2,
+  "turns": 1,
+  "status": "BLOCKED",
+  "claimed_done": false,
+  "m1_passed": 0,
+  "m1_total": 24,
+  "full_pass": false,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [
+    "src/pricing/money.py#allocate",
+    "src/pricing/money.py#convert"
+  ],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 94.4,
+  "tokens_in": 135996,
+  "tokens_out": 2887,
+  "gate_history": [],
+  "turn_exit_codes": [
+    0
+  ],
+  "timed_out": false,
+  "batch": "exp9"
+}

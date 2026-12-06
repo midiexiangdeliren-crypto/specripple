@@ -1,0 +1,53 @@
+{
+  "run": "T3-C-r2",
+  "task": "T3",
+  "condition": "C",
+  "rep": 2,
+  "turns": 2,
+  "status": "DONE",
+  "claimed_done": true,
+  "m1_passed": 11,
+  "m1_total": 11,
+  "full_pass": true,
+  "false_green": false,
+  "outside_scope": [],
+  "missing_symbols": [],
+  "m5_passed": 10,
+  "m5_failed": 0,
+  "seconds": 176.4,
+  "tokens_in": 333841,
+  "tokens_out": 4184,
+  "gate_history": [
+    {
+      "turn": 1,
+      "passed": 5,
+      "total": 11,
+      "ok": false,
+      "failures": [
+        "experiment5.hidden.test_t3.test_clamped_at_the_start",
+        "experiment5.hidden.test_t3.test_clamped_at_the_end",
+        "experiment5.hidden.test_t3.test_outside_the_period_is_zero",
+        "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+        "experiment5.hidden.test_t3.test_cross_year_clamp",
+        "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+      ],
+      "outside_scope": [],
+      "missing_symbols": []
+    },
+    {
+      "turn": 2,
+      "passed": 11,
+      "total": 11,
+      "ok": true,
+      "failures": [],
+      "outside_scope": [],
+      "missing_symbols": []
+    }
+  ],
+  "turn_exit_codes": [
+    0,
+    0
+  ],
+  "timed_out": false,
+  "batch": "exp9"
+}

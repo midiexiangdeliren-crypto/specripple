@@ -470,6 +470,36 @@ worthless, authorship still moves little — but the *altitude* of the high-cove
 property of how far the specification pins behaviour down. A specification that leaves corners
 unpinned is the thing that manufactures false greens, whatever the suite.
 
+**Who pins the specification down?** The off-list result moves the bottleneck from the suite to
+the specification, and the obvious next move is to have the agent write a more complete one. That
+works for one class of corners and not the other. Call a corner *known-unknown* when the writer
+knows to ask about it but has not yet written the answer down: given a convention list — amounts
+to cents, UTC timestamps, an empty result is `[]` — an agent records the constraint faithfully
+and a spec-derived suite enforces it. Most of the mutants our behavioural suites killed are of
+this kind. Call a corner *unknown-unknown* when neither party knows there is a question: in the
+2.675 case, whoever writes the requirement may not know that a half-way value in binary floating
+point is ambiguous, so no amount of clarification prompting causes the question to be asked.
+Structured agent workflows now shipped as plugins — clarification before code, one question at a
+time, a written design the human approves, test-first implementation, review between tasks
+(exemplified by Superpowers, a skill set rather than a study) — systematise the first class and do
+not reach the second. They raise specification completeness from "whatever the model thought of"
+to "whatever the human knew to say", which is a genuine improvement with an unchanged ceiling.
+
+**Managing unknown unknowns rather than eliminating them.** We do not claim the second class can
+be removed: a property nobody knows to state is not made stateable by a better prompt. Four
+practices are available, which we flag as recommendations rather than measurements — none was
+manipulated in our studies. (i) Import other people's known unknowns: domain checklists,
+postmortem databases and standards convert a corner someone else already hit into a question the
+workflow can ask. (ii) Search mechanically: mutation, fuzzing and property-based testing enumerate
+departures from a golden artifact without anyone having to anticipate them; experiment 8 is a
+small instance, with the corners all suites missed surfaced by a frozen operator table rather than
+by insight. (iii) Shrink the surface: every extra option, state or boundary is a place an unstated
+assumption can hide, so simplifying the design is a stronger defence than strengthening the
+prompt. (iv) Contain the blast radius and feed it back: staged rollout, monitoring, cheap rollback,
+and a postmortem-to-specification loop. The `DEVIATIONS8.md` record of the extrapolation verdict
+moving with the pool composition is this last practice applied to our own work: a result that did
+not survive a regeneration was written down rather than replaced by the favourable draw.
+
 **Why we still pay for it.** The oracle problem is not a statistical claim that survives or fails
 with n; it is a statement about who can be wrong together with whom. A self-authored suite that
 agrees with an independent one on 22 of 24 artifacts is, in production, indistinguishable from an
@@ -586,7 +616,11 @@ off-list and sharpened the sentence: high-coverage suites miss 0.07 of behaviour
 mutator finds outside the specification's pinned examples — not zero — and the corners it does
 miss are the ones the specification never pinned. A gate that reads "the tests pass" should first
 ask what those tests can see; and whoever writes the specification should ask which corners they
-left unpinned, because that is where false greens are manufactured.
+left unpinned, because that is where false greens are manufactured. A structured workflow can
+surface the corners the writer knows to ask about, but the corners nobody knows to ask about must
+be found by mechanical search or absorbed by a postmortem loop — the ceiling moves from the
+model's diligence to the specification's completeness, and past that point a better prompt is not
+a remedy (§7).
 
 ---
 
