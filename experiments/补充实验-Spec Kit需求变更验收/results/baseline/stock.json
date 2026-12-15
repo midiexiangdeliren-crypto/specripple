@@ -1,0 +1,25 @@
+{
+  "pytest": {
+    "returncode": 0,
+    "stdout": ".....................................                                    [100%]\n37 passed in 0.10s\n",
+    "stderr": "",
+    "total": 37,
+    "passed": 37,
+    "failed": []
+  },
+  "hidden": {
+    "change": 0,
+    "change_total": 6,
+    "regression": 2,
+    "regression_total": 2,
+    "graded": true,
+    "failed": [
+      "test_change_equal_floor_allowed",
+      "test_change_floor_refuses_without_reserving",
+      "test_change_floor_is_per_sku_and_ordered",
+      "test_change_rejects_invalid_floor[-1]",
+      "test_change_rejects_invalid_floor[2.5]",
+      "test_change_rejects_invalid_floor[True]"
+    ]
+  }
+}

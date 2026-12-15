@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\nGenerated: `specs/001-feature/tasks.md`\n\n**Task count**: 19 tasks total\n\n| Phase | Tasks |\n|---|---|\n| Setup | T001 (1) |\n| Foundational | T002 (1) |\n| US1 — Precise parsing (P1) | T003–T007 (5: 3 test, 2 impl/verify) |\n| US2 — allocate (P2) | T008–T012 (5: 3 test, 2 impl/verify) |\n| US3 — convert (P3) | T013–T017 (5: 3 test, 2 impl/verify) |\n| Polish | T018–T019 (2) |\n\n**Parallel opportunities**: All test tasks within each story are marked [P]; implementation tasks are sequential since they all modify the single module `src/pricing/money.py`.\n\n**Independent test criteria**:\n- US1: exact-precision parses unchanged; over-precise (`\"12.345\"` USD) raises `AmountError` without rounding\n- US2: `sum(parts) == amount` exactly; largest-remainder with input-order tie breaks (`allocate(1, [1,1,1])` → `[1,0,0]`); invalid weights rejected\n- US3: half-even rounding to target minor unit across 0/2/3-decimal currencies; same-currency identity; rate/currency validation\n\n**Suggested MVP scope**: User Story 1 only (Phases 1–3) — exact parsing is the independently valuable core.\n\n**Format validation**: All 19 tasks follow the checklist format (checkbox, sequential ID, [P] where applicable, [US*] labels on story-phase tasks, file paths). Extension hooks: `.specify/extensions.yml` does not exist — skipped. Spec and code untouched.",
+  "returncode": 0
+}

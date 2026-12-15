@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\n实现已按 tasks.md 全部完成，共享验收测试（前端 `cmMetricsAcceptance.spec.ts`、后端 `test_cm_metrics_acceptance.py`）内容未改动。\n\n**前端（US1）**\n- `frontend/src/components/sandbox/confusionMatrix.ts`：`CmMetrics` 新增 `specificity`/`balancedAccuracy`；`computeCmMetrics` 按公式 TN/(TN+FP) 与 (Recall+Specificity)/2 计算，退化分母取 0、无 NaN。\n- `ConfusionMatrixWorkbench.vue`：指标区在原四项旁新增「特异度 Specificity」「平衡准确率」两卡片，复用 `cmPercent`，随阈值即时刷新（同一 `metrics` 派生源，记录结果/完成提交自动携带新字段）。\n\n**后端（US2/US3）**\n- `backend/app/services/training.py`：`_authoritative_final_result` confusion_matrix 白名单加入 `specificity`/`balancedAccuracy`（旧事件流无键则不写入，天然兼容）；事实一致性校验沿用既有机制，不一致仍抛 `FINAL_RESULT_FACT_MISMATCH`。\n- `backend/app/training/guidance.py`：result_observed 反馈文案在两字段存在时追加「特异度 x%、平衡准确率 y%」，旧事件文案不变。\n- `backend/app/evaluation/providers/training.py`：`_metric_facts` 按需复算核对两项新指标（快照含字段才核对），维度判定与旧快照结论不变。\n\n**兼容核对（T010）**：`_rule_evaluation` 经 `snapshot.get(...)` 访问 finalResult，guidance/evaluation 均为可选键访问，旧记录零破坏。\n\n**tasks.md** 已全部勾选为 `[X]`。测试执行由调度器运行（vitest / pytest 既定命令，见 plan.md quickstart）。\n\nSTATUS: DONE"
+}

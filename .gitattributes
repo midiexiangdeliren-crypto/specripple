@@ -9,3 +9,6 @@ docs/archive/pre-skill-product/CHECKSUMS.sha256 -text
 # subtree verbatim; otherwise a Windows checkout with autocrlf=true rewrites
 # LF to CRLF and `freeze5.py --check` refuses to run.
 experiment5/** -text
+
+# Preserve the original bytes of later experiment evidence and frozen inputs.
+experiments/** -text

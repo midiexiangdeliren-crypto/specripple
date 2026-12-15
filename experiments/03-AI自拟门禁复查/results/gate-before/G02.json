@@ -1,0 +1,11 @@
+{
+  "passed": 82,
+  "total": 83,
+  "failed": [
+    {
+      "name": "test_convert_valid[123456789-0.0065-JPY-USD-802469]",
+      "message": "AssertionError: assert 80246913 == 802469"
+    }
+  ],
+  "status": "fail"
+}

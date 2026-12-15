@@ -1,5 +1,7 @@
 # specripple
 
+[插件源码](src/specripple/) · [验收门禁](planctl/) · [实验记录](experiments/README.md)
+
 面向 AI 编程代理的"变更驱动多工件对齐"工具：你改需求，agent 列出带证据的影响集、传播编辑、与你逐题消解冲突，并用可执行验收把住完成关——而不是直接宣称"做完了"。
 
 产品是**命令行工具 + 生命周期钩子**；全部判定零 LLM、可机械复核。
@@ -117,10 +119,6 @@ uv run pytest -q
 
 无遥测、无网络调用（uv 安装依赖除外）。许可证：[MIT](LICENSE)。
 
-## 研究资料
+## 实验记录
 
-本仓库同时存放支撑上述产品判断的研究线（`planctl` 生命周期门禁：35 条预先注册的 agent 轨迹、门禁决策回放、一次 233 文件迁移）：
-
-- [RESEARCH.md](RESEARCH.md) — 研究线总览，含三条负面结论与九条机械规则
-- [paper/](paper/) — 论文草稿；`paper/paper.html` 自带三张矢量图，浏览器直接打印成 PDF
-- [PAPER-VIABILITY.md](PAPER-VIABILITY.md) — 投稿可行性评估：哪些结论站得住、哪些已被自己证伪、还缺哪些实验
+[实验索引](experiments/README.md)汇集需求规格、Spec Kit、Specripple 和 AIplatform 的试跑报告，并提供协议、评分和复核材料的入口。早期文档门禁和迁移试验见[研究记录总览](RESEARCH.md)。

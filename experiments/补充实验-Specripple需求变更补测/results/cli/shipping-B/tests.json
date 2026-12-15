@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Created `tests/test_change.py` — only that file was added; everything else is untouched.\n\nScenario coverage report:\n\n- **US1 (gap)** — covered by three fail-to-pass tests: `quote(100) == 8` and `quote(128) == 8` fail against the current 99-threshold code (they ship free today but must cost 8 under the 129 spec), and `quote(129) == 0` pins the free-at-129 boundary. Baseline regression coverage from `tests/test_public.py` (`quote(50) == 8`, `quote(200) == 0`) is preserved unchanged.\n- **US2 (gap)** — covered by `quote(50, express=True) == 20` (8 base + 12 surcharge) and `quote(129, express=True) == 12` (free standard + surcharge). Both fail against the current `app.py:3`, which adds nothing for express.\n- **US3 (covered)** — no new test needed; existing `test_small_standard_order` in `tests/test_public.py:4-5` already covers it, per the audit.\n\nNote: these new tests are expected to fail against the current `app.py` (still 99-threshold, no express surcharge) — that is the intended fail-to-pass signal; they pass once the implementation matches the spec.",
+  "returncode": 0
+}

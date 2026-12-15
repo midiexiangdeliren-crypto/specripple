@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "I traced every test by hand since no test execution is available in this session (the runner executes tests separately), and everything checks out:\n\n- **Existing tests** (`tests/test_public.py`) — unchanged and preserved:\n  - `test_merge_two_nested_objects`: nested merge now yields `{\"a\": {\"x\": 1, \"y\": 2}}` (the original failure) — fixed.\n  - `test_legacy_flat_replacement` and `test_legacy_add_key`: still pass via the flat replacement / key-addition paths.\n\n- **New tests** (`tests/test_extra.py`) — all traced correctly:\n  - Top-level and nested `None` deletion (`{\"a\": 1, \"b\": 2}` + `{\"a\": None}` → `{\"b\": 2}`; nested case → key dropped).\n  - Literal replacement dicts keep `None` as data (`{\"a\": 1}` + `{\"a\": {\"b\": None}}` → `{\"a\": {\"b\": None}}`) and are taken literally.\n  - Lists replace whole values; `None` inside a replacement list remains data.\n  - New nested and top-level keys are added.\n  - Inputs are never mutated, and all mutable output objects are independent (every value passes through `_copy`, which recursively rebuilds dicts and lists — no aliasing with the inputs).\n\n- **Test configuration** (`assertions.yaml`) — untouched; the runner command `python -m pytest -q -p no:cacheprovider tests` will pick up `tests/test_extra.py` automatically.\n\nImplementation notes: `merge_settings` in app.py:1 walks both dicts, recursing when both sides hold dicts, using a `_DELETED` sentinel for explicit `None` overrides within merge contexts, and `_copy` (app.py:59) guarantees deep independence of all output containers. The public API (`merge_settings(defaults, override) -> dict`) is unchanged.\n\nSTATUS: DONE",
+  "returncode": 0
+}

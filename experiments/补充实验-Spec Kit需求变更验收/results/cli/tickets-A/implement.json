@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete.\n\n## Completion Report\n\n**Changes to `app.py`** (only file edited):\n- `list_tickets` gained keyword-only `newest_first=False` (T007) — existing call sites unchanged.\n- `_sort_key` parameterized: default `(-priority, created_minute, ticket_id)`; newest-first `(-priority, -created_minute, ticket_id)` — ID tie-break stays ascending in both (T002).\n- Cursor payload now includes `\"nf\"`; decode accepts legacy three-key cursors as `nf=False` and rejects non-boolean `nf` with `ValueError` (T003).\n- Keyset resume compares the ordering-specific key with strict `>`, so deleted cursor tickets remain harmless in both orderings (T012).\n- Decoded `nf` must equal the request's `newest_first`, else `ValueError` — no mixed-ordering pages (T013).\n- Next cursor is emitted only when rows remain, encoding the request's ordering.\n\n**Verification**: I hand-traced all contract examples in `contracts/list_tickets.md` — default pages `[\"T2\",\"T1\",\"T3\"]`→`[\"T4\"]`, newest-first `[\"T2\",\"T4\",\"T1\"]`→`[\"T3\"]`, and the status-filtered newest-first chain `[\"T4\"]`→`[\"T1\"]` all match. Default path (flag omitted) is byte-identical in logic to the previous implementation. Note: no shell tool is available in this session, so pytest execution is left to the runner; the excluded known pre-change failures are unrelated to these code paths.\n\n**tasks.md**: all tasks T001–T020 marked `[X]`.\n\nSTATUS: DONE",
+  "returncode": 0
+}

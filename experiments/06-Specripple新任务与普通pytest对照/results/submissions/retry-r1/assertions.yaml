@@ -1,0 +1,9 @@
+{
+  "pass_to_pass": [
+    {
+      "checker": "command",
+      "command": "python -m pytest -q -p no:cacheprovider tests",
+      "timeout": 45
+    }
+  ]
+}

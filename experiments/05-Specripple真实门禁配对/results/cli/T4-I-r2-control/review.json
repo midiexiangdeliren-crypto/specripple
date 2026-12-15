@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "I reviewed the delivery against BRIEF.md and the frozen SPEC.md:\n\n- **BOM/CRLF/LF**: `importer.py:32` decodes with `utf-8-sig`; `csv.reader` over `StringIO(text, newline=\"\")` handles CRLF/LF identically (importer.py:33).\n- **RFC 4180 quoting**: standard csv module handles commas, escaped quotes, embedded newlines; `reader.line_num` tracks physical lines so line numbers stay text-editor accurate even with embedded newlines (importer.py:39) — matches the quoted-newline duplicate test expecting line 5.\n- **Duplicates**: rejected entirely with the second occurrence's record start line (importer.py:57-58), no output written since parsing precedes any filesystem work.\n- **Field count mismatch**: rejects with first physical line and expected vs. actual counts (importer.py:51-55).\n- **Error channel**: `CsvImportError` with `.line` attribute; no report files (importer.py:17-22).\n- **Atomic output**: staging directory beside `out_dir`, full parse before any writes, then clear-and-move on success only (importer.py:84-99); failures leave `out_dir` untouched.\n- **Output artifacts**: one `<id>.json` per record with exactly id, currency, amount as integer minor units, verbatim filenames (spaces/commas preserved).\n- **Empty/header-only**: successful zero-record import.\n- Supporting modules (`money.py`, `model.py`) and the other test suites are consistent; original-tests (basic load/header-only) remain satisfied.\n\nNo mismatches or regressions found; no edits were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

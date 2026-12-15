@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "实现完成，未发现会被新字段破坏的既有断言（前后端测试均为属性级断言，旧快照白名单 `if key in source` 天然不写入新键）。\n\n## 完成报告\n\n按 `specs/001-cm-metrics` plan/tasks（speckit-implement 流程）完成实现，checklist `requirements.md` 全部通过，验收测试为共享既定输入（内容未改动）：\n\n**US1 前端（T001–T004）**\n- `frontend/src/components/sandbox/confusionMatrix.ts`：`CmMetrics` 新增 `specificity`/`balancedAccuracy`；`computeCmMetrics` 按同一四格计算 `TN/(TN+FP)` 与 `(Recall+Specificity)/2`，分母为 0 取 0，无 NaN（confusionMatrix.ts:78-79）。\n- `ConfusionMatrixWorkbench.vue`：s2_metrics 指标区在原四项旁新增「特异度 Specificity」「平衡准确率」两张卡片，复用 `cmPercent`；数值随阈值即时刷新（同一 `metrics` computed）。\n- 「记录结果」走 `metrics.value` 全量快照，摘要自动包含两项新指标（FR-3）。\n\n**US2 后端（T005–T008）**\n- `backend/app/services/training.py`：`_authoritative_final_result` 的 confusion_matrix 白名单加入 `specificity`、`balancedAccuracy`（training.py:1084），沿用「最后一条 result_observed + resultSummary 展开」机制；事实一致性校验循环自动覆盖新字段（mismatch 拒绝行为不变）。\n- `backend/app/training/guidance.py`：result_observed 反馈文案在事件含新指标时追加「特异度 …%、平衡准确率 …%」，旧事件流文案保持原样。\n- `backend/app/evaluation/providers/training.py`：`_metric_facts` 按四格复算并在快照含新键时核对一致性；不含时跳过，维度判定不变。\n\n**US3 兼容（T009–T010）**\n- 白名单 `if key in source`、`_rule_evaluation` 泛化访问、`_metric_facts` `in final` 守卫：旧快照零访问新字段，回读/评估零报错。\n\ntasks.md：T001–T010 已勾选；T011/T012（回归测试与验收命令）由调度器执行既定检查后确认。仓库已批准的 verify 配置未改动。\n\nSTATUS: DONE"
+}

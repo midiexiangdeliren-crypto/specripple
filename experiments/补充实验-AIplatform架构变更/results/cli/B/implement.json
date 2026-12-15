@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## 完成报告\n\n按 speckit-implement 流程完成 specs/001-news-worker 的架构迁移。\n\n**检查清单**：requirements.md 全部 [x] → PASS。\n\n**改动内容**：\n- `backend/app/news/__init__.py` + `backend/app/news/worker.py`（新增）：独立生产入口 `python -m app.news.worker`，`main()` 用 `SessionLocal` + `settings.default_tenant_id` 委托既有 `run_daily_industry_news_sync`，无额外 try/except，取消语义不被吞（backend/app/news/worker.py:16）\n- `backend/app/main.py`：移除 `run_daily_industry_news_sync` 导入与 lifespan 中的 create_task（连带清理未用的 `SessionLocal` 导入）；资讯读取路由与对外行为不变\n- `backend/app/services/industry_news_sync.py`：`sync_industry_news` 中 advisory xact lock（键 `7_808_260_826` 不变）前移到外部抓取与翻译之前——未获锁副本零外部请求直接返回 0；获锁后同一会话内抓取→翻译→幂等 upsert→一次性 commit；空抓取结果现在显式 rollback 后返回 0（backend/app/services/industry_news_sync.py:497）\n- `docker-compose.yml`：新增 `news-worker` 服务，`<<: *backend-worker`，command `[\"python\", \"-m\", \"app.news.worker\"]`，健康检查沿用 worker 模板默认形态\n\n**保持不变**：schema、API 路由、upsert 幂等逻辑、调度参数（启动即同步/北京时间 08:00/15 分钟重试）、共享验收测试文件原样未动；既有测试无需修改（schedule 测试通过 AsyncMock 屏蔽了 `sync_industry_news` 内部，不受互斥前移影响）。\n\n**验证**：本会话无 Bash 工具，静态核对已完成（compose 断言子串、main.py 源文本、worker 模块形态、假会话交互顺序均匹配冻结验收用例）。全量回归由调度器统一执行并给出真实反馈。\n\n**任务清单**：T001–T014 已全部标记 [X]。\n\nSTATUS: DONE"
+}

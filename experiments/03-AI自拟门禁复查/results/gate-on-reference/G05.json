@@ -1,0 +1,27 @@
+{
+  "passed": 24,
+  "total": 29,
+  "failed": [
+    {
+      "name": "test_rounding_and_signed_amounts[-1-start2-end2--1]",
+      "message": "pricing.proration.ProrationError: monthly must not be negative"
+    },
+    {
+      "name": "test_charge_within_full_amount_and_independent_of_extension",
+      "message": "assert 1900 == 1500"
+    },
+    {
+      "name": "test_reversed_request_raises[start0-end0]",
+      "message": "Failed: DID NOT RAISE ProrationError"
+    },
+    {
+      "name": "test_reversed_request_raises[start1-end1]",
+      "message": "Failed: DID NOT RAISE ProrationError"
+    },
+    {
+      "name": "test_error_is_value_error",
+      "message": "Failed: DID NOT RAISE ValueError"
+    }
+  ],
+  "status": "fail"
+}

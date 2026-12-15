@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete per speckit-implement:\n\n- All tasks in tasks.md are now marked [X] (T001–T010).\n- app.py implements the `minimum_stock` keyword-only option exactly per contracts/api.md: up-front ValueError validation (non-negative whole units, booleans rejected, zero side effects), per-request floor check reusing `insufficient_stock` (equality allowed), and a strict no-op when the option is omitted or `None`/`{}`.\n- Validation evidence: pytest exit 0 (65 passed) and Specripple verify exit 0 against the frozen configuration; existing behavior preserved (SC-009).\n- Only app.py and tasks.md checkboxes were touched; tests and acceptance configuration untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

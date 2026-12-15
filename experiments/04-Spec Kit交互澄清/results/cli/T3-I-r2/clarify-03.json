@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Question 2 recorded — FR-009 added, edge cases split into period vs. interval zero-length behavior.\n\n**Question 3:** Under the half-open `[start, end)` day counting, when the requested interval ends exactly on the period start or starts exactly on the period end (boundary-touching, zero overlap), should that boundary day count as chargeable usage? (FR-003/FR-008)\n\n**Why it matters:** Half-open counting means an interval like `[period_end, later)` touches the period at a single day but charges nothing — callers who expect inclusive day counting would see an unexpected zero charge, so the semantics must be pinned before acceptance tests are written.\n\n**Recommended:** Option A — confirm half-open `[start, end)` consistently: the boundary day belongs to the interval that starts on it, never to the one that ends on it. This matches the existing day-difference computation in the codebase and avoids double-billing a day across adjacent periods.\n\n| Option | Description |\n|--------|-------------|\n| A | Half-open `[start, end)` — start day counts, end day does not; boundary-touching intervals yield zero charge |\n| B | Inclusive of both boundary days — `[start, end]` closed counting; a boundary-touching day is billable |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

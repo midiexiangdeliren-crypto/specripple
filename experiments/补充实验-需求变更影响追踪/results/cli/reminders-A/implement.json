@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete per the impact analysis:\n\n- `service/reminders.py:1` — `DEFAULT_LEAD_HOURS` 24 → 48 (custom-lead path untouched)\n- `config/rollout_defaults.json` — `appointment_reminder_hours` 48; `cancel_cutoff_hours` stays 24\n- `service/templates/appointment.txt` — customer message now says 48 hours\n- `handbook/customer/reminders.md` — doc updated to 48 hours\n- `examples/schedule.json` — `default_send_hour` 176 → 152 (200 − 48); custom lead 8h unchanged\n- `tests/test_reminders.py` — default expectation 152; explicit-lead test unchanged\n\nVerified: no code/config/doc/example occurrences of the old default remain; all remaining \"24\" values are protected rules (cancellation cutoff, legacy shipment, roster shift cycle). No extensions.yml present, so no hooks to run. Tasks T001–T003 marked [X]; pytest runs externally.\n\nSTATUS: DONE",
+  "returncode": 0
+}

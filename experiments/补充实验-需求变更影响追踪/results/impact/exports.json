@@ -1,0 +1,97 @@
+{
+  "root": "REQ-001",
+  "impacts": [
+    {
+      "id": "REQ-002",
+      "path": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "ops/schedules/export_cleanup.json",
+        "ui/copy/export_details.json",
+        "ops/schedules/audit.json"
+      ]
+    },
+    {
+      "id": "TASK-001",
+      "path": [
+        "REQ-001",
+        "REQ-002",
+        "TASK-001"
+      ],
+      "edges": [
+        "depended-on-by",
+        "depended-on-by"
+      ],
+      "depth": 2,
+      "sources": [
+        "support/runbooks/archive.md",
+        "support/examples/purge_preview.csv"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "path": [
+        "REQ-001",
+        "TASK-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "tests/test_expiration.py"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "engine/expiration.py",
+      "via": [
+        "REQ-001"
+      ]
+    },
+    {
+      "path": "ops/schedules/audit.json",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "ops/schedules/export_cleanup.json",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "support/examples/purge_preview.csv",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "support/runbooks/archive.md",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "tests/test_expiration.py",
+      "via": [
+        "TASK-002"
+      ]
+    },
+    {
+      "path": "ui/copy/export_details.json",
+      "via": [
+        "REQ-002"
+      ]
+    }
+  ],
+  "unresolved": []
+}

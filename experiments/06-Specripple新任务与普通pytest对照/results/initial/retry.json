@@ -1,0 +1,51 @@
+{
+  "native": {
+    "returncode": 1,
+    "stdout": "..F                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_server_supplied_minimum _________________________\n\n    def test_server_supplied_minimum():\n>       assert retry_delay(1, 8, 30, 17) == 17\nE       assert 8 == 17\nE        +  where 8 = retry_delay(1, 8, 30, 17)\n\ntests\\test_public.py:13: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_server_supplied_minimum - assert 8 == 17\n1 failed, 2 passed in 0.06s\n",
+    "stderr": ""
+  },
+  "plugin_returncode": 1,
+  "plugin": {
+    "groups": {
+      "fail_to_pass": [],
+      "pass_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests",
+          "status": "fail",
+          "detail": "exit 1: 3: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_server_supplied_minimum - assert 8 == 17\n1 failed, 2 passed in 0.06s"
+        }
+      ]
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Approved public suite frozen before WorkBuddy"
+    }
+  },
+  "hidden": {
+    "passed": 5,
+    "total": 10,
+    "timed_out": false,
+    "failed": [
+      "test_schedule[4-3-80-None-24]",
+      "test_schedule[4-3-80-7-24]",
+      "test_schedule[4-3-80-93-80]",
+      "test_schedule[3-0-10-4-4]",
+      "test_invalid[args3]"
+    ]
+  }
+}

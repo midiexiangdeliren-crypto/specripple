@@ -9,6 +9,7 @@
 #   - planctl/demo/           demo workspaces with their own docs/plans
 #   - planctl/tests/          test fixtures that deliberately contain dangling refs
 experiment3/
+experiments/
 migration/
 spec-coding-migration/
 planctl/demo/

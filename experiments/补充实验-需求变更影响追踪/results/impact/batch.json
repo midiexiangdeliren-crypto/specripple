@@ -1,0 +1,90 @@
+{
+  "root": "REQ-001",
+  "impacts": [
+    {
+      "id": "REQ-002",
+      "path": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "gateway/limits.json",
+        "docs/api/quotas.md"
+      ]
+    },
+    {
+      "id": "TASK-001",
+      "path": [
+        "REQ-001",
+        "REQ-002",
+        "TASK-001"
+      ],
+      "edges": [
+        "depended-on-by",
+        "depended-on-by"
+      ],
+      "depth": 2,
+      "sources": [
+        "docs/api/reference.md",
+        "examples/sdk_limits.json"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "path": [
+        "REQ-001",
+        "TASK-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "tests/test_batch_lookup.py"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/api/quotas.md",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "docs/api/reference.md",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "examples/sdk_limits.json",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "gateway/limits.json",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "tests/test_batch_lookup.py",
+      "via": [
+        "TASK-002"
+      ]
+    },
+    {
+      "path": "worker/batch_lookup.py",
+      "via": [
+        "REQ-001"
+      ]
+    }
+  ],
+  "unresolved": []
+}

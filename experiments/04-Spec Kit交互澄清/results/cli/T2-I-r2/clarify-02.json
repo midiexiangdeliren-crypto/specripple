@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Answer 1 recorded and integrated (FR-008, Edge Cases, Clarifications section; checklist now 14/14 items passing).\n\n**Question 2:** How is each rule's discount value expressed — as a percentage rate, a fixed amount, or both? (FR-005, Key Entities)\n\n**Why it matters:** The spec says a rule holds \"a discount value (e.g., a rate or fixed amount)\" without deciding, and this choice defines the rule's shape, the validation rules for \"invalid rate\", the rounding logic just clarified (which only makes sense for percentages), and every hand-computed acceptance test.\n\n**Recommended:** Option A — Percentage rate only. All concrete examples in the spec are percentage-based (\"20% off\", \"10% off\"), the clarified rounding rule targets percentage discounts, and fixed amounts add a second code path with no demonstrated need.\n\n| Option | Description |\n|--------|-------------|\n| A | Percentage rate only (e.g., 10% of the current amount) |\n| B | Fixed amount only (e.g., 5.00 off the current amount) |\n| C | Both supported; each rule declares its type |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

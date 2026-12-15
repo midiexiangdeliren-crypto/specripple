@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Plan stage complete.\n\n## Completion Report\n\n- **Branch**: `001-feature`\n- **Plan**: `specs/001-feature/plan.md`\n- **Generated artifacts**:\n  - `specs/001-feature/research.md` — decisions on strict parsing, integer largest-remainder allocation, Decimal half-even conversion (all spec clarifications resolved; no NEEDS CLARIFICATION left)\n  - `specs/001-feature/data-model.md` — Amount / Currency / Weight set / Rate entities, operation invariants and examples\n  - `specs/001-feature/contracts/money-operations.md` — public interface contract for `parse_amount` (strict), new `allocate`, new `convert`\n  - `specs/001-feature/quickstart.md` — runnable validation scenarios matching the spec's acceptance criteria\n- **Constitution check**: PASS — constitution is an unfilled template with no active gates; FR-002/FR-012 preserved (existing `parse_amount`, `format_amount`, `exponent_of`, `AmountError` behaviour and signatures unchanged; all changes confined to `src/pricing/money.py`).\n- **Hooks**: `.specify/extensions.yml` does not exist — pre/post hooks skipped per skill rules.\n\nNo spec or application code was modified. Next stage is `$speckit-tasks` (tasks.md not created by plan).",
+  "returncode": 0
+}

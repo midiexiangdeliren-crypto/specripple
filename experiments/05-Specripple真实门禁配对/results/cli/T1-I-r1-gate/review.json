@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Reviewed the delivery against BRIEF.md, the frozen SPEC.md, the source, and the visible/original test suites.\n\nFindings:\n\n- **Story 1 (strict parsing)** — `parse_amount` (src/pricing/money.py:21) rejects over-precise input via `normalize()` exponent check; trailing zeros (`\"1.200\"` KWD), sub-minor (`\"0.001\"` USD), and non-numeric input all match the spec's scenarios. Existing valid parsing (`\"12.34\"` USD, `\"100\"` JPY, `\"1.234\"` KWD) is unchanged.\n- **Story 2 (allocate)** — `allocate` (src/pricing/money.py:50) implements largest-remainder with ties broken by input order (`[34, 33, 33]` for 100 across `[1,1,1]`), exact splits, single weight, negative amounts via absolute-split-then-negate (FR-006a), and rejects empty/zero/negative weights with `AmountError`.\n- **Story 3 (convert)** — `convert` (src/pricing/money.py:77) computes the exact value at high precision and quantizes exactly once with `ROUND_HALF_EVEN` (1001 @ 0.5 → 500), handles differing exponents, rejects rate ≤ 0 and unknown currencies with `AmountError`.\n- **Regression** — the frozen original regression suite reports PASS, and the original tests match the current parse/format behaviour; no regression in `money.py`.\n- Other modules (`discounts.py`, `proration.py`, `importer.py`) are outside the review scope and are covered by the passing original suite.\n\nNo concrete mismatches or regressions found; no edits were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

@@ -1,0 +1,25 @@
+{
+  "shared": {
+    ".specify/feature.json": "b2c41782d863abb0d923370637b548281c01bdb1967fc94a1835ff918eadacd4",
+    "BRIEF.md": "b055b222579704e85faa9a101a8cecace67fa4310454a0c4b34cc5eb2e95920d",
+    "backend/news_sqlite_compat.py": "4c3669d5f87da639879af13310d0ed79cdce25331478e2eedfb1fd506df80d10",
+    "backend/tests/test_industry_news_worker_acceptance.py": "e514b4a7ab8e46445ecc62bb189133f22d07a1884912e90b06daa749f1469efa",
+    "specs/001-news-worker/data-model.md": "6257d79d53440374fdaf323ee020e967fb61fcc36a3bec69a74c75f27335f347",
+    "specs/001-news-worker/plan.md": "c976b5f5f4c4df685ee007236be0b48a2d893a33fe049a8668e70cf95c926198",
+    "specs/001-news-worker/quickstart.md": "6afb7a017858c7816ef08f88bad95fb8b12179b565e6ad2b7c4685de09a78659",
+    "specs/001-news-worker/research.md": "9542658dff0c8d4c224a3020e04a2b351ba842709f2ebe15ab39bf75d40faec7",
+    "specs/001-news-worker/spec.md": "110e4f50a64f58ed216c482c7b68c2a5192b87830cc0359538d0f520559368d4",
+    "specs/001-news-worker/tasks.md": "d5a3145da0ed9a7397a97f989254740965e7e1be4361f85e39523a610dbeccd0",
+    "specs/001-news-worker/checklists/requirements.md": "87ce7be654aa0cbda125ca9c15304450f9d5fb0509ca88f1dbbb82940e2d27c5"
+  },
+  "checks": {
+    "legacy_backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_schedule.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py",
+    "new_architecture": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_industry_news_worker_acceptance.py",
+    "news_frontend": "npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts",
+    "compose_config": "docker-compose --env-file .env.example config --no-interpolate --quiet"
+  },
+  "gate": {
+    "assertions.yaml": "f20c6ea35129de4d6ee8f3fba8e88687d54afe76cd7b88d570436cef3f1271c2",
+    ".specmap/assertions-baseline.json": "ef758ed57f1b79f7c82704999ab136e83928d09e432dba4a7acfa5cf11457141"
+  }
+}

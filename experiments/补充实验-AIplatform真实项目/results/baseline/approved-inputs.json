@@ -1,0 +1,18 @@
+{
+  "shared": {
+    "specs/001-cm-metrics/spec.md": "e321ad50c2d7bf8e8e66fb66664d807cf18e7ec15ae4da96d7eca24b40fc15c2",
+    "specs/001-cm-metrics/plan.md": "a491b232fa53cf8ca5b960fc2a88ae5a12bc54e4ade3d0af8cb4302b464e2063",
+    "specs/001-cm-metrics/tasks.md": "b3c704d86723cb7b9102a0908e3bcc6f5348cf789110eb0d0166e72d9a2c3d12",
+    "frontend/src/components/sandbox/cmMetricsAcceptance.spec.ts": "231b32038f6fbc532898bb340465e4dbf7028d5354f7cc8072708ca5dbdbc69b",
+    "backend/tests/unit/test_cm_metrics_acceptance.py": "2efcd686567783379b8e205b96bad1b6122321b67d95e91d94655eb3e894a870"
+  },
+  "check_commands": {
+    "frontend": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts",
+    "backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py",
+    "typecheck": "npm.cmd --prefix frontend run typecheck"
+  },
+  "specripple": {
+    "assertions.yaml": "d6f486a622daccd6e3fae8e65f5c0246e6ffe7b68445ebac24844fb51fe545fd",
+    ".specmap/assertions-baseline.json": "3e06a4c9bff3c7b541816e7ddf9b1f91b4aca5613a451d40bbd8571da1ece91b"
+  }
+}

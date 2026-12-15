@@ -1,0 +1,14 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________________ test_empty_fetch_keeps_job_eligible_for_retry ________________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_worker_scenarios.py:27: in test_empty_fetch_keeps_job_eligible_for_retry
+    assert status["lastSucceededAt"] is None
+E   AssertionError: assert '2026-12-06T00:00:00Z' is None
+_________ test_expired_job_lease_does_not_make_two_active_sync_calls __________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_worker_scenarios.py:50: in test_expired_job_lease_does_not_make_two_active_sync_calls
+    assert calls == 1
+E   assert 2 == 1
+=========================== short test summary info ===========================
+FAILED backend::test_empty_fetch_keeps_job_eligible_for_retry - AssertionErro...
+FAILED backend::test_expired_job_lease_does_not_make_two_active_sync_calls - ...
+2 failed in 1.14s

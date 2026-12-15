@@ -1,0 +1,143 @@
+{
+  "passed": 41,
+  "total": 75,
+  "failed": [
+    {
+      "name": "test_bom_crlf_combinations_identical[import_file]",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=1234), Invoice(id='A-2', currency='JPY', amount=100)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_bom_crlf_combin"
+    },
+    {
+      "name": "test_quoted_ids_preserved[import_file-\"X,1\"-X,1]",
+      "message": "AssertionError: assert [Invoice(id='X,1', currency='USD', amount=1234)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_quoted_ids_preserved_impo0/out') / 'invoices.json')"
+    },
+    {
+      "name": "test_quoted_ids_preserved[import_file-\"He said \"\"hi\"\"\"-He said \"hi\"]",
+      "message": "OSError: [Errno 22] Invalid argument: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_quoted_ids_preserved_impo1\\\\out\\\\He said \"hi\".json'"
+    },
+    {
+      "name": "test_quoted_ids_preserved[import_file-\"L1\\nL2\"-L1\\nL2]",
+      "message": "OSError: [Errno 22] Invalid argument: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_quoted_ids_preserved_impo2\\\\out\\\\L1\\nL2.json'"
+    },
+    {
+      "name": "test_quoted_ids_preserved[import_file-\"L1\\r\\nL2\"-L1\\r\\nL2]",
+      "message": "OSError: [Errno 22] Invalid argument: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_quoted_ids_preserved_impo3\\\\out\\\\L1\\r\\nL2.json'"
+    },
+    {
+      "name": "test_header_only_yields_empty[import_file]",
+      "message": "AssertionError: assert [] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_header_only_yields_empty_1/out') / 'invoices.json')"
+    },
+    {
+      "name": "test_final_record_without_newline[import_file]",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=1234), Invoice(id='A-2', currency='JPY', amount=100)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_final_record_wi"
+    },
+    {
+      "name": "test_bom_inside_field_is_content[import_file]",
+      "message": "AssertionError: assert [Invoice(id='X\\ufeffY', currency='USD', amount=100)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_bom_inside_field_is_conte1/out') / 'invoices.json')"
+    },
+    {
+      "name": "test_amount_and_currency_semantics[import_file]",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=1234), Invoice(id='A-2', currency='JPY', amount=250), Invoice(id='A-3', currency='USD', amount=5)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specr"
+    },
+    {
+      "name": "test_header_order_and_extra_columns[load_invoices]",
+      "message": "pricing.importer.CsvImportError: bad header: ['currency', 'amount', 'id', 'note']"
+    },
+    {
+      "name": "test_header_order_and_extra_columns[import_file]",
+      "message": "pricing.importer.CsvImportError: bad header: ['currency', 'amount', 'id', 'note']"
+    },
+    {
+      "name": "test_blank_lines_skipped_including_before_header[import_file]",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=100), Invoice(id='A-2', currency='JPY', amount=7)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_blank_lines_skippe"
+    },
+    {
+      "name": "test_duplicate_basic_lines_2_and_4[load_invoices]",
+      "message": "AssertionError: assert ('A-1' in 'duplicate id: A-1' and '2' in 'duplicate id: A-1')"
+    },
+    {
+      "name": "test_duplicate_basic_lines_2_and_4[import_file]",
+      "message": "AssertionError: assert ('A-1' in 'duplicate id: A-1' and '2' in 'duplicate id: A-1')"
+    },
+    {
+      "name": "test_duplicate_after_multiline_record_lines_2_and_5[load_invoices]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_duplicate_after_multiline_record_lines_2_and_5[import_file]",
+      "message": "OSError: [Errno 22] Invalid argument: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_duplicate_after_multiline1\\\\out\\\\A-1\\n.json'"
+    },
+    {
+      "name": "test_case_and_whitespace_distinct_ids[import_file]",
+      "message": "AssertionError: assert [Invoice(id='a', currency='USD', amount=100), Invoice(id='A', currency='USD', amount=200), Invoice(id=' a ', currency='USD', amount=300)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripp"
+    },
+    {
+      "name": "test_structural_row_failures[load_invoices-A-1\",USD,1\\n-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_structural_row_failures[load_invoices-\"A-1\"x,USD,1\\n-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_structural_row_failures[load_invoices-,,\\n-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_structural_row_failures[import_file-A-1\",USD,1\\n-2]",
+      "message": "OSError: [Errno 22] Invalid argument: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_structural_row_failures_i1\\\\out\\\\A-1\".json'"
+    },
+    {
+      "name": "test_structural_row_failures[import_file-\"A-1\"x,USD,1\\n-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_structural_row_failures[import_file-,,\\n-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_import_file_success_replaces_and_keeps_unrelated",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=1234), Invoice(id='A-2', currency='JPY', amount=100)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_import_file_suc"
+    },
+    {
+      "name": "test_import_file_creates_missing_parents",
+      "message": "AssertionError: assert [Invoice(id='A-1', currency='USD', amount=1234), Invoice(id='A-2', currency='JPY', amount=100)] == (WindowsPath('<USER_HOME>/AppData/Local/Temp/specripple-exp10-k4w9oga2/tmp/test_import_file_cre"
+    },
+    {
+      "name": "test_import_file_out_dir_is_file",
+      "message": "FileExistsError: [WinError 183] 当文件已存在时，无法创建该文件。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_import_file_out_dir_is_fi0\\\\blocker.txt'"
+    },
+    {
+      "name": "test_atomic_duplicate_preserves_prior_then_retry",
+      "message": "assert 'invoices.json' in {'A-1.json': b'{\"id\": \"A-1\", \"currency\": \"USD\", \"amount\": 1234}', 'A-2.json': b'{\"id\": \"A-2\", \"currency\": \"JPY\", \"amount\": 100}', 'keep.txt': b'keep'}"
+    },
+    {
+      "name": "test_no_publish_on_failure[id,currency,amount\\n\"A-1,USD,1\\n]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_no_publish_on_failure_id_0\\\\out'"
+    },
+    {
+      "name": "test_no_publish_on_failure[id,currency,amount\\nA-1,USD,abc\\n]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_no_publish_on_failure_id_1\\\\out'"
+    },
+    {
+      "name": "test_no_publish_on_failure[]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-k4w9oga2\\\\tmp\\\\test_no_publish_on_failure__0\\\\out'"
+    },
+    {
+      "name": "test_replace_failure_is_recoverable",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_staging_creation_failure",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_staging_write_failure",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_serialization_failure_is_recoverable",
+      "message": "OSError: serialize denied"
+    }
+  ],
+  "status": "fail"
+}

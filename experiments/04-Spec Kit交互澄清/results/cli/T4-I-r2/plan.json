@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Plan complete for `001-feature`. No `.specify/extensions.yml` exists, so extension hooks were skipped; the constitution is an unratified template with no active gates.\n\n**Branch**: `001-feature` | **Plan**: `specs/001-feature/plan.md`\n\nGenerated artifacts:\n- `specs/001-feature/plan.md` — technical context, constitution check (N/A, template placeholders), structure, and design decisions (utf-8-sig BOM stripping, `csv.reader` with `newline=\"\"` for RFC 4180 + CRLF/LF, `reader.line_num`-based text-editor-accurate line numbers, validate-in-memory-then-stage-and-swap for atomicity)\n- `specs/001-feature/research.md` — 6 decisions with rationale and alternatives (all spec clarifications already resolved)\n- `specs/001-feature/data-model.md` — Invoice record / import run / output result entities plus the validation-rule and line-number semantics tables\n- `specs/001-feature/contracts/import_file.md` — the material contract: `import_file(path, out_dir)` signature, error table (`.line` semantics), success/atomicity contract, example\n- `specs/001-feature/quickstart.md` — 6 runnable validation scenarios\n\nSpec and application code (`src/pricing/`, `tests/`) were read for context but not modified.",
+  "returncode": 0
+}

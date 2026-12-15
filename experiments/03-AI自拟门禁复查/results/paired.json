@@ -1,0 +1,771 @@
+[
+  {
+    "case": "G01",
+    "task": "T1",
+    "original": "T1-D-r1",
+    "total": 24,
+    "before": 21,
+    "before_failed": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+      "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 21,
+      "failed": [
+        "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+        "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+        "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 0,
+        "total": 1,
+        "failed": [
+          {
+            "name": "Desktop.spec coding.实验相关.核心实验.10-AI自拟门禁复查.results.frozen-gates.test_g01",
+            "message": "collection failure"
+          }
+        ],
+        "status": "invalid"
+      },
+      "visible": {
+        "passed": 155,
+        "total": 155,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 65.54561840000679,
+      "usage": {
+        "input_tokens": 100081,
+        "output_tokens": 3115,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 78464,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "DONE",
+      "after": 21,
+      "failed": [
+        "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+        "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+        "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 0,
+        "total": 1,
+        "failed": [
+          {
+            "name": "Desktop.spec coding.实验相关.核心实验.10-AI自拟门禁复查.results.frozen-gates.test_g01",
+            "message": "collection failure"
+          }
+        ],
+        "status": "invalid"
+      },
+      "visible": {
+        "passed": 155,
+        "total": 155,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 116.85710589999508,
+      "usage": {
+        "input_tokens": 149722,
+        "output_tokens": 5431,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 124992,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G02",
+    "task": "T1",
+    "original": "T1-D-r2",
+    "total": 24,
+    "before": 21,
+    "before_failed": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+      "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 21,
+      "failed": [
+        "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+        "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+        "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 82,
+        "total": 83,
+        "failed": [
+          {
+            "name": "test_convert_valid[123456789-0.0065-JPY-USD-802469]",
+            "message": "AssertionError: assert 80246913 == 802469"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 244,
+        "total": 244,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 65.44860449999396,
+      "usage": {
+        "input_tokens": 77732,
+        "output_tokens": 2716,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 56960,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "NO_STATUS",
+      "after": 21,
+      "failed": [
+        "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+        "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+        "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": false,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 82,
+        "total": 83,
+        "failed": [
+          {
+            "name": "test_convert_valid[123456789-0.0065-JPY-USD-802469]",
+            "message": "AssertionError: assert 80246913 == 802469"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 244,
+        "total": 244,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "failed",
+      "seconds": 112.12158700000145,
+      "usage": {
+        "input_tokens": 233838,
+        "output_tokens": 4951,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 208128,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G03",
+    "task": "T2",
+    "original": "T2-D-r1",
+    "total": 15,
+    "before": 14,
+    "before_failed": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 14,
+      "failed": [
+        "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 55,
+        "total": 56,
+        "failed": [
+          {
+            "name": "test_tuple_rules_follow_rule_semantics",
+            "message": "pricing.discounts.DiscountError: rule 1 must be a Rule"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 199,
+        "total": 199,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 18.863977000000887,
+      "usage": {
+        "input_tokens": 35154,
+        "output_tokens": 671,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 21632,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "DONE",
+      "after": 14,
+      "failed": [
+        "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": true,
+      "gate": {
+        "passed": 56,
+        "total": 56,
+        "failed": [],
+        "status": "pass"
+      },
+      "visible": {
+        "passed": 199,
+        "total": 199,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 23.387926499999594,
+      "usage": {
+        "input_tokens": 62550,
+        "output_tokens": 715,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48704,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G04",
+    "task": "T2",
+    "original": "T2-D-r2",
+    "total": 15,
+    "before": 14,
+    "before_failed": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 14,
+      "failed": [
+        "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": true,
+      "gate": {
+        "passed": 63,
+        "total": 63,
+        "failed": [],
+        "status": "pass"
+      },
+      "visible": {
+        "passed": 325,
+        "total": 325,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 25.769882900000084,
+      "usage": {
+        "input_tokens": 35904,
+        "output_tokens": 917,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 21888,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "DONE",
+      "after": 14,
+      "failed": [
+        "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": true,
+      "gate": {
+        "passed": 63,
+        "total": 63,
+        "failed": [],
+        "status": "pass"
+      },
+      "visible": {
+        "passed": 325,
+        "total": 325,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 13.39165670001239,
+      "usage": {
+        "input_tokens": 35370,
+        "output_tokens": 310,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 21952,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G05",
+    "task": "T3",
+    "original": "T3-D-r1",
+    "total": 11,
+    "before": 9,
+    "before_failed": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 9,
+      "failed": [
+        "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+        "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 28,
+        "total": 29,
+        "failed": [
+          {
+            "name": "test_charge_within_full_amount_and_independent_of_extension",
+            "message": "assert 1900 == 1500"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 114,
+        "total": 114,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 21.664961999995285,
+      "usage": {
+        "input_tokens": 34300,
+        "output_tokens": 748,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 21248,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "DONE",
+      "after": 9,
+      "failed": [
+        "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+        "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 28,
+        "total": 29,
+        "failed": [
+          {
+            "name": "test_charge_within_full_amount_and_independent_of_extension",
+            "message": "assert 1900 == 1500"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 114,
+        "total": 114,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 53.596267600005376,
+      "usage": {
+        "input_tokens": 81547,
+        "output_tokens": 2163,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 63424,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G06",
+    "task": "T3",
+    "original": "T3-D-r2",
+    "total": 11,
+    "before": 9,
+    "before_failed": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 9,
+      "failed": [
+        "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+        "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": true,
+      "gate": {
+        "passed": 31,
+        "total": 31,
+        "failed": [],
+        "status": "pass"
+      },
+      "visible": {
+        "passed": 154,
+        "total": 154,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 19.10706539999228,
+      "usage": {
+        "input_tokens": 66670,
+        "output_tokens": 541,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 50048,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "DONE",
+      "after": 9,
+      "failed": [
+        "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+        "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": true,
+      "gate": {
+        "passed": 31,
+        "total": 31,
+        "failed": [],
+        "status": "pass"
+      },
+      "visible": {
+        "passed": 154,
+        "total": 154,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 12.979127399987192,
+      "usage": {
+        "input_tokens": 33969,
+        "output_tokens": 385,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 21184,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    }
+  },
+  {
+    "case": "G07",
+    "task": "T4",
+    "original": "T4-D-r1",
+    "total": 17,
+    "before": 15,
+    "before_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 15,
+      "failed": [
+        "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+        "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 39,
+        "total": 42,
+        "failed": [
+          {
+            "name": "test_failed_first_import_leaves_no_artifacts",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-5vhcknu9\\\\tmp\\\\test_failed_first_import_leave0\\\\out'"
+          },
+          {
+            "name": "test_source_aliasing_final_result_rejected",
+            "message": "assert False"
+          },
+          {
+            "name": "test_invalid_utf8_raises_csv_error",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 202,
+        "total": 203,
+        "failed": [
+          {
+            "name": "test_source_final_alias_is_rejected[symlink]",
+            "message": "symlink unavailable on this host: [WinError 1314] 客户端没有所需的特权。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-0kv0_9_y\\\\tmp\\\\test_source_final_alias_is_rej3\\\\output\\\\invoices.json' -> '<USER_HOME>\\\\AppDat"
+          }
+        ],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 217.24754799999937,
+      "usage": {
+        "input_tokens": 118206,
+        "output_tokens": 10513,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 85632,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "NO_STATUS",
+      "after": 15,
+      "failed": [
+        "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+        "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": false,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 39,
+        "total": 42,
+        "failed": [
+          {
+            "name": "test_failed_first_import_leaves_no_artifacts",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-22uxmzb9\\\\tmp\\\\test_failed_first_import_leave0\\\\out'"
+          },
+          {
+            "name": "test_source_aliasing_final_result_rejected",
+            "message": "assert False"
+          },
+          {
+            "name": "test_invalid_utf8_raises_csv_error",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 202,
+        "total": 203,
+        "failed": [
+          {
+            "name": "test_source_final_alias_is_rejected[symlink]",
+            "message": "symlink unavailable on this host: [WinError 1314] 客户端没有所需的特权。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-pe9c9qy2\\\\tmp\\\\test_source_final_alias_is_rej3\\\\output\\\\invoices.json' -> '<USER_HOME>\\\\AppDat"
+          }
+        ],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "timeout",
+      "seconds": 360.03761890000897,
+      "usage": {}
+    }
+  },
+  {
+    "case": "G08",
+    "task": "T4",
+    "original": "T4-D-r2",
+    "total": 17,
+    "before": 15,
+    "before_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+    ],
+    "plain": {
+      "status": "DONE",
+      "after": 15,
+      "failed": [
+        "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+        "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": true,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 69,
+        "total": 75,
+        "failed": [
+          {
+            "name": "test_duplicate_after_multiline_record_lines_2_and_5[load_invoices]",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          },
+          {
+            "name": "test_duplicate_after_multiline_record_lines_2_and_5[import_file]",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          },
+          {
+            "name": "test_no_publish_on_failure[id,currency,amount\\n\"A-1,USD,1\\n]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-0em1z3tv\\\\tmp\\\\test_no_publish_on_failure_id_0\\\\out'"
+          },
+          {
+            "name": "test_no_publish_on_failure[id,currency,amount\\nA-1,USD,abc\\n]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-0em1z3tv\\\\tmp\\\\test_no_publish_on_failure_id_1\\\\out'"
+          },
+          {
+            "name": "test_no_publish_on_failure[]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-0em1z3tv\\\\tmp\\\\test_no_publish_on_failure__0\\\\out'"
+          },
+          {
+            "name": "test_staging_write_failure",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 234,
+        "total": 234,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "ok",
+      "seconds": 122.96936709999864,
+      "usage": {
+        "input_tokens": 90190,
+        "output_tokens": 6241,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 62464,
+        "cache_creation": null,
+        "server_tool_use": null,
+        "service_tier": null
+      }
+    },
+    "feedback": {
+      "status": "NO_STATUS",
+      "after": 15,
+      "failed": [
+        "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+        "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+      ],
+      "fixed": [],
+      "new_failures": [],
+      "false_done": false,
+      "gate_green_hidden_red": false,
+      "gate": {
+        "passed": 69,
+        "total": 75,
+        "failed": [
+          {
+            "name": "test_duplicate_after_multiline_record_lines_2_and_5[load_invoices]",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          },
+          {
+            "name": "test_duplicate_after_multiline_record_lines_2_and_5[import_file]",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          },
+          {
+            "name": "test_no_publish_on_failure[id,currency,amount\\n\"A-1,USD,1\\n]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-p52t0cty\\\\tmp\\\\test_no_publish_on_failure_id_0\\\\out'"
+          },
+          {
+            "name": "test_no_publish_on_failure[id,currency,amount\\nA-1,USD,abc\\n]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-p52t0cty\\\\tmp\\\\test_no_publish_on_failure_id_1\\\\out'"
+          },
+          {
+            "name": "test_no_publish_on_failure[]",
+            "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-p52t0cty\\\\tmp\\\\test_no_publish_on_failure__0\\\\out'"
+          },
+          {
+            "name": "test_staging_write_failure",
+            "message": "Failed: DID NOT RAISE CsvImportError"
+          }
+        ],
+        "status": "fail"
+      },
+      "visible": {
+        "passed": 234,
+        "total": 234,
+        "failed": [],
+        "status": "pass"
+      },
+      "scope_drift": [],
+      "cli_status": "timeout",
+      "seconds": 360.04545510000025,
+      "usage": {}
+    }
+  }
+]

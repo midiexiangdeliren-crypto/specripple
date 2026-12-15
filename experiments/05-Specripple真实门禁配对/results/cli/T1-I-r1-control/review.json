@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "I reviewed the delivery against BRIEF.md, SPEC.md, the contract (`specs/001-feature/contracts/money-operations.md`), and both test suites.\n\nFindings — implementation in `src/pricing/money.py` matches the specification on every point:\n\n- **Strict parsing** (`parse_amount`, src/pricing/money.py:21): over-precise input (`\"1.005\"` USD, `\"100.7\"` JPY, `\"0.001\"` USD) is rejected via the normalized-exponent check; trailing zeros (`\"1.200\"` KWD → 1200) are accepted; valid inputs and non-numeric error behaviour unchanged.\n- **Allocate** (`allocate`, src/pricing/money.py:50): largest-remainder with earliest-position tie-break (`100, [1,1,1]` → `[34,33,33]`), exact splits, single weight, zero amount, negative amounts (abs-then-negate), and rejection of empty/non-positive weights all conform to FR-003–FR-007.\n- **Convert** (`convert`, src/pricing/money.py:77): exact one-shot computation `minor/10^src_exp * rate * 10^tgt_exp` quantized once with `ROUND_HALF_EVEN` (500.5 → 500), cross-exponent handled in a single expression, positive-rate-only enforcement raising `AmountError`, unknown currencies rejected via `exponent_of`, rate accepted as int/float/Decimal.\n- **No regressions**: `format_amount`, `exponent_of`, and downstream modules (`discounts`, `proration`, `importer`, `model`) are untouched and consistent with original tests; public surface unchanged (FR-012).\n\nNo mismatches found; no edits were necessary.\n\nSTATUS: DONE",
+  "returncode": 0
+}

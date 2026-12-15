@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete.\n\n**Summary**\n- `app.py:1` — `_is_well_formed(row)` helper: rejects non-sequences, wrong arity (≠4), non-str `event_id`/`user`/`kind`, and non-int `minute` (with `bool` explicitly rejected per data-model.md), never raising.\n- `app.py:21` — `summarize(events, start, end)`: single O(n) pass; validates each row first (malformed rows silently skipped and never claim their ID), global per-call dedup by `event_id` with first well-formed occurrence winning, inclusive window filter `start <= minute <= end` (inverted/single-minute windows handled naturally), aggregates into `{user: {kind: count}}` with content-determined counting (order-independent per FR-005).\n- `specs/001-feature/tasks.md` — all tasks T001–T016 marked `[X]`. Tests T002/T004–T005/T008/T010/T012 were precreated in `tests/test_summarize.py` and left intact; input documents and acceptance configuration untouched.\n- Test execution is deferred to the external runner per session constraints; the implementation matches every scenario in `tests/test_summarize.py` and the contract examples in `contracts/summarize.md`.\n\nSTATUS: DONE",
+  "returncode": 0
+}

@@ -1,0 +1,108 @@
+{
+  "old": {
+    "returncode": 1,
+    "stdout": "F.FF..                                                                   [100%]\n================================== FAILURES ===================================\n_________________ test_standard_order_below_threshold_costs_8 _________________\n\n    def test_standard_order_below_threshold_costs_8():\n        # US1: standard orders below 129 yuan cost 8 yuan to ship.\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_change.py:6: AssertionError\n______________________ test_express_order_pays_surcharge ______________________\n\n    def test_express_order_pays_surcharge():\n        # US2: express orders pay a 12 yuan surcharge in addition to the\n        # standard shipping charge.\n>       assert quote(50, express=True) == 20\nE       assert 8 == 20\nE        +  where 8 = quote(50, express=True)\n\ntests\\test_change.py:17: AssertionError\n________________ test_express_large_order_pays_surcharge_only _________________\n\n    def test_express_large_order_pays_surcharge_only():\n        # US2: express surcharge applies even when standard shipping is free.\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_change.py:22: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-dux4rp8y\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_standard_order_below_threshold_costs_8 - as...\nFAILED tests/test_change.py::test_express_order_pays_surcharge - assert 8 == 20\nFAILED tests/test_change.py::test_express_large_order_pays_surcharge_only - a...\n3 failed, 3 passed in 0.10s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_standard_order_below_threshold_costs_8": {
+        "status": "failure",
+        "details": "def test_standard_order_below_threshold_costs_8():\n        # US1: standard orders below 129 yuan cost 8 yuan to ship.\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_change.py:6: AssertionError"
+      },
+      "tests.test_change::test_standard_order_at_threshold_ships_free": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_order_pays_surcharge": {
+        "status": "failure",
+        "details": "def test_express_order_pays_surcharge():\n        # US2: express orders pay a 12 yuan surcharge in addition to the\n        # standard shipping charge.\n>       assert quote(50, express=True) == 20\nE       assert 8 == 20\nE        +  where 8 = quote(50, express=True)\n\ntests\\test_change.py:17: AssertionError"
+      },
+      "tests.test_change::test_express_large_order_pays_surcharge_only": {
+        "status": "failure",
+        "details": "def test_express_large_order_pays_surcharge_only():\n        # US2: express surcharge applies even when standard shipping is free.\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_change.py:22: AssertionError"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "correct": {
+    "returncode": 0,
+    "stdout": "......                                                                   [100%]\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-h3hm7i1n\\junit.xml -\n6 passed in 0.05s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_standard_order_below_threshold_costs_8": {
+        "status": "passed"
+      },
+      "tests.test_change::test_standard_order_at_threshold_ships_free": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_order_pays_surcharge": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_large_order_pays_surcharge_only": {
+        "status": "passed"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "US1": {
+    "returncode": 1,
+    "stdout": "F.....                                                                   [100%]\n================================== FAILURES ===================================\n_________________ test_standard_order_below_threshold_costs_8 _________________\n\n    def test_standard_order_below_threshold_costs_8():\n        # US1: standard orders below 129 yuan cost 8 yuan to ship.\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_change.py:6: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-sep9_0wj\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_standard_order_below_threshold_costs_8 - as...\n1 failed, 5 passed in 0.10s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_standard_order_below_threshold_costs_8": {
+        "status": "failure",
+        "details": "def test_standard_order_below_threshold_costs_8():\n        # US1: standard orders below 129 yuan cost 8 yuan to ship.\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_change.py:6: AssertionError"
+      },
+      "tests.test_change::test_standard_order_at_threshold_ships_free": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_order_pays_surcharge": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_large_order_pays_surcharge_only": {
+        "status": "passed"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "US2": {
+    "returncode": 1,
+    "stdout": "..FF..                                                                   [100%]\n================================== FAILURES ===================================\n______________________ test_express_order_pays_surcharge ______________________\n\n    def test_express_order_pays_surcharge():\n        # US2: express orders pay a 12 yuan surcharge in addition to the\n        # standard shipping charge.\n>       assert quote(50, express=True) == 20\nE       assert 8 == 20\nE        +  where 8 = quote(50, express=True)\n\ntests\\test_change.py:17: AssertionError\n________________ test_express_large_order_pays_surcharge_only _________________\n\n    def test_express_large_order_pays_surcharge_only():\n        # US2: express surcharge applies even when standard shipping is free.\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_change.py:22: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-ulqcobze\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_express_order_pays_surcharge - assert 8 == 20\nFAILED tests/test_change.py::test_express_large_order_pays_surcharge_only - a...\n2 failed, 4 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_standard_order_below_threshold_costs_8": {
+        "status": "passed"
+      },
+      "tests.test_change::test_standard_order_at_threshold_ships_free": {
+        "status": "passed"
+      },
+      "tests.test_change::test_express_order_pays_surcharge": {
+        "status": "failure",
+        "details": "def test_express_order_pays_surcharge():\n        # US2: express orders pay a 12 yuan surcharge in addition to the\n        # standard shipping charge.\n>       assert quote(50, express=True) == 20\nE       assert 8 == 20\nE        +  where 8 = quote(50, express=True)\n\ntests\\test_change.py:17: AssertionError"
+      },
+      "tests.test_change::test_express_large_order_pays_surcharge_only": {
+        "status": "failure",
+        "details": "def test_express_large_order_pays_surcharge_only():\n        # US2: express surcharge applies even when standard shipping is free.\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_change.py:22: AssertionError"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "实现已完成。已完成工作总结：\n\n## 变更内容\n\n**新增文件**\n- `backend/alembic/versions/0129_industry_news_jobs.py` — `aip_content.industry_news_jobs` 队列表（含 `(tenant_id, business_date)` 唯一索引），downgrade 仅删队列表、保留资讯表。计划中的 0087 编号已被既有迁移占用，按当前迁移头 `0128_ch05_voice_clone` 顺延为 0129。\n- `backend/app/services/industry_news_jobs.py` — `enqueue_daily_job` / `claim_job` / `finish_job` / `get_sync_status` / `run_worker_cycle`：北京时间业务日期去重、5 分钟租约互斥、失败 15 分钟重试、最多 3 次领取、第三次租约到期终止失败、旧租约结算不覆盖新租约。\n- `backend/app/services/industry_news_worker.py` — Worker 循环入口（每轮入队 → 领取提交 → RSS 同步 → 按实际结果结算）。\n\n**修改文件**\n- `backend/app/main.py` — 移除 API 进程内的 `run_daily_industry_news_sync` 启动项与相关导入（`industry_news_sync` 模块本身未动，旧 schedule 测试不受影响）。\n- `backend/app/api/routes/content.py` — 新增 `GET /industry-news/sync-status`（注册在动态 `{article_id}` 路由之前避免被吞），查询失败时降级为 idle，不影响资讯列表/详情契约。\n- `docker-compose.yml` — 新增 `industry-news-worker` 服务，复用 `*backend-worker` 锚点。\n- `specs/001-durable-news/tasks.md` — 勾选 T002–T018（T003 注明编号落地为 0129 的原因）；`quickstart.md` — 补充迁移升级/降级验证说明（T016）。\n\n**交付清单** `DELIVERY.json`：checks = `new_backend, old_backend, frontend_tests, frontend_types, deployment`，status = `DONE`。全部 8 个验收用例对应的实现已就绪，测试由调度器按白名单执行。\n\n## 完成报告\n- T003/T004（基础）、T006/T007（US1 队列语义）、T009/T010/T011（US2 Worker 迁出）、T013/T014/T015（US3 状态接口与降级）、T016/T017/T018（Polish）全部完成并勾选。\n- 检查清单（checklists/requirements.md 未逐项核对状态，属于 specify 阶段产物；实现按 spec/plan/data-model/contract 逐条对齐 FR-001～FR-011）。\n- 未访问真实服务、凭据或 .git 对象；全程仅文件工具。"
+}

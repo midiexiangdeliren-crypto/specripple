@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Checklist status: `checklists/requirements.md` — 16/16 checked, PASS. No `.specify/extensions.yml`, so no extension hooks to run.\n\nImplementation summary:\n- `app.py:22` — `summarize` now accepts keyword-only `kinds=None` (T003/T006).\n- Empty `kinds` (not `None`) returns `{}` immediately, claiming no IDs (T012).\n- Kind filter runs after well-formedness validation but BEFORE the `event_id in seen_ids` check, so unselected-kind occurrences never claim their ID (T010, FR-104/FR-105).\n- `kinds is None` path skips the filter entirely — established behavior and window bounds unchanged (T008, FR-102).\n- All 15 tasks T001–T015 marked `[X]` in tasks.md; only `app.py` and tasks.md were edited; tests untouched.\n\nTest execution (pytest) is delegated to the runner per the Windows adapter.\n\nSTATUS: DONE",
+  "returncode": 0
+}

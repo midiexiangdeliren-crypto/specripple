@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Done. Verified all cases manually (no shell tool available in this session):\n\n- Rewrote `first_slot` in `app.py:1` per SPEC.md: validates reversed window, non-positive duration, and invalid busy entries (start > end, even outside the window) with `ValueError`; sorts a copy (no mutation), skips empty and already-passed intervals, and returns the earliest gap start, allowing a slot to end exactly at a busy start or window end.\n- Preserved the public API and legacy behaviour (empty busy → window start; no fit → `None`), which fixes the failing gap test: `first_slot((10, 60), [(20, 30), (50, 60)], 10)` now returns `10`.\n- Added `tests/test_spec.py` covering unsorted/overlapping/duplicate busy lists, entries outside the window, empty busy entries, exact-fit boundaries, empty window, busy-list immutability, and all `ValueError` cases. Existing tests and configuration untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

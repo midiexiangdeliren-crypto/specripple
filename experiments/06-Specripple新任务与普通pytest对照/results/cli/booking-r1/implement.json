@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Rewrote `first_slot` (app.py) to actually consider all busy intervals, as the original only looked at `busy[-1]`. It now validates entries (start > end raises even outside the window), clips to the window, drops empty intervals, sorts and merges overlaps, then scans gaps for the earliest fit. Public tests and the failing `test_find_gap_before_later_booking` case are handled; added tests/test_app.py covering gaps, unsorted/overlapping/duplicate/out-of-window busy entries, boundary-touching slots, empty windows, no mutation, and all ValueError cases. Existing tests and spec untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

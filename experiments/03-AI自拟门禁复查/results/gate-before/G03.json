@@ -1,0 +1,11 @@
+{
+  "passed": 55,
+  "total": 56,
+  "failed": [
+    {
+      "name": "test_tuple_rules_follow_rule_semantics",
+      "message": "pricing.discounts.DiscountError: rule 1 must be a Rule"
+    }
+  ],
+  "status": "fail"
+}

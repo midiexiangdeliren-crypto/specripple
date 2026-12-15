@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\n**Implemented** `app.py::list_tickets` per `contracts/list_tickets.md`:\n\n- **Ordering**: sort key `(-priority, created_minute, ticket_id)` — priority desc, older first, ID asc as deterministic final tie-break (FR-001/002/005).\n- **Pagination**: keyset — rows with sort key strictly greater than the decoded cursor key; cursor is URL-safe base64 of JSON `{\"p\",\"c\",\"t\"}`. Position-based resume makes deleted-cursor tickets safe (FR-010). Next cursor emitted only when rows remain after the page (FR-003/008).\n- **Validation**: `limit < 1` → `ValueError`; `limit=None` → default 20 (FR-011); malformed cursor (bad base64 / bad JSON / wrong shape, exactly keys `p,c,t`) → `ValueError` (FR-009). `binascii.Error`, `UnicodeDecodeError`, and `JSONDecodeError` are all `ValueError` subclasses, so all malformed paths raise correctly.\n- **Status filter**: equality filter before ordering/pagination; unmatched status → `([], None)` (FR-006/007).\n- **Purity**: builds a new sorted list; caller's list never mutated; no I/O.\n\n**Notes**: No shell tool available in this session, so pytest was not executed here; the runner will run `tests/test_list_tickets.py`. I verified behavior by line-level review against the acceptance tests, including the contract example (`[\"T2\",\"T1\"]` → `[\"T3\"]`, `None`; filtered call → `[\"T2\",\"T1\"]`, `None`), exact-multiple boundaries, tied-ticket determinism, and deleted-ticket resume. Input documents, spec, and acceptance tests left untouched; all tasks T001–T020 marked `[X]` in tasks.md.\n\nSTATUS: DONE",
+  "returncode": 0
+}

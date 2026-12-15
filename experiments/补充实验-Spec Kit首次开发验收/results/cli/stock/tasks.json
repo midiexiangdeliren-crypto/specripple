@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "tasks.md generated at `specs/001-feature/tasks.md`.\n\n**Completion report**\n\n- **Total tasks**: 15\n- **Per story**: US1 = 4 (T004–T007), US2 = 3 (T008–T010), US3 = 3 (T011–T013), Setup/Foundational = 3 (T001–T003), Polish = 2 (T014–T015)\n- **Parallel opportunities**: test tasks within each story (T004/T005, T008/T009, T011/T012, T002, T014); `app.py` tasks are sequential by design (single shared file)\n- **Independent test criteria**: each story phase carries its spec.md Independent Test and ends with a checkpoint runnable via `python -m pytest tests/test_reserve_batch.py -v`\n- **Suggested MVP scope**: Phase 1 + 2 + US1 (T001–T007) — delivers no-oversell batch reservation on its own\n- **Format validation**: all 15 tasks follow `- [ ] [ID] [P?] [Story?] Description with file path`; story labels only in story phases\n- **Constrained-field citations**: every data-model.md field (Stock key/value, Reservation Request request_id/sku/quantity, Reservation request_id/sku/quantity, Outcome status) is cited in at least one implementing task (T003, T006, T010, T013)\n\nExtension hooks: `.specify/extensions.yml` does not exist — skipped. `app.py` was not read or modified in this session.",
+  "returncode": 0
+}

@@ -1,0 +1,97 @@
+{
+  "root": "REQ-001",
+  "impacts": [
+    {
+      "id": "REQ-002",
+      "path": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "service/templates/appointment.txt",
+        "config/rollout_defaults.json",
+        "handbook/customer/cancellation.md"
+      ]
+    },
+    {
+      "id": "TASK-001",
+      "path": [
+        "REQ-001",
+        "REQ-002",
+        "TASK-001"
+      ],
+      "edges": [
+        "depended-on-by",
+        "depended-on-by"
+      ],
+      "depth": 2,
+      "sources": [
+        "handbook/customer/reminders.md",
+        "examples/schedule.json"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "path": [
+        "REQ-001",
+        "TASK-002"
+      ],
+      "edges": [
+        "depended-on-by"
+      ],
+      "depth": 1,
+      "sources": [
+        "tests/test_reminders.py"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "config/rollout_defaults.json",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "examples/schedule.json",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "handbook/customer/cancellation.md",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "handbook/customer/reminders.md",
+      "via": [
+        "TASK-001"
+      ]
+    },
+    {
+      "path": "service/reminders.py",
+      "via": [
+        "REQ-001"
+      ]
+    },
+    {
+      "path": "service/templates/appointment.txt",
+      "via": [
+        "REQ-002"
+      ]
+    },
+    {
+      "path": "tests/test_reminders.py",
+      "via": [
+        "TASK-002"
+      ]
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "`specs/001-feature/tasks.md` generated. No `.specify/extensions.yml` exists, so extension hooks were skipped.\n\n**Completion Report**\n\n- **Path**: `specs/001-feature/tasks.md`\n- **Total tasks**: 14\n  - Phase 1 Setup: 1 (T001)\n  - Phase 2 Foundational: 3 (T002–T004)\n  - US1 encodings (P1): 2 (T005, T006)\n  - US4 atomic output (P1): 2 (T007, T008)\n  - US2 quoting (P2): 2 (T009, T010)\n  - US3 duplicates (P2): 2 (T011, T012)\n  - Polish/edge cases: 2 (T013, T014)\n- **Parallel opportunities**: test tasks (T005/T007/T009/T011/T013) are logically independent, though all edit the same `tests/test_importer.py`; implementation is confined to one module per plan.md, so no cross-file parallelism.\n- **Independent test criteria**: US1 — BOM/CRLF file parses identically; US4 — failure leaves `out_dir` untouched/non-created, success publishes complete output; US2 — RFC 4180 values match exactly; US3 — each duplicated id reported with all occurrence line numbers.\n- **Suggested MVP scope**: US1 + US4 (the two P1 stories), after Phase 2 foundational.\n- **Format validation**: all tasks follow `- [ ] Txxx [P?] [USx?] description with file path`; story labels only in story phases; test tasks included per quickstart/plan and your request. Spec and code untouched.",
+  "returncode": 0
+}

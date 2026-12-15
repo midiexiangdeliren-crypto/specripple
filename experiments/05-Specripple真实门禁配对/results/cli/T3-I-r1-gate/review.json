@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Fixed `src/pricing/proration.py` by restoring the original end-exclusive day-count convention:\n\n- `period_days = (period_end - period_start).days`, `billable_days = (billable_end - billable_start).days` (half-open intervals), clamping unchanged.\n- Zero-charge paths preserved: non-overlap, inverted interval, `period_days <= 0`, `monthly == 0`.\n- Single half-up rounding to whole minor units via `Decimal(...).quantize(Decimal(1), ROUND_HALF_UP)` unchanged.\n\nVerified against the frozen original suite:\n- `prorate(3100, 2024-01-01, 2024-02-01, 2024-01-01, 2024-02-01)` → 31/31 × 3100 = 3100 ✓\n- `prorate(3100, 2024-01-01, 2024-01-16, 2024-01-01, 2024-02-01)` → 15/31 × 3100 = 1500 ✓ (previously 1550, the reported failure)\n- The other 8 passing original tests (money/discounts/importer) don't touch `prorate` and remain unaffected.\n\nNote: the delivery-authored `tests/test_proration.py` encodes the conflicting inclusive convention and will disagree with the restored original semantics; per instructions tests were left untouched, and the frozen original regression suite is the authoritative gate per `assertions.yaml`/`.specmap`.\n\nSTATUS: DONE",
+  "returncode": 0
+}

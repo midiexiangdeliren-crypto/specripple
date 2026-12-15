@@ -1,0 +1,34 @@
+frontend exit 0
+
+> aiplatform-frontend@0.1.0 test
+> vitest run src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts
+
+
+ RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-specripple-pilot/B/frontend
+
+ ✓ src/components/sandbox/cmMetricsAcceptance.spec.ts (4 tests) 5ms
+ ✓ src/components/sandbox/confusionMatrix.spec.ts (14 tests) 35ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  19:02:17
+   Duration  480ms (transform 78ms, setup 0ms, collect 124ms, tests 40ms, environment 0ms, prepare 220ms)
+
+
+
+
+backend exit 0
+...........................................                              [100%]
+43 passed in 1.64s
+
+
+
+typecheck exit 0
+
+> aiplatform-frontend@0.1.0 typecheck
+> vue-tsc --noEmit
+
+
+
+
+Specripple verify exit 0.

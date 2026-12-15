@@ -1,0 +1,12 @@
+{
+  "pytest": {
+    "returncode": 1,
+    "stdout": ".......F.............................                                    [100%]\n================================== FAILURES ===================================\n___ TestUserStory2IdempotentRetry.test_mixed_batch_retried_and_new_request ____\n\nself = <test_reserve_batch.TestUserStory2IdempotentRetry object at 0x0000023AE5983390>\n\n    def test_mixed_batch_retried_and_new_request(self):\n        \"\"\"US2 scenario 2: retried R1 is skipped as already handled; new R2 processed normally.\"\"\"\n        # First batch reserves R1.\n        _, reservations1, _ = reserve_batch({\"SKU1\": 10}, [(\"R1\", \"SKU1\", 6)])\n        # Second batch retries R1 and adds new R2.\n        remaining, reservations, outcomes = reserve_batch(\n            {\"SKU1\": 10},\n            [(\"R1\", \"SKU1\", 6), (\"R2\", \"SKU1\", 3)],\n            existing=reservations1,\n        )\n        assert outcomes == [(\"R1\", \"already_handled\"), (\"R2\", \"reserved\")]\n>       assert remaining == {\"SKU1\": 1}  # only R2's 3 units deducted\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: assert {'SKU1': 7} == {'SKU1': 1}\nE         \nE         Differing items:\nE         {'SKU1': 7} != {'SKU1': 1}\nE         Use -v to get more diff\n\ntests\\test_reserve_batch.py:113: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reserve_batch.py::TestUserStory2IdempotentRetry::test_mixed_batch_retried_and_new_request\n1 failed, 36 passed in 0.16s\n",
+    "stderr": "",
+    "total": 37,
+    "passed": 36,
+    "failed": [
+      "test_mixed_batch_retried_and_new_request"
+    ]
+  }
+}

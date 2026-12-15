@@ -1,0 +1,75 @@
+{
+  "passed": 66,
+  "total": 83,
+  "failed": [
+    {
+      "name": "test_parse_amount_exact[1e2-JPY-100]",
+      "message": "pricing.money.AmountError: not a plain decimal: '1e2'"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[100-weights4]",
+      "message": "TypeError: unsupported operand type(s) for *: 'decimal.Decimal' and 'float'"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[100-weights5]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[True-weights6]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[10.0-weights7]",
+      "message": "TypeError: slice indices must be integers or None or have an __index__ method"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[100-12]",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[100-weights9]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_allocate_rejects_invalid[100-5]",
+      "message": "TypeError: 'int' object is not iterable"
+    },
+    {
+      "name": "test_convert_valid[1-0.5-USD-EUR-1]",
+      "message": "AssertionError: assert 0 == 1"
+    },
+    {
+      "name": "test_convert_valid[-1-0.5-USD-EUR--1]",
+      "message": "AssertionError: assert 0 == -1"
+    },
+    {
+      "name": "test_convert_valid[100-2-USD-USD-200]",
+      "message": "AssertionError: assert 100 == 200"
+    },
+    {
+      "name": "test_convert_valid[123456789-0.0065-JPY-USD-802469]",
+      "message": "AssertionError: assert 80246913 == 802469"
+    },
+    {
+      "name": "test_convert_tie_away_from_zero_two_decimals",
+      "message": "AssertionError: assert 2 == 3"
+    },
+    {
+      "name": "test_convert_rejects_invalid[100-0.5-USD-EUR]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_convert_rejects_invalid[100-True-USD-EUR]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_convert_rejects_invalid[10.5-1.5-USD-EUR]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    },
+    {
+      "name": "test_convert_rejects_invalid[True-1.5-USD-EUR]",
+      "message": "Failed: DID NOT RAISE AmountError"
+    }
+  ],
+  "status": "fail"
+}

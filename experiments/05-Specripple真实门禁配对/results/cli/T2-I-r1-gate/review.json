@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Reviewed BRIEF.md, SPEC.md, the contract `specs/001-feature/contracts/discounts.md`, `src/pricing/discounts.py`, and both test suites against the original regression report (PASS).\n\nFindings:\n\n- **Validation (FR-007/FR-008)**: `_validate` checks kind, non-negative/defined value, whole-unit fixed values, and int-only non-negative caps (rejecting `bool`), rule-by-rule in application order — matches the contract exactly.\n- **Rounding (FR-012)**: percentage discounts are rounded half-up to whole minor units before the cap is applied (`discounts.py:47`).\n- **Caps (FR-003/FR-004/FR-011)**: `min(discount, cap)` applied per rule, after rounding; zero cap is valid and reported as 0.\n- **Ordering (FR-005/FR-006)**: strict supplied order, each rule against the remaining amount, early stop with later rules omitted from the breakdown, no rejection.\n- **Flooring (FR-009)**: `discount = min(discount, remaining)` keeps the final amount non-negative while preserving the full breakdown (matches `test_percent_over_100_floors_at_zero` and the fixed-500-on-300 case).\n- **Empty rule set (FR-010)**: returns `(amount, [])`.\n- Determinism (SC-003) holds: pure arithmetic on `Decimal`/ints, no state.\n\nAll visible tests and original tests align with the implementation and the frozen spec/contract examples; the original regression suite passes. No mismatches or regressions found, so no edits to `src/pricing/discounts.py` were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

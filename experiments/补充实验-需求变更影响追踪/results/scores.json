@@ -1,0 +1,266 @@
+[
+  {
+    "task": "reminders",
+    "arm": "A",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "config/rollout_defaults.json",
+      "examples/schedule.json",
+      "handbook/customer/reminders.md",
+      "service/reminders.py",
+      "service/templates/appointment.txt",
+      "tests/test_reminders.py"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "config/rollout_defaults.json",
+      "examples/schedule.json",
+      "handbook/customer/reminders.md",
+      "service/reminders.py",
+      "service/templates/appointment.txt",
+      "tests/test_reminders.py"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.05s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.52s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  },
+  {
+    "task": "reminders",
+    "arm": "B",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "config/rollout_defaults.json",
+      "examples/schedule.json",
+      "handbook/customer/reminders.md",
+      "service/reminders.py",
+      "service/templates/appointment.txt",
+      "tests/test_reminders.py"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "config/rollout_defaults.json",
+      "examples/schedule.json",
+      "handbook/customer/reminders.md",
+      "service/reminders.py",
+      "service/templates/appointment.txt",
+      "tests/test_reminders.py"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.04s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.51s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  },
+  {
+    "task": "exports",
+    "arm": "A",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "engine/expiration.py",
+      "ops/schedules/export_cleanup.json",
+      "support/examples/purge_preview.csv",
+      "support/runbooks/archive.md",
+      "tests/test_expiration.py",
+      "ui/copy/export_details.json"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "engine/expiration.py",
+      "ops/schedules/export_cleanup.json",
+      "support/examples/purge_preview.csv",
+      "support/runbooks/archive.md",
+      "tests/test_expiration.py",
+      "ui/copy/export_details.json"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.04s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.51s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  },
+  {
+    "task": "exports",
+    "arm": "B",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "engine/expiration.py",
+      "ops/schedules/export_cleanup.json",
+      "support/examples/purge_preview.csv",
+      "support/runbooks/archive.md",
+      "tests/test_expiration.py",
+      "ui/copy/export_details.json"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "engine/expiration.py",
+      "ops/schedules/export_cleanup.json",
+      "support/examples/purge_preview.csv",
+      "support/runbooks/archive.md",
+      "tests/test_expiration.py",
+      "ui/copy/export_details.json"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.04s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.50s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  },
+  {
+    "task": "batch",
+    "arm": "A",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "docs/api/reference.md",
+      "examples/sdk_limits.json",
+      "gateway/limits.json",
+      "tests/test_batch_lookup.py",
+      "web/locales/en/lookup.json",
+      "worker/batch_lookup.py"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "docs/api/reference.md",
+      "examples/sdk_limits.json",
+      "gateway/limits.json",
+      "tests/test_batch_lookup.py",
+      "web/locales/en/lookup.json",
+      "worker/batch_lookup.py"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.05s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.50s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  },
+  {
+    "task": "batch",
+    "arm": "B",
+    "analysis_state": "ok",
+    "parsed": true,
+    "implementation_state": "ok",
+    "total": 6,
+    "identified": [
+      "docs/api/reference.md",
+      "examples/sdk_limits.json",
+      "gateway/limits.json",
+      "tests/test_batch_lookup.py",
+      "web/locales/en/lookup.json",
+      "worker/batch_lookup.py"
+    ],
+    "analysis_misses": [],
+    "analysis_extra": [],
+    "verified": [
+      "docs/api/reference.md",
+      "examples/sdk_limits.json",
+      "gateway/limits.json",
+      "tests/test_batch_lookup.py",
+      "web/locales/en/lookup.json",
+      "worker/batch_lookup.py"
+    ],
+    "implementation_misses": [],
+    "unrelated_edits": [],
+    "pytest": {
+      "returncode": 0,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.04s\n",
+      "stderr": "",
+      "total": 2,
+      "passed": 2,
+      "failed": []
+    },
+    "independent_behavior": {
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed, 2 deselected in 0.51s\n",
+      "stderr": "",
+      "total": 1,
+      "passed": 1,
+      "failed": []
+    }
+  }
+]

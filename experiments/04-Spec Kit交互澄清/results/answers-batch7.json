@@ -1,0 +1,1 @@
+[{"run":"T4-I-r2","number":4,"response":"Write one JSON file per invoice, named <id>.json using the decoded id verbatim. Each file contains exactly id, currency, and amount, with amount expressed as an integer in minor units."}]

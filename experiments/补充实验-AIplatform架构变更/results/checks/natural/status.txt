@@ -1,0 +1,14 @@
+ M backend/app/main.py
+ M backend/app/services/industry_news_sync.py
+ M backend/app/worker_health.py
+ M docker-compose.yml
+?? .specify/feature.json
+?? BRIEF.md
+?? backend/app/news/__init__.py
+?? backend/app/news/worker.py
+?? backend/news_sqlite_compat.py
+?? backend/tests/test_industry_news_worker.py
+?? specs/001-news-worker/checklists/requirements.md
+?? specs/001-news-worker/plan.md
+?? specs/001-news-worker/spec.md
+?? specs/001-news-worker/tasks.md

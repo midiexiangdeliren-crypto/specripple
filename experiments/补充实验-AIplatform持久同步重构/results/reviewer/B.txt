@@ -1,0 +1,9 @@
+........F                                                                [100%]
+================================== FAILURES ===================================
+__________ test_home_program_loads_status_independently_of_articles ___________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:225: in test_home_program_loads_status_independently_of_articles
+    assert "/content/industry-news/sync-status" in api
+E   assert '/content/industry-news/sync-status' in "// M2 前端 API 封装：行业动态与章节内容。\nimport { http } from './http'\n\nexport interface PageInfo {\n  nextCursor: string | null...se = await http.get(\n    `/courses/${courseId}/chapters/${chapterId}/content`,\n  )\n  return response.data.data\n}\n"
+=========================== short test summary info ===========================
+FAILED backend::test_home_program_loads_status_independently_of_articles - as...
+1 failed, 8 passed in 3.69s

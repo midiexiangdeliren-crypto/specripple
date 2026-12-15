@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 129.18770609999774,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Completed. Wrote `test_g03.py` in the G03 session directory — a compact pytest gate importing `Rule`, `DiscountError`, and `apply_rules` from the public `pricing.discounts` module (with conservative `sys.path` candidates for `src/`).\n\nCoverage summary (~35 tests):\n- **US1 order + caps**: all four acceptance scenarios, including order-sensitive totals 700/720 and the cap-bound (880) and cap-non-binding cases.\n- **US2 rejection**: oversized fixed discount rejected at rule 1, cap-made-affordable case, unaffordable second rule at position 2, first-failure-wins ordering, amount-before-rules, and parametrized invalid rules (out-of-range/fractional/negative/bool/non-finite/string/Fraction values, bad kinds and caps) plus invalid starting amounts and malformed entries.\n- **US3 rounding + breakdown**: half-up rounding (105 → 94), rounding-before-cap (→ 95), repeated/blank codes with zero entries, empty-rules result, zero-balance behaviors, percent boundaries, fractional percent and integral float/Decimal normalization, tuple-form rules.\n- **Invariants**: DiscountError is a ValueError, breakdown reconciles to the starting amount, and inputs are not mutated on success or failure.\n\nThe file was not executed and no application code was touched, per instructions."
+}

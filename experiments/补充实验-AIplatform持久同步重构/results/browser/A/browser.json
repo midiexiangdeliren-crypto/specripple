@@ -1,0 +1,14 @@
+{
+  "successfulStatus": {
+    "statusRequests": 0,
+    "errors": [],
+    "articleVisible": true,
+    "statusLabel": null
+  },
+  "failedStatus": {
+    "statusRequests": 0,
+    "errors": [],
+    "articleVisible": true,
+    "statusLabel": null
+  }
+}

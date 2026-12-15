@@ -1,0 +1,12 @@
+{
+  "paths": [
+    "config/rollout_defaults.json",
+    "examples/schedule.json",
+    "handbook/customer/reminders.md",
+    "service/reminders.py",
+    "service/templates/appointment.txt",
+    "tests/test_reminders.py"
+  ],
+  "parsed": true,
+  "state": "ok"
+}

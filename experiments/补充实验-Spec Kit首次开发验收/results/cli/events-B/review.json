@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. I followed the speckit-implement skill, read BRIEF.md, the spec/plan/tasks/contract, and the pytest acceptance tests.\n\nReview findings on `app.py` against the contract (contracts/summarize.md) and FR-001..FR-009:\n\n- Validation helper (`app.py:1`): exact arity 4, str `event_id`/`user`/`kind`, int `minute` with `bool` rejected — matches FR-006 and data-model rules.\n- Dedup: global per-call set; the ID is claimed only after validation passes, so a malformed first occurrence never claims its ID and a later well-formed row counts (FR-003, FR-004) — `app.py:29-31`.\n- Window: inclusive `start <= minute <= end`, so inverted windows naturally yield `{}` and `start == end` counts that single minute (FR-001) — `app.py:32`.\n- Aggregation: content-determined bucket counting, order-independent (FR-005); zero-count users never appear (FR-009) — `app.py:34-35`.\n- Malformed rows and non-matching events are silently skipped; no code path raises (FR-007, FR-008).\n\nFeedback from the verify run: `pytest` exit 0 (22 passed), Specripple verify exit 0. No supported problems found, so no changes to `app.py` were needed. Acceptance tests, `assertions.yaml`, and all input documents remain untouched, and all tasks in `specs/001-feature/tasks.md` are already marked `[X]`. No `.specify/extensions.yml` exists, so no hooks were dispatched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

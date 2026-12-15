@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Plan workflow complete (no extension hooks registered — `.specify/extensions.yml` absent; skipped silently).\n\n- **Branch**: `001-feature`\n- **Plan**: `specs/001-feature/plan.md`\n- **Artifacts**: `specs/001-feature/contracts/money.md` (public API contract for `parse_amount`, `allocate`, `convert`)\n- Constitution check: template only, no gates — no violations. No NEEDS CLARIFICATION items remained (all resolved in spec clarifications), so design decisions (reject over-precise parse, largest-remainder allocation, half-even single-round conversion, same-currency identity pass-through) are recorded in the plan's Design Notes.\n- Spec and application code untouched; next stage is `$speckit-tasks` (Phase 2), which creates `tasks.md`.",
+  "returncode": 0
+}

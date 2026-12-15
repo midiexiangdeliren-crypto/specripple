@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 49.83737569999357,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Completed. `test_g06.py` written in the G06 gate directory — 25 test cases importing `prorate` and `ProrationError` from the public `pricing.proration` module (stdlib + pytest only, with a guarded `./src` path shim).\n\nCoverage:\n- **US1 partial periods**: all four acceptance examples (31/29/28/30-day periods incl. leap year), exact-match, year-boundary span\n- **US2 clamping**: left/right overlap, enclosing interval, four disjoint/boundary-touch cases, empty interval, one-day period\n- **US3 rounding/validation**: half-away-from-zero for ±101, 3-day rounding (33/34), zero amount, `ProrationError` subclass check, invalid billing periods (zero-length/reversed, incl. precedence over zero-shortcuts), reversed service intervals outside the period, billing-period validation precedence, negative credit bounds\n\nApplication code was not run or modified, per instructions."
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. I checked the implementation in `src/pricing/discounts.py` against BRIEF.md, the frozen SPEC.md, the contract (`specs/001-feature/contracts/discounts.md`), the visible tests, and the frozen original regression suite (reported PASS).\n\nFindings — no mismatches:\n\n- Signature and types match the contract: `DiscountError(ValueError)`, frozen `Rule(kind, value, cap, code)`, `apply_rules(amount, rules) -> (final_amount, [(code, discount), ...])`.\n- FR-001: negative starting amount rejected in `_validate` before any rule is applied (discounts.py:27-29).\n- FR-002/FR-004: strict in-order application, running amount carried forward, per-rule `(code, discount)` pairs returned in order (discounts.py:55-66).\n- FR-003/FR-007: discount bounded by cap then by remaining amount, so the final amount never goes negative (discounts.py:61-63).\n- FR-005/FR-009: percent outside 0..100, non-positive or non-integral fixed values, unknown kinds, and negative caps all raise `DiscountError`; validation runs up front, so there is no partial application (matches `test_rejection_is_whole_operation_no_partial_application`).\n- FR-008: percentage discounts rounded ROUND_HALF_UP to whole minor units before feeding the running amount (discounts.py:57-58), verified by the 999 → 100/90/809 and 0.5 → 1 rounding tests.\n- Edge cases (cap equal to raw discount, zero cap, empty rules, duplicates) all behave per spec.\n\nThe original regression suite passed, and all visible discount tests are consistent with the implementation. No changes to `src/pricing/discounts.py` were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

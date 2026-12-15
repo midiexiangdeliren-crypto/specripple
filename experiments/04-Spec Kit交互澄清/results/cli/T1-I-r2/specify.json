@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Spec stage complete.\n\n**Feature directory**: `specs/001-feature/`\n**Spec file**: `specs/001-feature/spec.md`\n**Checklist**: `specs/001-feature/checklists/requirements.md`\n\nSummary:\n- Wrote the specification for exact multi-currency money support per BRIEF.md, using the spec template: 3 user stories (precise parsing P1, weighted allocation P2, rate-based conversion P3), functional requirements FR-001–FR-010, key entities, measurable success criteria SC-001–SC-005, and assumptions.\n- No implementation details or application code were written; the spec stays technology-agnostic per the skill guidelines.\n- 4 unresolved choices are marked as `[NEEDS CLARIFICATION]` and deliberately left unanswered for the clarification stage: over-precise input handling (reject vs. explicit policy), allocation remainder rule, conversion rounding rule, and same-currency conversion behavior. The checklist notes the marker count exceeds the usual 3-marker limit, with the same-currency question flagged as the lowest-impact candidate if trimming is needed.\n- Checklist status: all items pass except \"No [NEEDS CLARIFICATION] markers remain\" (intentional for this stage). Ready for `$speckit-clarify`.",
+  "returncode": 0
+}

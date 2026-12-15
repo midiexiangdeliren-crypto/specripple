@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "The single bug explains all 12 failures: `_encode_cursor` stored `+priority` while `_sort_key` compares with `-priority`, so the keyset filter `_sort_key(row) > cursor_key` (app.py:53) matched nothing, making every `after=` page empty and truncating walks. Cursors are opaque to callers, so encoding the actual sort key (`-priority, created_minute, ticket_id`) is correct and keeps delete-safety and tie determinism intact.\n\nI don't have a shell tool in this session, so I couldn't re-run pytest locally; the fix is verified against the test logic. Input documents and tests are untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

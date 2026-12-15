@@ -37,9 +37,21 @@ experiment3/snapshots/
 # per-turn task package (rebuild with `planctl delta`); read it, do not commit it
 SPEC-DELTA.md
 
-# compiled manuscript output (XeLaTeX); source is the .tex next to it
-paper/*.pdf
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.toc
+# Manuscript and course material kept locally.
+/paper/
+/PAPER-VIABILITY.md
+/spec-coding-migration/论文方向/
+/spec-coding-migration/docs/plans/paper-direction.md
+/spec-coding-migration/docs/plans/paper-literature.md
+/spec-coding-migration/docs/plans/paper-positioning.md
+
+# Keep raw trial logs and external application copies local.
+/experiments/*/setup-discarded/
+/experiments/*/results/cli-default-pilot/
+/experiments/**/*.jsonl
+/experiments/**/*.stderr.txt
+/experiments/**/*.xml
+/experiments/**/*.png
+/experiments/**/*.diff
+/experiments/*AIplatform*/results/submissions/
+/experiments/*AIplatform*/results/checks/*/untracked/

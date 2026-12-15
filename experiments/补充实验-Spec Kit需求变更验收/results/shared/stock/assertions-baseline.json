@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "frozen_at": "2026-12-06",
+  "reason": "Approved change tests and prior passing regression tests",
+  "assertions": {
+    "fail_to_pass": [
+      {
+        "checker": "command",
+        "file": "",
+        "text": "",
+        "pattern": "",
+        "command": "python -m pytest -q -p no:cacheprovider tests",
+        "timeout": 75.0
+      }
+    ],
+    "pass_to_pass": []
+  }
+}

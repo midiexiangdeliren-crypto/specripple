@@ -1,0 +1,70 @@
+{
+  "old": {
+    "returncode": 1,
+    "stdout": "FF.                                                                      [100%]\n================================== FAILURES ===================================\n__________________________________ test_US1 ___________________________________\n\n    def test_US1():\n>       assert credits(\"group\") == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group')\n\ntests\\test_oracle.py:5: AssertionError\n__________________________________ test_US2 ___________________________________\n\n    def test_US2():\n>       assert credits(\"group\", seats=3, evening=True) - credits(\"group\", seats=3) == 2\nE       AssertionError: assert (6 - 6) == 2\nE        +  where 6 = credits('group', seats=3, evening=True)\nE        +  and   6 = credits('group', seats=3)\n\ntests\\test_oracle.py:10: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-dbz96etv\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US1 - AssertionError: assert 2 == 3\nFAILED tests/test_oracle.py::test_US2 - AssertionError: assert (6 - 6) == 2\n2 failed, 1 passed in 0.10s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "failure",
+        "details": "def test_US1():\n>       assert credits(\"group\") == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group')\n\ntests\\test_oracle.py:5: AssertionError"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "failure",
+        "details": "def test_US2():\n>       assert credits(\"group\", seats=3, evening=True) - credits(\"group\", seats=3) == 2\nE       AssertionError: assert (6 - 6) == 2\nE        +  where 6 = credits('group', seats=3, evening=True)\nE        +  and   6 = credits('group', seats=3)\n\ntests\\test_oracle.py:10: AssertionError"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "correct": {
+    "returncode": 0,
+    "stdout": "...                                                                      [100%]\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-15ckfw0_\\junit.xml -\n3 passed in 0.04s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "passed"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "passed"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "US1": {
+    "returncode": 1,
+    "stdout": "F..                                                                      [100%]\n================================== FAILURES ===================================\n__________________________________ test_US1 ___________________________________\n\n    def test_US1():\n>       assert credits(\"group\") == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group')\n\ntests\\test_oracle.py:5: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-8nx47elq\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US1 - AssertionError: assert 2 == 3\n1 failed, 2 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "failure",
+        "details": "def test_US1():\n>       assert credits(\"group\") == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group')\n\ntests\\test_oracle.py:5: AssertionError"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "passed"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "US2": {
+    "returncode": 1,
+    "stdout": ".F.                                                                      [100%]\n================================== FAILURES ===================================\n__________________________________ test_US2 ___________________________________\n\n    def test_US2():\n>       assert credits(\"group\", seats=3, evening=True) - credits(\"group\", seats=3) == 2\nE       AssertionError: assert (9 - 9) == 2\nE        +  where 9 = credits('group', seats=3, evening=True)\nE        +  and   9 = credits('group', seats=3)\n\ntests\\test_oracle.py:10: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-1tmd5lg0\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US2 - AssertionError: assert (9 - 9) == 2\n1 failed, 2 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "passed"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "failure",
+        "details": "def test_US2():\n>       assert credits(\"group\", seats=3, evening=True) - credits(\"group\", seats=3) == 2\nE       AssertionError: assert (9 - 9) == 2\nE        +  where 9 = credits('group', seats=3, evening=True)\nE        +  and   9 = credits('group', seats=3)\n\ntests\\test_oracle.py:10: AssertionError"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  }
+}

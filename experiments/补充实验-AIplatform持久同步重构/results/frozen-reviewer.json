@@ -1,0 +1,8 @@
+{
+  "base": "432471ab7da6582374070352d83e093224af715e",
+  "files": {
+    "BRIEF.md": "343b0d3a4d2fe70ad84be548fecb8b8bbf410cb657f4b2204582bfc4f84d8019",
+    "PROTOCOL.md": "2f9b2df3c51fd7d5d415aa9fe8f4ed7b3d75fc331452f9e86049c7aaa5b66b24",
+    "reviewer/test_durable_news.py": "8db130f9ecc0f4c69e40e91e068d26c1a7dc8eab29d9e9633af9427490ea18dc"
+  }
+}

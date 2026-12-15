@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Fixed. Root cause: `_decode_cursor` returns a 4-tuple `(p, c, t, nf)` but `list_tickets` unpacked only 2 values, which broke every cursor path — including legacy cursors without `nf`, since decoding them also returns 4 values. That single line accounted for all 18 failures.\n\nThe fix at app.py:71-74 unpacks all four values, rejects ordering mismatch, and rebuilds the signed keyset key via `_sort_key` before the strict-greater filter, preserving position-based resume semantics for deleted cursor tickets and stable boundaries between fully tied tickets.",
+  "returncode": 0
+}

@@ -1,0 +1,23 @@
+{
+  "passed": 27,
+  "total": 31,
+  "failed": [
+    {
+      "name": "test_half_rounds_away_from_zero_negative",
+      "message": "pricing.proration.ProrationError: monthly must not be negative"
+    },
+    {
+      "name": "test_reversed_service_interval_rejected_outside_period[start0-end0]",
+      "message": "Failed: DID NOT RAISE ProrationError"
+    },
+    {
+      "name": "test_reversed_service_interval_rejected_outside_period[start1-end1]",
+      "message": "Failed: DID NOT RAISE ProrationError"
+    },
+    {
+      "name": "test_negative_charge_bounded_between_amount_and_zero",
+      "message": "pricing.proration.ProrationError: monthly must not be negative"
+    }
+  ],
+  "status": "fail"
+}

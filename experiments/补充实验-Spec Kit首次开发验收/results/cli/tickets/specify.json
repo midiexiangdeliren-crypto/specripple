@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Completion report:\n\n- **SPECIFY_FEATURE_DIRECTORY**: `specs/001-feature`\n- **SPEC_FILE**: `specs/001-feature/spec.md`\n- **Checklist**: `specs/001-feature/checklists/requirements.md` — all items pass on first validation, no [NEEDS CLARIFICATION] markers\n- **app.py**: unchanged\n\nSpec covers three user stories: paginated urgent-first/oldest-first queue (P1), optional status filter (P2), deterministic pagination over fully tied tickets (P3). Twelve functional requirements including explicit rules for malformed cursors (rejected), deleted cursor tickets (resume from ordering position, no dupes/omissions), and total-order tie-breaking.\n\nAssumptions recorded where the brief was silent:\n- Priority is an ordered integer where higher = more urgent; creation time has minute granularity\n- Final tie-break is ascending ticket ID, giving a total order and deterministic page boundaries\n- Default page size ~10–20 when unspecified; single-status filter only; unrecognized status yields an empty result, not an error\n- Queue is in-memory (matches the `app.py` `list_tickets` row signature); persistence/transport out of scope\n\nReady for `$speckit-clarify` or `$speckit-plan`.",
+  "returncode": 0
+}

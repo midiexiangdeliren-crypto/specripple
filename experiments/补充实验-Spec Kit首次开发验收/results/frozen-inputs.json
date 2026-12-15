@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "briefs.json": "18435451af2308c7d10dc60b7da23b80c0d30370ca0274c7325b90226f6b8a40",
+    "PROTOCOL.md": "1b386fc0d242130cd8de03cf970b1fba89eecf445ff306e5ec9ead31847ec6c6",
+    "reviewer/criteria.md": "8b3afc922ed92da902b4f4cfb0e9dfc1d8e0dfda7d11f6381fe06568eac34403",
+    "reviewer/test_events.py": "6fff9b2eddbe56f247573bbeade5225d7c26a95f183ce10a724fe50c81da5b3c",
+    "reviewer/test_stock.py": "93230f49c547fc98496d0215c8b828a393573ccc4064e26d4f2a800e7b0618a8",
+    "reviewer/test_tickets.py": "25a776bad488bb5cb2bfba59dcf5836be971658972a2cadc978963de7658c683"
+  },
+  "spec_kit_commit": "eab9f1649e25a3c73bbe3e58d4de6028c5875daf",
+  "model": "glm-5.3-flash"
+}

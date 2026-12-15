@@ -1,0 +1,36 @@
+{
+  "returncode": 1,
+  "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"python -m pytest -q -p no:cacheprovider tests\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: e_batch.py::TestContractExamples::test_no_oversell_under_competing_batches[18]\\nFAILED tests/test_reserve_batch.py::TestContractExamples::test_no_oversell_under_competing_batches[19]\\n37 failed in 0.19s\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 1,\n    \"passed\": 0,\n    \"failed\": 1\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze model-authored acceptance command before implementation\"\n  }\n}\n",
+  "stderr": "",
+  "evidence": {
+    "groups": {
+      "fail_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests",
+          "status": "fail",
+          "detail": "exit 1: e_batch.py::TestContractExamples::test_no_oversell_under_competing_batches[18]\nFAILED tests/test_reserve_batch.py::TestContractExamples::test_no_oversell_under_competing_batches[19]\n37 failed in 0.19s"
+        }
+      ],
+      "pass_to_pass": []
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Freeze model-authored acceptance command before implementation"
+    }
+  }
+}

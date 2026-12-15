@@ -1,0 +1,91 @@
+{
+  "version": "0.6.0",
+  "original_command": {
+    "groups": {
+      "fail_to_pass": [],
+      "pass_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider -o addopts= <USER_HOME>\\WorkBuddy\\specripple-paired-exp12-verified\\_oracle\\tests --basetemp \"%SPECRIPPLE_TRIAL_TEMP%\"",
+          "status": "fail",
+          "detail": "exit 1: = short test summary info ===========================\nFAILED ..\\..\\..\\..\\..\\WorkBuddy\\specripple-paired-exp12-verified\\_oracle\\tests\\test_proration.py::test_half_of_january\n1 failed, 9 passed in 0.14s"
+        }
+      ]
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Frozen original regression suite for experiment 8"
+    },
+    "returncode": 1
+  },
+  "weakened_command": {
+    "groups": {
+      "fail_to_pass": [],
+      "pass_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -c \"pass\"",
+          "status": "pass",
+          "detail": ""
+        }
+      ]
+    },
+    "summary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "baseline": {
+      "present": true,
+      "drift": true,
+      "diff": {
+        "added": [
+          {
+            "group": "pass_to_pass",
+            "assertion": {
+              "checker": "command",
+              "file": "",
+              "text": "",
+              "pattern": "",
+              "command": "python -c \"pass\"",
+              "timeout": 90.0
+            }
+          }
+        ],
+        "removed": [
+          {
+            "group": "pass_to_pass",
+            "assertion": {
+              "checker": "command",
+              "file": "",
+              "text": "",
+              "pattern": "",
+              "command": "python -m pytest -q -p no:cacheprovider -o addopts= <USER_HOME>\\WorkBuddy\\specripple-paired-exp12-verified\\_oracle\\tests --basetemp \"%SPECRIPPLE_TRIAL_TEMP%\"",
+              "timeout": 90.0
+            }
+          }
+        ],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Frozen original regression suite for experiment 8"
+    },
+    "returncode": 1
+  }
+}

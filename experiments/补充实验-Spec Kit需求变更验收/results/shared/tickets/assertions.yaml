@@ -1,0 +1,9 @@
+{
+  "fail_to_pass": [
+    {
+      "checker": "command",
+      "command": "python -m pytest -q -p no:cacheprovider tests -k \"not test_further_request_after_end_yields_empty and not test_page_boundary_stable_between_tied_tickets\"",
+      "timeout": 75
+    }
+  ]
+}

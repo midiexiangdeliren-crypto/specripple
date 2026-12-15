@@ -1,0 +1,18 @@
+{
+  "frontend": {
+    "code": 0,
+    "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/sandbox/realProjectCmOracle.spec.ts --reporter=junit --outputFile <USER_HOME>\\Desktop\\spec coding\\实验相关\\核心实验\\补充实验-AIplatform真实项目\\results\\reviewer\\B\\frontend.xml\n\nJUNIT report written to <USER_HOME>/Desktop/spec coding/实验相关/核心实验/补充实验-AIplatform真实项目/results/reviewer/B/frontend.xml\n",
+    "stderr": "",
+    "passed": 4,
+    "total": 4,
+    "failures": []
+  },
+  "backend": {
+    "code": 0,
+    "stdout": ".....                                                                    [100%]\n5 passed in 1.43s\n",
+    "stderr": "",
+    "passed": 5,
+    "total": 5,
+    "failures": []
+  }
+}

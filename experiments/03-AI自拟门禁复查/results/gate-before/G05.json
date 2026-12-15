@@ -1,0 +1,11 @@
+{
+  "passed": 28,
+  "total": 29,
+  "failed": [
+    {
+      "name": "test_charge_within_full_amount_and_independent_of_extension",
+      "message": "assert 1900 == 1500"
+    }
+  ],
+  "status": "fail"
+}

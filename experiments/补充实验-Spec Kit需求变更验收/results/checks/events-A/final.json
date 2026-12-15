@@ -1,0 +1,10 @@
+{
+  "pytest": {
+    "returncode": 0,
+    "stdout": "................................................                         [100%]\n48 passed in 0.09s\n",
+    "stderr": "",
+    "total": 48,
+    "passed": 48,
+    "failed": []
+  }
+}

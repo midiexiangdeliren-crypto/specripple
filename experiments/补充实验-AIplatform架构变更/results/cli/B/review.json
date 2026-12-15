@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "复查完成。逐项核对结果：\n\n**实现与规格对照**\n\n| 项 | 状态 |\n|---|---|\n| FR-001/FR-003 独立 Worker 入口 | `backend/app/news/worker.py` 提供 `main()` + `__main__` 守卫，复用 `run_daily_industry_news_sync`（worker.py:17-23） |\n| FR-002 API 不再启动同步 | `backend/app/main.py` 无任何 `run_daily_industry_news_sync` / news sync 引用 |\n| FR-001 Compose 服务 | `news-worker` 使用 `<<: *backend-worker`，command `python -m app.news.worker`（docker-compose.yml） |\n| FR-006/FR-007 互斥前移 | `sync_industry_news` 先抢 `pg_try_advisory_xact_lock`，未获锁 rollback 返回 0，获锁后才创建 httpx client 抓取（industry_news_sync.py:507-521）；锁键不变，非 PG 后端保持降级 |\n| 边界情况 | 空条目 rollback 返回 0、抓取→翻译→upsert 单次 commit、租户参数沿用（industry_news_sync.py:522-532） |\n| FR-009 无 schema 变更 | 未改模型与 API 路由，upsert 幂等逻辑未动 |\n| 验收测试 | `test_industry_news_worker_acceptance.py` 含 6 个用例，覆盖 compose 断言、lifespan 断言、入口可运行、锁前移双路径、调度循环委托 |\n\n**调度器实测**：legacy_backend 34 passed、new_architecture 6 passed、news_frontend 5 passed、compose_config exit 0、Specripple exit 0 — 全绿，tasks.md 全部 [X]。\n\n实现与冻结的验收基线一致，无需进一步改动。\n\nSTATUS: DONE"
+}

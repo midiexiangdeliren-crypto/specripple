@@ -1,0 +1,71 @@
+{
+  "checks": {
+    "frontend": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-specripple-pilot/B/frontend\n\n ✓ src/components/sandbox/cmMetricsAcceptance.spec.ts (4 tests) 5ms\n ✓ src/components/sandbox/confusionMatrix.spec.ts (14 tests) 33ms\n\n Test Files  2 passed (2)\n      Tests  18 passed (18)\n   Start at  19:01:15\n   Duration  513ms (transform 88ms, setup 0ms, collect 130ms, tests 38ms, environment 0ms, prepare 242ms)\n\n",
+      "stderr": ""
+    },
+    "backend": {
+      "code": 0,
+      "stdout": "...........................................                              [100%]\n43 passed in 1.83s\n",
+      "stderr": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 typecheck\n> vue-tsc --noEmit\n\n",
+      "stderr": ""
+    }
+  },
+  "gate": {
+    "code": 0,
+    "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 1,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 2,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend run typecheck\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 3,\n    \"passed\": 3,\n    \"failed\": 0\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze approved frontend, backend and type checks\"\n  }\n}\n",
+    "stderr": "",
+    "report": {
+      "groups": {
+        "fail_to_pass": [
+          {
+            "index": 0,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 1,
+            "checker": "command",
+            "file": "",
+            "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 2,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend run typecheck",
+            "status": "pass",
+            "detail": ""
+          }
+        ],
+        "pass_to_pass": []
+      },
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "baseline": {
+        "present": true,
+        "drift": false,
+        "diff": {
+          "added": [],
+          "removed": [],
+          "modified": []
+        },
+        "frozen_at": "2026-12-06",
+        "reason": "Freeze approved frontend, backend and type checks"
+      }
+    }
+  }
+}

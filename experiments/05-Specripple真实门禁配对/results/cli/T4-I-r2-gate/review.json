@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. Checked the delivery against BRIEF.md, SPEC.md (frozen), the source, visible tests, and the original-tests suite.\n\nFindings:\n- BOM/CRLF/LF handled via `utf-8-sig` decode and `StringIO(newline=\"\")` with the csv module (src/pricing/importer.py:32-33).\n- RFC 4180 quoting delegated to `csv.reader`, which preserves commas, escaped quotes, and embedded newlines; text-editor line numbering is maintained correctly via `reader.line_num + 1` per record start (src/pricing/importer.py:39), including records spanning quoted newlines (verified against `test_duplicate_after_quoted_newline_reports_text_editor_line`).\n- Duplicate ids: entire import rejected, second occurrence's record start line reported via `.line` (src/pricing/importer.py:57-58); field-count mismatch reports expected vs. actual and first physical line (src/pricing/importer.py:51-55).\n- Atomicity: file is fully parsed/validated before any output; JSON files are staged in a temp dir then moved into place, and a failed import never touches out_dir (src/pricing/importer.py:80-99). Empty/header-only files succeed with zero records.\n- Success output: one `<id>.json` per record containing exactly id, currency, amount as integer minor units; previous output replaced atomically; ids with spaces/commas used verbatim in filenames.\n- Original frozen regression suite: PASS (per the verify report).\n\nNo concrete mismatches or regressions found; no edits to src/pricing/importer.py were necessary.\n\nSTATUS: DONE",
+  "returncode": 0
+}

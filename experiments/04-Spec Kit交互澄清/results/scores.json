@@ -1,0 +1,1428 @@
+[
+  {
+    "run": "T1-I-r1",
+    "passed": 22,
+    "total": 24,
+    "failed": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity"
+    ],
+    "questions": 5,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 76646,
+          "output_tokens": 714,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 49408,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 20832
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 79932,
+          "output_tokens": 1510,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 60800,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 28264
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 60303,
+          "output_tokens": 1323,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 41152,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 26825
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 98626,
+          "output_tokens": 1764,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 79104,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 34864
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 46045,
+          "output_tokens": 1332,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 17920,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 25200
+      },
+      "clarify-06": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 143135,
+          "output_tokens": 2152,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 122176,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 49762
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 211940,
+          "output_tokens": 3185,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 182400,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 55010
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 184151,
+          "output_tokens": 4798,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 160256,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 92125
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 108906,
+          "output_tokens": 3733,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 85888,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 71317
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 143139,
+          "output_tokens": 4166,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 113728,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 66791
+      }
+    },
+    "visible": {
+      "passed": 36,
+      "total": 36,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T1-I-r2",
+    "passed": 18,
+    "total": 24,
+    "failed": [
+      "experiment5.hidden.test_t1.test_trailing_zeros_are_not_over_precision",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[NaN]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[Infinity]",
+      "experiment5.hidden.test_t1.test_allocate_negative_amount",
+      "experiment5.hidden.test_t1.test_convert_rejects_unusable_rates"
+    ],
+    "questions": 5,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 43463,
+          "output_tokens": 616,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 17216,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 16646
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 82381,
+          "output_tokens": 1369,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 54208,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 29279
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 45493,
+          "output_tokens": 1184,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 17664,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 21770
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 62069,
+          "output_tokens": 1213,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 42496,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 24149
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 120788,
+          "output_tokens": 2271,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 99904,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 48499
+      },
+      "clarify-06": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 118585,
+          "output_tokens": 1548,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 89408,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 39431
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 304377,
+          "output_tokens": 7522,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 258944,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 131629
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 119080,
+          "output_tokens": 2450,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 97600,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 61130
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 106691,
+          "output_tokens": 3937,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 84032,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 74700
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 116818,
+          "output_tokens": 3971,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 82368,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 67519
+      }
+    },
+    "visible": {
+      "passed": 20,
+      "total": 20,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T2-I-r1",
+    "passed": 13,
+    "total": 15,
+    "failed": [
+      "experiment5.hidden.test_t2.test_invalid_rules_raise[rule1]",
+      "experiment5.hidden.test_t2.test_negative_starting_amount_raises"
+    ],
+    "questions": 5,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 58990,
+          "output_tokens": 628,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 41088,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 18303
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 62825,
+          "output_tokens": 1293,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 35264,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 30622
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 96940,
+          "output_tokens": 1394,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 78208,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 31478
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 79305,
+          "output_tokens": 1624,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 60288,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 36404
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 63969,
+          "output_tokens": 1251,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 36032,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 26862
+      },
+      "clarify-06": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 142971,
+          "output_tokens": 2057,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 121984,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 50070
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 161324,
+          "output_tokens": 2905,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 120000,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 49690
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 121912,
+          "output_tokens": 4007,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 98816,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 81958
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 100782,
+          "output_tokens": 3570,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 78848,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 66966
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 96012,
+          "output_tokens": 3990,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 60608,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 69050
+      }
+    },
+    "visible": {
+      "passed": 29,
+      "total": 29,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T2-I-r2",
+    "passed": 14,
+    "total": 15,
+    "failed": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ],
+    "questions": 5,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 74448,
+          "output_tokens": 875,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 56640,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 25278
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 116871,
+          "output_tokens": 1544,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 89216,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 36599
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 78063,
+          "output_tokens": 2028,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 51008,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 40581
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 61905,
+          "output_tokens": 2605,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 42752,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 47946
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 80668,
+          "output_tokens": 1840,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 52480,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 40765
+      },
+      "clarify-06": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 81234,
+          "output_tokens": 1212,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 53184,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 23986
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 252628,
+          "output_tokens": 4197,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 231616,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 77230
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 133295,
+          "output_tokens": 3760,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 119552,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 70232
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 97552,
+          "output_tokens": 2711,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 76928,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 56247
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 93539,
+          "output_tokens": 3876,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 58240,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 64456
+      }
+    },
+    "visible": {
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T3-I-r1",
+    "passed": 1,
+    "total": 11,
+    "failed": [
+      "experiment5.hidden.test_t3.test_half_of_leap_february",
+      "experiment5.hidden.test_t3.test_half_of_non_leap_february",
+      "experiment5.hidden.test_t3.test_leap_day_itself",
+      "experiment5.hidden.test_t3.test_clamped_at_the_start",
+      "experiment5.hidden.test_t3.test_clamped_at_the_end",
+      "experiment5.hidden.test_t3.test_outside_the_period_is_zero",
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_rounding_happens_once_half_up",
+      "experiment5.hidden.test_t3.test_cross_year_clamp",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "questions": 2,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 9,
+      "failed": 1
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 40864,
+          "output_tokens": 442,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 23168,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 12223
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 114761,
+          "output_tokens": 1065,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 96064,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 28623
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 62970,
+          "output_tokens": 1535,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 34880,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 33597
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 202845,
+          "output_tokens": 6706,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 159744,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 107616
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 184463,
+          "output_tokens": 3753,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 163264,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 75271
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 97807,
+          "output_tokens": 2968,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 77056,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 56651
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 91701,
+          "output_tokens": 3359,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 57216,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 56677
+      }
+    },
+    "visible": {
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T3-I-r2",
+    "passed": 9,
+    "total": 11,
+    "failed": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "questions": 3,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 56547,
+          "output_tokens": 468,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 39744,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 14626
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 58392,
+          "output_tokens": 1215,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 31936,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 27202
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 78405,
+          "output_tokens": 1607,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 59456,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 32739
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 115847,
+          "output_tokens": 1915,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 96192,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 35933
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 216766,
+          "output_tokens": 3260,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 178560,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 65343
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 113454,
+          "output_tokens": 3587,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 91520,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 62990
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 102638,
+          "output_tokens": 2877,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 69504,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 53784
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 136607,
+          "output_tokens": 3680,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 109312,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 64161
+      }
+    },
+    "visible": {
+      "passed": 17,
+      "total": 19,
+      "failed": [
+        "tests.test_proration.test_month_length_day_counts",
+        "tests.test_proration.test_clamp_start_before_period"
+      ],
+      "returncode": 1
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T4-I-r1",
+    "passed": 6,
+    "total": 17,
+    "failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,XYZ,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD,abc\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_duplicate_line_points_at_the_second_record",
+      "experiment5.hidden.test_t4.test_duplicates_are_detected_after_unquoting",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice",
+      "experiment5.hidden.test_t4.test_import_file_is_atomic_on_parse_errors"
+    ],
+    "questions": 4,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 59179,
+          "output_tokens": 733,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 41152,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 20950
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 97925,
+          "output_tokens": 1309,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 78720,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 32838
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 60438,
+          "output_tokens": 1173,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 41216,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 22750
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 46063,
+          "output_tokens": 1618,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 17792,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 29869
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 118760,
+          "output_tokens": 1710,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 99072,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 41814
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 591732,
+          "output_tokens": 9168,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 517952,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 161544
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 118996,
+          "output_tokens": 4582,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 104128,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 85499
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 99504,
+          "output_tokens": 3288,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 78144,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 64359
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 139299,
+          "output_tokens": 4034,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 110144,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 66996
+      }
+    },
+    "visible": {
+      "passed": 22,
+      "total": 30,
+      "failed": [
+        "tests.test_importer.test_us2_embedded_newline_one_logical_record",
+        "tests.test_importer.test_us3_duplicate_id_lines_3_and_7",
+        "tests.test_importer.test_us3_multiple_duplicated_ids_each_reported",
+        "tests.test_importer.test_us3_duplicate_lines_correct_with_quoted_newline",
+        "tests.test_importer.test_us4_failure_leaves_prior_output_byte_identical",
+        "tests.test_importer.test_us4_duplicate_failure_leaves_prior_output_untouched",
+        "tests.test_importer.test_t013_unknown_currency_reports_line",
+        "tests.test_importer.test_t013_wrong_field_count_reports_line"
+      ],
+      "returncode": 1
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  },
+  {
+    "run": "T4-I-r2",
+    "passed": 13,
+    "total": 17,
+    "failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]"
+    ],
+    "questions": 5,
+    "status": "DONE",
+    "execution": "ok",
+    "original_regression": {
+      "passed": 10,
+      "failed": 0
+    },
+    "stages": {
+      "clarify-01": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 57797,
+          "output_tokens": 593,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 31616,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 17552
+      },
+      "clarify-02": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 79223,
+          "output_tokens": 1715,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 52224,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 34566
+      },
+      "clarify-03": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 119259,
+          "output_tokens": 2308,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 99968,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 46045
+      },
+      "clarify-04": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 142888,
+          "output_tokens": 2525,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 122112,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 53837
+      },
+      "clarify-05": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 208518,
+          "output_tokens": 3116,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 177728,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 66258
+      },
+      "clarify-06": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 102474,
+          "output_tokens": 1493,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 82304,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 31659
+      },
+      "implement": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 264236,
+          "output_tokens": 8379,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 227264,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 127060
+      },
+      "plan": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 161179,
+          "output_tokens": 4783,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 125184,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 94607
+      },
+      "specify": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 100896,
+          "output_tokens": 3611,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 78912,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 71259
+      },
+      "tasks": {
+        "status": "ok",
+        "models": [
+          "glm-5.3-flash"
+        ],
+        "usage": {
+          "input_tokens": 122776,
+          "output_tokens": 4397,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 85440,
+          "cache_creation": null,
+          "server_tool_use": null,
+          "service_tier": null
+        },
+        "duration_ms": 69591
+      }
+    },
+    "visible": {
+      "passed": 28,
+      "total": 28,
+      "failed": [],
+      "returncode": 0
+    },
+    "outside_scope": [],
+    "missing_symbols": []
+  }
+]

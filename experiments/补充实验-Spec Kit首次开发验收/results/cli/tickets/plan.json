@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Speckit-plan complete. `app.py` untouched (still raises NotImplementedError, awaiting the implement stage).\n\n**Branch**: `001-feature`\n\n**Generated artifacts** in `specs/001-feature/`:\n- `plan.md` — technical context (Python 3 stdlib, pytest, single module), constitution check (template constitution, no gates → pass)\n- `research.md` — 6 decisions: keyset cursor (base64 JSON of full sort key), tie-break `(-priority, created_minute, ticket_id)` ascending, default page size 20, `ValueError` for malformed cursors / `limit < 1`, empty result for unknown status, filter-then-sort-then-paginate\n- `data-model.md` — Ticket row, derived sort key, Page, opaque Cursor semantics; invariants mapping to SC-001..003\n- `contracts/list_tickets.md` — full function contract for `app.py::list_tickets` (params, return, error table, guarantees, example)\n- `quickstart.md` — pytest command plus 4 manual validation scenarios\n\nNo `.specify/extensions.yml` exists, so no pre/post hooks ran. Next stage: `speckit-tasks`.",
+  "returncode": 0
+}

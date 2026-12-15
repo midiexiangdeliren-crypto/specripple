@@ -1,0 +1,12 @@
+{
+  "paths": [
+    "docs/api/reference.md",
+    "examples/sdk_limits.json",
+    "gateway/limits.json",
+    "tests/test_batch_lookup.py",
+    "web/locales/en/lookup.json",
+    "worker/batch_lookup.py"
+  ],
+  "parsed": true,
+  "state": "ok"
+}

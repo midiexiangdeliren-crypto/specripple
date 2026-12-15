@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 59.42458249999618,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Created `test_g02.py` in the current directory. It covers, per the G02 brief, spec and API contract:\n\n- **Exponents/compat**: `exponent_of` for USD/EUR/JPY/KWD, unknown + wrong-case rejection; `parse_amount`/`format_amount` round trips incl. signs, zero, whitespace, trailing zeros, sci notation, default USD.\n- **Parsing**: exact values (1234, -305, 123, 1e2 JPY, -0.00 → 0) and rejections (1.001 USD, 1.1 JPY, 1.2345 KWD, NaN/Infinity, malformed, unknown currency).\n- **allocate**: all contract cases ([34,33,33], [2,3], negatives, zero weights, tuple, single recipient), order-based tie-breaking, scaled weights, determinism, no input mutation, new-list return, and rejections (empty/all-zero/negative/fractional/bool weights, bool/non-int amount, string/set/scalar collections).\n- **convert**: all contract cases incl. integer/Decimal rates, half-ties away from zero (±0.5, ±2.5), equal currencies with non-1 rate, zero amount, large-amount precision; rejections (zero/negative/float/bool/non-finite/malformed rate, unknown currencies, non-int/bool amount, rate validated for zero amount and equal currencies).\n\nUses only pytest + stdlib (`decimal`), imports from `pricing.money`, no app execution or other paths touched."
+}

@@ -1,0 +1,41 @@
+FFFFFFF.                                                                 [100%]
+================================== FAILURES ===================================
+E   assert 0 == 1
+     +  where 0 = len([])
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:21: assert 0 == 1
+E   assert 0 == 1
+     +  where 0 = len([])
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:21: assert 0 == 1
+E   AssertionError: Expected 'mock' to not have been called. Called 1 times.
+    Calls: [call(async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001E72CB47450>, autoflush=True, expire_on_commit=False), 'dev-tenant')].
+<USER_HOME>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\unittest\mock.py:910: AssertionError: Expected 'mock' to not have been called. Called 1 times.
+E   AssertionError: assert ['fetch'] == ['lock', 'fetch']
+      
+      At index 0 diff: 'fetch' != 'lock'
+      Right contains one more item: 'fetch'
+      Use -v to get more diff
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:160: AssertionError: assert ['fetch'] == ['lock', 'fetch']
+E   assert [False] == [True]
+      
+      At index 0 diff: False != True
+      Use -v to get more diff
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:186: assert [False] == [True]
+E   assert [False] == [True]
+      
+      At index 0 diff: False != True
+      Use -v to get more diff
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:186: assert [False] == [True]
+E   assert 0 == 1
+     +  where 0 = <test_news_architecture.LockDatabase object at 0x000001E7302CF500>.attempts
+------------------------------ Captured log call ------------------------------
+WARNING  app.services.industry_news_sync:industry_news_sync.py:509 No AI news feed entries available; existing articles are unchanged
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_architecture.py:199: assert 0 == 1
+=========================== short test summary info ===========================
+FAILED backend::test_compose_routes_worker_through_main_database_and_migrations
+FAILED backend::test_deployed_entrypoint_runs_actual_scheduler_with_configured_tenant
+FAILED backend::test_api_lifespan_does_not_schedule_news - AssertionError: Ex...
+FAILED backend::test_overlapping_runs_only_one_fetches_translates_and_writes
+FAILED backend::test_failed_batch_releases_pre_io_lock_for_next_run[RuntimeError]
+FAILED backend::test_failed_batch_releases_pre_io_lock_for_next_run[CancelledError]
+FAILED backend::test_missing_feeds_preserve_rows_and_free_lock - assert 0 == 1
+7 failed, 1 passed in 8.92s

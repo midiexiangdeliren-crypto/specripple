@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Question 1 recorded — Clarifications section added, FR-002, acceptance scenario 2 (US-1), and SC-002 updated to reflect hard rejection with no rounding flag.\n\n**Question 2:** When `allocate` splits an amount across weights and the parts cannot divide evenly (e.g., 0.01 across three equal weights), which rule should distribute the leftover minor units among the parts? (US-2 / FR-004)\n\n**Why it matters:** This determines whether allocation results are reproducible across runs and implementations — acceptance tests must assert exactly which part gets which remainder, and callers reconciling books depend on a stable, documented distribution.\n\n**Recommended:** Option A — largest-remainder. It is the standard, deterministic method that keeps parts as close to their true proportional shares as exactness allows, sums exactly to the original, and needs no extra API surface.\n\n| Option | Description |\n|--------|-------------|\n| A | Largest-remainder: compute exact shares, give leftover minor units to the parts with the largest fractional remainders (ties broken by earlier position) |\n| B | Front-loading: distribute leftover minor units one each to the earliest parts in order |\n| C | Caller-specified: accept an optional rule parameter; reject or default if not supplied |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

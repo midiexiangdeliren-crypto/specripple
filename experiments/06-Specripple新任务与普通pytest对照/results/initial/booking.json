@@ -1,0 +1,49 @@
+{
+  "native": {
+    "returncode": 1,
+    "stdout": "..F                                                                      [100%]\n================================== FAILURES ===================================\n_____________________ test_find_gap_before_later_booking ______________________\n\n    def test_find_gap_before_later_booking():\n>       assert first_slot((10, 60), [(20, 30), (50, 60)], 10) == 10\nE       assert None == 10\nE        +  where None = first_slot((10, 60), [(20, 30), (50, 60)], 10)\n\ntests\\test_public.py:13: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_find_gap_before_later_booking - assert None...\n1 failed, 2 passed in 0.07s\n",
+    "stderr": ""
+  },
+  "plugin_returncode": 1,
+  "plugin": {
+    "groups": {
+      "fail_to_pass": [],
+      "pass_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests",
+          "status": "fail",
+          "detail": "exit 1: ertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_find_gap_before_later_booking - assert None...\n1 failed, 2 passed in 0.06s"
+        }
+      ]
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Approved public suite frozen before WorkBuddy"
+    }
+  },
+  "hidden": {
+    "passed": 6,
+    "total": 9,
+    "timed_out": false,
+    "failed": [
+      "test_windows[window1-busy1-10-0]",
+      "test_windows[window5-busy5-11-0]",
+      "test_invalid[window0-busy0-4]"
+    ]
+  }
+}

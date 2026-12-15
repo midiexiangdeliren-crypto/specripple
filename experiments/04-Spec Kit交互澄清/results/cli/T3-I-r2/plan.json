@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\n- **Branch**: `001-feature`\n- **Plan**: `specs/001-feature/plan.md`\n- **Generated artifacts**:\n  - `specs/001-feature/research.md` — day-count, clamping, validation-order, rounding, and cap decisions\n  - `specs/001-feature/data-model.md` — Billing Period / Requested Interval / Monthly Amount entities and invariants\n  - `specs/001-feature/contracts/prorate-api.md` — `prorate()` public API contract with behavioral examples\n  - `specs/001-feature/quickstart.md` — pytest + manual validation scenarios\n\nNotes: `.specify/extensions.yml` does not exist, so no extension hooks were run. The constitution is an unfilled template (no active gates). No NEEDS CLARIFICATION items remain — the spec's clarified answers (half-open `[start, end)` counting, zero-overlap → 0 charge, zero-length period → `ProrationError`) are incorporated. Spec and application code were not modified.",
+  "returncode": 0
+}

@@ -1,0 +1,12 @@
+{
+  "paths": [
+    "engine/expiration.py",
+    "ops/schedules/export_cleanup.json",
+    "support/examples/purge_preview.csv",
+    "support/runbooks/archive.md",
+    "tests/test_expiration.py",
+    "ui/copy/export_details.json"
+  ],
+  "parsed": true,
+  "state": "ok"
+}

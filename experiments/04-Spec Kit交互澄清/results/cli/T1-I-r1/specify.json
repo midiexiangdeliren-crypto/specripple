@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Draft complete. No `.specify/extensions.yml` exists, so no hooks were checked or run.\n\n## Completion Report\n\n- **SPECIFY_FEATURE_DIRECTORY**: `specs/001-feature` (matches `.specify/feature.json`)\n- **SPEC_FILE**: `specs/001-feature/spec.md`\n- **Checklist**: `specs/001-feature/checklists/requirements.md`\n\n**Checklist results summary**:\n- Content Quality: all pass (spec is technology-agnostic, business-focused, mandatory sections complete — the module path from BRIEF.md is recorded only in the Input line, not in requirements)\n- Requirement Completeness: fails on \"No [NEEDS CLARIFICATION] markers remain\" — 4 unresolved choices are marked, per stage instructions, without asking or answering them:\n  1. Over-precise parse policy (reject vs explicit opt-in rounding)\n  2. Allocation remainder distribution rule\n  3. Conversion rounding policy\n  4. Rate validation (non-positive rates) — flagged as a candidate to resolve via reasonable default during clarify to stay within the 3-marker limit\n- Feature Readiness: all other items pass\n\n**Next phase**: ready for `$speckit-clarify`, which should resolve the marked questions (consolidating to ≤3 markers). No application code was written.",
+  "returncode": 0
+}

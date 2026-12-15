@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implemented `merge_settings` in app.py per SPEC.md:\n\n- Recursive merge when both sides hold dicts for a key\n- `None` in the override deletes the key during a dict merge (including top level), but `None` inside a literal replacement dict or list stays ordinary data\n- Dict override over a non-dict default is taken literally; lists/scalars replace whole values\n- Inputs are never mutated; dicts/lists in the output are deep-copied so they're independent of both inputs\n\nAdded tests/test_spec.py covering deletion, literal dicts, no-mutation, output independence, and recursion. Existing tests and configuration untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

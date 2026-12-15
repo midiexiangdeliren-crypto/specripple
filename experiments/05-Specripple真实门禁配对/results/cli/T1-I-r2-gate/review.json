@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Reviewed BRIEF.md, SPEC.md, both test suites and `src/pricing/money.py` against each requirement:\n\n- **US1 parsing** (money.py:23-43): exact-precision inputs parse unchanged; over-precise input (1 or many extra decimals) rejected with `AmountError` naming the input; no rounding flag offered; binary floats rejected as non-text. Valid-input behaviour (\"12.34\"→1234, \"-3.05\"→-305, JPY/KWD) matches original tests exactly.\n- **US2 allocate** (money.py:54-83): empty/non-positive/non-numeric weights rejected; exact `Fraction` shares with floor, leftover minor units via largest-remainder with stable index tie-break (`allocate(2,[1,1,1]) == [1,1,0]`, `allocate(1,[1,1,1]) == [1,0,0]`); zero total → all zeros; skewed 1:1000000 keeps min part ≥ 0; parts always sum exactly.\n- **US3 convert** (money.py:86-101): rate validated positive and non-bool before use; unknown currencies rejected; identity pass-through returns amount unchanged with rate still validated; single half-even rounding onto target minor unit (`_round_half_even` handles negatives correctly via floor-based remainder); 0-/2-/3-decimal targets honoured (USD→JPY, USD→KWD cases verified arithmetically).\n- **FR-009/010**: original-tests suite passes per the verify report; all arithmetic is exact (`Fraction`/`Decimal`), deterministic, no hidden state.\n\nNo mismatches or regressions found; no edits were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

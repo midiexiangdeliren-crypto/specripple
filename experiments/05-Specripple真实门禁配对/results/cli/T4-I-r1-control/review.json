@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Verification of the final importer.py against each frozen requirement/test:\n\n- **FR-001/002/010**: `utf-8-sig` + `newline=\"\"` handles BOM, CRLF, LF (and CR via universal newline detection) — identical records across variants.\n- **FR-003**: `csv.reader` with `newline=\"\"` gives RFC 4180 quoting (embedded commas, doubled quotes, embedded newlines).\n- **FR-004**: duplicate ids raise `CsvImportError` with the duplicated id and all occurrence line numbers (`\"duplicate id 'Y' on lines 2, 4 (line=4)\"`), no output written. Fixed line numbering: header = 1, each record numbered sequentially, so the first data row is line 2 (was misnumbered as 1) and records after an embedded-newline row match the frozen test's expected `lines 2, 4` / `.line == 4`.\n- **FR-005**: `import_file(path, out_dir)` returns `ImportResult`.\n- **FR-006/007/013**: parse fully in memory before any filesystem write; publish uses temp + `os.replace`; on publish failure the temp file is now removed, so no partial artifacts; `out_dir` is only created on success.\n- **FR-008/011/012**: all errors carry line numbers; zero-byte file raises at line 1; header-only file succeeds with empty output.\n\nNo other files were modified; documentation, tests, and configuration are untouched.",
+  "returncode": 0
+}

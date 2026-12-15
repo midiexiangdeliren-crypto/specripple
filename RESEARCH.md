@@ -77,27 +77,21 @@ tail -1 .planctl-hook/heartbeat.log   # 每次真实调用一行
 > 对这类失效是空操作。
 
 第二个未被报告过的发现：安装完成后的 15 次运行里，宿主派发了 6 次 `Stop` 边界，但只拉起过
-**1 次**门禁进程，且没有任何告警。安装不等于激活。见 `paper/` 附录 C。
+**1 次**门禁进程，且没有任何告警。安装不等于激活。
 
 ## 目录
 
 ```
-planctl/          the tool (single file) + 39 tests + design notes
-paper/            main.md, 中文摘要, build.py, fig/*.svg, rendered html; plus two
-                  standalone .tex drafts (false-green-measurement,
-                  litreview-completion-trust) compiled with XeLaTeX
+planctl/          the tool (single file) + tests + design notes
 experiment/       study 1 report + machine-scored results
 experiment2/      study 2 report + results
 experiment3/      study 3: protocol, grader, 18 run final states
 experiment4/      counterfactual replay of the gate over study 3
 migration/        the 233-file migration write-up
 spec-coding-migration/  plan documents produced by that migration
-PAPER-VIABILITY.md      honest assessment of what is and is not publishable
 ```
 
-生成论文：`python paper/build.py` → 自包含的 `paper/paper.html`（三张内联 SVG 图，可直接打印成 PDF）。
-两篇独立的 `.tex` 草稿不走这个脚本：它们要用 XeLaTeX（`ctexart` / `ctex` 字体集）单独编译，
-产物 PDF 是构建输出，不入库。
+交付可靠性、Spec Kit 对照与真实项目试跑见[实验索引](experiments/README.md)。
 
 ## 已知限制
 
@@ -110,5 +104,4 @@ PAPER-VIABILITY.md      honest assessment of what is and is not publishable
 
 ## 状态
 
-研究代码。门禁可用，且已装在本工作区；论文是草稿。缺的那个实验是带真实拒绝的现场 A/B——
-图 1 里那条 re-entry 回路目前仍只是契约，尚未在生产中观察到。
+以上限制对应早期生命周期钩子试验。后续关于拒绝放行的实际证据见[持久同步重构配对试跑](experiments/补充实验-AIplatform持久同步重构/results/REPORT.md)。

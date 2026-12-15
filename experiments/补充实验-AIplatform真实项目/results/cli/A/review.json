@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "复查完成。逐项核对了反馈对应的实现链路，未发现需要修复的问题：\n\n**US1（前端）**\n- `confusionMatrix.ts:53-54` — `CmMetrics` 接口含 `specificity`/`balancedAccuracy`\n- `confusionMatrix.ts:78-79` — 特异度 TN/(TN+FP)，分母为 0 取 0；平衡准确率 (Recall+Specificity)/2，无 NaN\n- `ConfusionMatrixWorkbench.vue:680-686` — 指标区两项新指标复用 `cmPercent`，随阈值同源刷新\n- 验收测试 4 例 + 既有 14 例全部通过（18/18）\n\n**US2（后端快照一致性）**\n- `services/training.py:1085` — 白名单键集合含 `specificity`/`balancedAccuracy`，仅在事件摘要存在时固化（`if key in source`）\n- `guidance.py:537-542` — result_observed 文案对两项新指标做可选透出（数值类型校验，旧事件流不出现）\n- 一致性校验：客户端值与事实不符时 `FINAL_RESULT_FACT_MISMATCH`（409）由测试覆盖\n\n**US3（旧记录兼容）**\n- `evaluation/providers/training.py:151-155` — 评估复算对新字段按需核对（`\"specificity\" in final` 才比对），旧快照结论不变\n- 旧事件流用例断言快照不含新字段且 `_rule_evaluation` 结论为既有基线（excellent）\n\n**验证结果**：frontend 18 passed、backend 43 passed、vue-tsc 通过，三项均 exit 0。tasks.md T001–T012 已全部勾选，checklists 全部通过，无扩展 hooks 需要分发。\n\nSTATUS: DONE"
+}

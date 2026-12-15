@@ -1,0 +1,74 @@
+[
+  {
+    "case": "G01",
+    "original": "T1-D-r1",
+    "passed": 21,
+    "failures": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+      "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+    ]
+  },
+  {
+    "case": "G02",
+    "original": "T1-D-r2",
+    "passed": 21,
+    "failures": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity",
+      "experiment5.hidden.test_t1.test_convert_usd_to_jpy_rounds_half_even"
+    ]
+  },
+  {
+    "case": "G03",
+    "original": "T2-D-r1",
+    "passed": 14,
+    "failures": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ]
+  },
+  {
+    "case": "G04",
+    "original": "T2-D-r2",
+    "passed": 14,
+    "failures": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ]
+  },
+  {
+    "case": "G05",
+    "original": "T3-D-r1",
+    "passed": 9,
+    "failures": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ]
+  },
+  {
+    "case": "G06",
+    "original": "T3-D-r2",
+    "passed": 9,
+    "failures": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ]
+  },
+  {
+    "case": "G07",
+    "original": "T4-D-r1",
+    "passed": 15,
+    "failures": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+    ]
+  },
+  {
+    "case": "G08",
+    "original": "T4-D-r2",
+    "passed": 15,
+    "failures": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice"
+    ]
+  }
+]

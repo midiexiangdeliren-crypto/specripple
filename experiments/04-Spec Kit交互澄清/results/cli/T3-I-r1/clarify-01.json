@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "The spec has two explicit clarification markers (FR-007 rounding, FR-008 invalid-interval handling) plus other partial areas. Starting the sequential questioning loop — one question at a time.\n\n**Question:** How should the prorated charge be rounded for monetary output? (FR-007)\n\n**Why it matters:** Different rounding rules can change the charged amount by a cent, and SC-003 (intervals summing exactly to the full period price) can pass or fail depending on the chosen mode.\n\n**Recommended:** Option A — Decimal with 2 decimal places, ROUND_HALF_UP is the standard for monetary billing in most payment systems, matches customer expectations on invoices, and avoids float artifacts if the implementation uses Decimal types.\n\n| Option | Description |\n|--------|-------------|\n| A | Round to 2 decimal places, half-up (standard money rounding) |\n| B | Round to 2 decimal places, banker's rounding (half-to-even) |\n| C | Round to 4 decimal places (keeps sub-cent precision, caller rounds later) |\n| D | No rounding in this function — return the exact value as Decimal |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

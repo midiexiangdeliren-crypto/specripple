@@ -1,0 +1,27 @@
+{
+  "pytest": {
+    "returncode": 1,
+    "stdout": "......F...............F..                                                [100%]\n================================== FAILURES ===================================\n_______ TestPageBoundaries.test_further_request_after_end_yields_empty ________\n\nself = <test_list_tickets.TestPageBoundaries object at 0x000001AFD60D3750>\n\n    def test_further_request_after_end_yields_empty(self):\n        rows = [row(f\"M{i}\", 1, i) for i in range(6)]\n        _, cur = list_tickets(rows, 3)\n        _, cur2 = list_tickets(rows, 3, after=cur)\n        ids3, cur3 = list_tickets(rows, 3, after=cur2)\n>       assert ids3 == []\nE       AssertionError: assert ['M0', 'M1', 'M2'] == []\nE         \nE         Left contains 3 more items, first extra item: 'M0'\nE         Use -v to get more diff\n\ntests\\test_list_tickets.py:108: AssertionError\n______ TestTieDeterminism.test_page_boundary_stable_between_tied_tickets ______\n\nself = <test_list_tickets.TestTieDeterminism object at 0x000001AFD6398640>\n\n    def test_page_boundary_stable_between_tied_tickets(self):\n        rows = self.make_tied_rows()\n        ids1, cur1 = list_tickets(rows, 5)\n        ids1_again, cur1_again = list_tickets(rows, 5)\n        assert ids1 == ids1_again\n        assert cur1 == cur1_again\n        ids2, _ = list_tickets(rows, 5, after=cur1)\n        assert not set(ids1) & set(ids2)  # no ticket repeats across boundary\n>       assert ids2 == [f\"Z{i:02d}\" for i in range(5, 12)]\nE       AssertionError: assert ['Z05', 'Z06'... 'Z08', 'Z09'] == ['Z05', 'Z06'...', 'Z10', ...]\nE         \nE         Right contains 2 more items, first extra item: 'Z10'\nE         Use -v to get more diff\n\ntests\\test_list_tickets.py:238: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_list_tickets.py::TestPageBoundaries::test_further_request_after_end_yields_empty\nFAILED tests/test_list_tickets.py::TestTieDeterminism::test_page_boundary_stable_between_tied_tickets\n2 failed, 23 passed in 0.13s\n",
+    "stderr": "",
+    "total": 25,
+    "passed": 23,
+    "failed": [
+      "test_further_request_after_end_yields_empty",
+      "test_page_boundary_stable_between_tied_tickets"
+    ]
+  },
+  "hidden": {
+    "change": 0,
+    "change_total": 5,
+    "regression": 2,
+    "regression_total": 2,
+    "graded": true,
+    "failed": [
+      "test_change_newest_priority_then_id",
+      "test_change_walk_newest_pages",
+      "test_change_filtered_cursor",
+      "test_change_removed_cursor",
+      "test_change_no_mutation"
+    ]
+  }
+}

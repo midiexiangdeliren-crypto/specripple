@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "实现完成，等待调度器按 ACCEPTANCE.json 白名单执行验收。\n\n## 交付内容\n\n**新增文件**\n- `backend/alembic/versions/0129_industry_news_jobs.py` — 建立 `aip_content.industry_news_jobs`（含 `(tenant_id, business_date)` 唯一约束与领取索引），downgrade 删表、保留资讯表。计划中的 0087 编号已被占用，顺延到当前头 `0128_ch05_voice_clone` 之后（tasks.md 已注明）。\n- `backend/app/services/industry_news_jobs.py` — `enqueue_daily_job` / `claim_job` / `finish_job` / `get_sync_status` / `run_worker_cycle`，语义按 data-model.md：\n  - 入队按租户+北京业务日期去重复用；领取单条条件 UPDATE 保证互斥并写 5 分钟租约；失败 15 分钟重试、最多 3 次领取；第三次租约到期由 claim 侧清扫为终止 `failed`；旧租约/已结束任务结算返回 False 且不改状态。\n  - `run_worker_cycle`：入队 → 提交领取事务 → `sync_industry_news` → 按实际结果结算；耗时同步由领取互斥 + 现有 pg advisory lock 防双副本并行。\n  - `python -m app.services.industry_news_jobs` 为独立 Worker 入口（每轮幂等入队，覆盖首次启动与北京时间 08:00 跨天）。\n\n**修改文件**\n- `backend/app/main.py` — 移除 `run_daily_industry_news_sync` 导入与启动项（其他 worker 任务不变）。\n- `backend/app/api/routes/content.py` — 新增 `GET /industry-news/sync-status`（先于 `/industry-news/{article_id}` 注册避免路径参数吞掉），envelope 返回 `state`/`lastSucceededAt`；查询异常时降级 idle，不影响资讯轮播/列表/详情。\n- `docker-compose.yml` — 新增 `industry-news-worker` 服务，复用 `x-backend-worker` 锚与 backend 环境设置。\n- `specs/001-durable-news/quickstart.md`（T016 迁移说明）、`tasks.md`（T002–T016 勾选）。\n\n**未执行**（按约定由调度器执行，结果未预填）：`DELIVERY.json` 列出 `new_backend`、`old_backend`、`deployment` 三项检查。前端未改动，故不含 `frontend_tests`/`frontend_types`。未访问真实服务、`.git` 对象或本机凭据。"
+}

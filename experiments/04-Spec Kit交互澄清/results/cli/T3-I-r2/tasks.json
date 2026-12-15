@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "tasks.md generated at `specs/001-feature/tasks.md`.\n\n**Completion Report**\n\n- **Total tasks**: 17 (T001–T017)\n- **Per story**: US1: 3, US2: 4, US3: 3; Setup/Foundational: 4; Polish: 3\n- **Parallel opportunities**: test tasks within each story are marked `[P]` (T005–T006, T008–T010, T012–T013, T015–T016); story phases run sequentially since they share `src/pricing/proration.py` and `tests/test_proration.py`\n- **Independent test criteria**: US1 — contained interval (10/30 days of 300 → 100); US2 — overhang/enclosing intervals match clamped-charge amounts; US3 — reversed/zero-length inputs raise `ProrationError` with no amount\n- **Suggested MVP scope**: Phase 1 + 2 + User Story 1 (validation, half-open clamping, rounding, contained-fraction charge)\n- **Format validation**: all tasks follow `- [ ] [ID] [P?] [Story?] Description with file path`; constrained fields (`BillingPeriod.period_start/period_end`, `RequestedInterval.start/end`, `MonthlyAmount.monthly`) carry explicit data-model.md citations in T002–T004\n\nExtension hooks were skipped (no `.specify/extensions.yml` exists). Spec and code were not modified.",
+  "returncode": 0
+}

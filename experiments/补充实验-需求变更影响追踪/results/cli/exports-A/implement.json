@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\nFR-001 implemented: automatic exports now expire after 14 days instead of 30. Changes (per impact analysis):\n\n- `engine/expiration.py:1` — `AUTO_EXPORT_DAYS = 30` → `14` (source of truth)\n- `tests/test_expiration.py:5` — expectation `130` → `114`\n- `ops/schedules/export_cleanup.json` — `automatic_export_days: 14`; `manual_export_days` stays `null`\n- `ui/copy/export_details.json` — notice text now \"expire after 14 days\"\n- `support/runbooks/archive.md` — \"removed after 14 days\"\n- `support/examples/purge_preview.csv` — `expires_on` `130` → `114`\n\nUnrelated behavior verified untouched: `ops/schedules/audit.json` and `support/runbooks/audit.md` keep 30-day audit retention; manual exports remain non-expiring. All tasks T001–T003 marked `[x]` in tasks.md. No `.specify/extensions.yml` present, so hooks were skipped. pytest runs externally per the runner.\n\nSTATUS: DONE",
+  "returncode": 0
+}

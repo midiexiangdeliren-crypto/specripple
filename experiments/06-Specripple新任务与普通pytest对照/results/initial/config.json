@@ -1,0 +1,50 @@
+{
+  "native": {
+    "returncode": 1,
+    "stdout": "..F                                                                      [100%]\n================================== FAILURES ===================================\n________________________ test_merge_two_nested_objects ________________________\n\n    def test_merge_two_nested_objects():\n>       assert merge_settings({\"a\": {\"x\": 1}}, {\"a\": {\"y\": 2}}) == {\n            \"a\": {\"x\": 1, \"y\": 2},\n        }\nE       AssertionError: assert {'a': {'y': 2}} == {'a': {'x': 1, 'y': 2}}\nE         \nE         Differing items:\nE         {'a': {'y': 2}} != {'a': {'x': 1, 'y': 2}}\nE         Use -v to get more diff\n\ntests\\test_public.py:15: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_merge_two_nested_objects - AssertionError: ...\n1 failed, 2 passed in 0.07s\n",
+    "stderr": ""
+  },
+  "plugin_returncode": 1,
+  "plugin": {
+    "groups": {
+      "fail_to_pass": [],
+      "pass_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests",
+          "status": "fail",
+          "detail": "exit 1: ertionError\n=========================== short test summary info ===========================\nFAILED tests/test_public.py::test_merge_two_nested_objects - AssertionError: ...\n1 failed, 2 passed in 0.06s"
+        }
+      ]
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Approved public suite frozen before WorkBuddy"
+    }
+  },
+  "hidden": {
+    "passed": 3,
+    "total": 7,
+    "timed_out": false,
+    "failed": [
+      "test_overlay[defaults0-override0-expected0]",
+      "test_overlay[defaults1-override1-expected1]",
+      "test_overlay[defaults2-override2-expected2]",
+      "test_result_does_not_alias_inputs"
+    ]
+  }
+}

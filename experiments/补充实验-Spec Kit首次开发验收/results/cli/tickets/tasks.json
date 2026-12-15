@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "tasks.md generated at `specs/001-feature/tasks.md`. No extension hooks registered, so hook checks were skipped.\n\n**Completion Report**\n\n- **Total tasks**: 20\n- **Per story**: Setup 1 · Foundational 3 · US1 (P1) 6 · US2 (P2) 4 · US3 (P3) 4 · Polish 2\n- **Parallel opportunities**: T002–T004 (Foundational helpers), and all test-writing tasks within each story phase (T005–T008, T011–T012, T015–T016)\n- **Independent test criteria**:\n  - US1: mixed priorities/times → verify page contents, ordering, cursor chain termination\n  - US2: several statuses → only matching tickets across pages, ordering/cursors unchanged\n  - US3: many fully tied tickets → identical page sequence every run, each ticket exactly once\n- **Suggested MVP scope**: Phase 1 + 2 + User Story 1 (T001–T010)\n- **Format validation**: all tasks follow `- [ ] [TaskID] [P?] [Story?] Description with file path`; story-phase tasks carry US labels; constrained fields from `data-model.md` (`Ticket.ticket_id`, `Ticket.priority`, `Ticket.created_minute`, `Ticket.status`, `Page.ticket list`, `Page.next cursor`, `Cursor`) are cited with resolving `data-model.md` `Entity.field` references in their implementing tasks\n- Tests are included because plan.md specifies pytest and quickstart.md defines pytest validation; each story writes tests first, then implements, then runs the test task\n\n`app.py` was not read or modified in this session — it stays unchanged.",
+  "returncode": 0
+}

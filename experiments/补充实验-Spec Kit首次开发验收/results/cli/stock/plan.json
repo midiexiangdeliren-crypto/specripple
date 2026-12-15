@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "speckit-plan completed. Branch `001-feature`; extension hooks skipped (no `.specify/extensions.yml`); constitution is an unfilled template, so no gates were violated.\n\n**Plan**: `specs/001-feature/plan.md` — Python 3, stdlib only, one pure function in `app.py`; tests in `tests/`.\n\n**Generated artifacts**:\n- `research.md` — 7 decisions resolved (data shapes from the `app.py` docstring, idempotency applies to successful reservations only, per-request validation order, input copying, FCFS batch order, unknown-SKU handling)\n- `data-model.md` — Stock / Reservation Request / Reservation / Outcome entities, status vocabulary (`reserved`, `insufficient_stock`, `already_handled`, `invalid_request`, `unknown_sku`), per-request state transitions\n- `contracts/api.md` — function contract for `reserve_batch(stock, requests, existing=None)` with 10 behavioral guarantees and examples\n- `quickstart.md` — 10 validation scenarios mapping spec acceptance criteria to runnable checks\n\n`app.py` was left unchanged, as required. Next stage: `speckit-tasks`.",
+  "returncode": 0
+}

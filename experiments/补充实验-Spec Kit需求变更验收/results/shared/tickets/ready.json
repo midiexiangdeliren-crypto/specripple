@@ -1,0 +1,36 @@
+{
+  "returncode": 1,
+  "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"python -m pytest -q -p no:cacheprovider tests -k \\\"not test_further_request_after_end_yields_empty and not test_page_boundary_stable_between_tied_tickets\\\"\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: py::TestErrorSurfaceWithFlag::test_malformed_cursor_raises_with_flag\\nFAILED tests/test_change.py::TestErrorSurfaceWithFlag::test_input_not_mutated_with_flag\\n21 failed, 25 passed, 2 deselected in 0.17s\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 1,\n    \"passed\": 0,\n    \"failed\": 1\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Approved change tests and prior passing regression tests\"\n  }\n}\n",
+  "stderr": "",
+  "evidence": {
+    "groups": {
+      "fail_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests -k \"not test_further_request_after_end_yields_empty and not test_page_boundary_stable_between_tied_tickets\"",
+          "status": "fail",
+          "detail": "exit 1: py::TestErrorSurfaceWithFlag::test_malformed_cursor_raises_with_flag\nFAILED tests/test_change.py::TestErrorSurfaceWithFlag::test_input_not_mutated_with_flag\n21 failed, 25 passed, 2 deselected in 0.17s"
+        }
+      ],
+      "pass_to_pass": []
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Approved change tests and prior passing regression tests"
+    }
+  }
+}

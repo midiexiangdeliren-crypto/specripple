@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "所有实现任务（T005–T008，T010，T012）均已完成；T004/T009/T011 共享验收测试保持原样。变更总结：\n\n- **`backend/app/news/worker.py`** (新增，包含 `backend/app/news/__init__.py`): 独立入口 `async def main()` 委托 `run_daily_industry_news_sync(SessionLocal, settings.default_tenant_id)`，带 `__main__` 守卫（`python -m app.news.worker`）。不额外捕获异常，`CancelledError` 直通。\n- **`backend/app/main.py`**: 移除 `run_daily_industry_news_sync` 导入、对应 `create_task` 及已无用的 `SessionLocal` 导入 — API lifespan 不再启动资讯同步。\n- **`docker-compose.yml`**: 新增 `news-worker` 服务，`<<: *backend-worker`，`command: [\"python\", \"-m\", \"app.news.worker\"]`，与既有 worker 服务同镜像、同环境、同 healthcheck 形态。\n- **`backend/app/services/industry_news_sync.py`**: `sync_industry_news` 互斥前移 — 先开会话抢 `pg_try_advisory_xact_lock(7_808_260_826)`（锁键不变），未获锁 rollback 返回 0（零外部请求）；获锁后同会话内抓取、翻译、幂等 upsert、commit，xact lock 随提交释放。非 PostgreSQL 后端（如 SQLite 测试库）保持原有跳过互斥的降级行为。\n\n未改 schema、API 路由、upsert 幂等逻辑与资讯读取行为；调度语义（启动即同步、北京 08:00、15 分钟失败重试）由被复用的 `run_daily_industry_news_sync` 承担，行为不变。\n\n全量回归（quickstart.md）与部署检查由调度器统一执行。\n\nSTATUS: DONE"
+}

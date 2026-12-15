@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Answer recorded. The clarification is integrated into the spec (Clarifications section, FR-005, FR-009) and the checklist re-validates at 14/14 with no state changes. Note the accepted answer makes a zero rate valid, so FR-005's rejection set now covers rates outside 0–100 instead of \"non-positive\" rates, keeping the spec internally consistent.\n\n**Question 4:** What should happen when the initial purchase amount itself is negative? (FR-001, FR-007)\n\n**Why it matters:** FR-007 guarantees the final amount never goes negative, but it only speaks to what rules do — a negative starting amount would silently pass through every rule and produce a negative result, so whether it is rejected or accepted decides both the input-validation test set and the meaning of the never-negative guarantee.\n\n**Recommended:** Option A — Reject a negative purchase amount. Every cap, bound, and remaining-amount rule in the spec assumes a non-negative starting amount; applying discounts to a negative amount is meaningless, so rejecting it fits the strict-rejection philosophy already used for unappliable rules.\n\n| Option | Description |\n|--------|-------------|\n| A | Reject a negative purchase amount as invalid input |\n| B | Accept it; rules apply and the result is whatever it computes to |\n| C | Treat a negative amount as zero and apply rules normally |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\nImplemented per speckit-implement (checklist gate: PASS; no extension hooks present):\n\n- **US1 (strict parsing)**: `parse_amount` in src/pricing/money.py:21 now parses with `Decimal`, normalizes (trailing zeros dropped), and raises `AmountError` when the normalized exponent is more negative than the currency exponent — `\"1.005\"`/`\"0.001\"` USD, `\"100.7\"` JPY rejected; `\"12.34\"` USD, `\"100\"` JPY, `\"1.234\"` KWD, `\"1.200\"` KWD unchanged.\n- **US2 (allocate)**: new `allocate(minor, weights)` at src/pricing/money.py:49 — pure-integer largest-remainder (`divmod`), ties by earliest index, negative amounts split absolute value then negate; empty/non-positive weights rejected with `AmountError`.\n- **US3 (convert)**: new `convert(minor, rate, from_currency, to_currency)` at src/pricing/money.py:77 — validates rate > 0, resolves both exponents via `exponent_of`, computes exact value in one Decimal expression under a high-precision `localcontext`, quantizes once with `ROUND_HALF_EVEN`.\n- Existing public surface (`format_amount`, `exponent_of`, `AmountError`) unchanged (FR-012); the old `ROUND_HALF_UP` silent rounding in `parse_amount` was the over-precision behavior removed.\n- Added tests: `tests/test_money_baseline.py` (regression guard), `tests/test_parse_strict.py`, `tests/test_allocate.py`, `tests/test_convert.py`; existing `tests/test_money.py` preserved and still consistent.\n- All tasks T001–T018 marked `[X]` in specs/001-feature/tasks.md. Test execution is handled by the runner as instructed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

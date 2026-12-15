@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Analysis\n\nThe change (FR-001): automatic exports expire after **14** days instead of 30; manual exports unchanged; audit retention untouched.\n\nVerified each candidate against file contents:\n\n| File | Current state | Verdict |\n|---|---|---|\n| `engine/expiration.py:1` | `AUTO_EXPORT_DAYS = 30` | Edit → 14 |\n| `ops/schedules/export_cleanup.json` | `automatic_export_days: 30` | Edit → 14 |\n| `ui/copy/export_details.json` | notice says \"30 days\" | Edit → 14 |\n| `tests/test_expiration.py:5` | asserts `expires_on(100) == 130` | Edit → 114 |\n| `support/runbooks/archive.md` | \"removed after 30 days\" | Edit → 14 |\n| `support/examples/purge_preview.csv` | example row `expires_on = 130` | Edit → 114 |\n| `ops/schedules/audit.json` | `audit_retention_days: 30` | Review-only — audit retention must stay as-is; false positive from REQ-002 blast radius |\n| `support/runbooks/audit.md` | \"retained for 30 days\" (audit log) | Review-only — must not change |\n| `support/runbooks/restore.md` | manual exports, no day count | Not affected |\n\nAll dependency-graph candidates were checked; two are false positives that must be explicitly preserved (audit retention 30 days stays), per FR-001's \"audit log retention stays as-is.\"\n\nIMPACT_FILES: [\"engine/expiration.py\", \"ops/schedules/export_cleanup.json\", \"ui/copy/export_details.json\", \"tests/test_expiration.py\", \"support/runbooks/archive.md\", \"support/examples/purge_preview.csv\"]",
+  "returncode": 0
+}

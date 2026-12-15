@@ -1,0 +1,35 @@
+{
+  "fixtures": {
+    "retry": {
+      "fixture": {
+        "app.py": "93d1abaa694eff2113bdf13702c822743c645634bbf40dfc168c336e83413f3f",
+        "SPEC.md": "4d3ac2049a69953d538f65d44631d05f1b31f4f802fefc0ce1e2b4414c41f6ef",
+        "test_hidden.py": "25e9b1cb13f7a488d71e7db56573bf336f2fcb4df85581a62bd5d9785ef72069",
+        "test_public.py": "f04e91c01212a377ded21666af45102ae74dc46b5f2832b282418b9bee32896d"
+      },
+      "approved_baseline": "8267c611f530fb2fe7a751047ab0e822da4b8d51eed3c1bdeb702af0cc398598",
+      "approved_config": "a95da80e742604b13d440f52dc7b3121cf482d95dfd808661cca726169b54733"
+    },
+    "config": {
+      "fixture": {
+        "app.py": "326014e877add3a86ff3f526f6ddf757fc128c711ceca0cbfa7fa8e19a83828f",
+        "SPEC.md": "d9778c530d92b2fe46619807b5c7c95097d98a8915c17e40b286047d7cc4030c",
+        "test_hidden.py": "1c7cb9f243028eddd04a924e50ae9dbd21f4b22d6965f7ead690ab6b7844165b",
+        "test_public.py": "c51028445b3e20348ae0aaa4176e151cb0ea1607701f9f792167688f94305873"
+      },
+      "approved_baseline": "8267c611f530fb2fe7a751047ab0e822da4b8d51eed3c1bdeb702af0cc398598",
+      "approved_config": "a95da80e742604b13d440f52dc7b3121cf482d95dfd808661cca726169b54733"
+    },
+    "booking": {
+      "fixture": {
+        "app.py": "b1d7efb9f9975b32bfd5df6119825c13f33fb29c763dabdab48bdebdbd5871bb",
+        "SPEC.md": "96d33618a419a0bfaa90ac9803d2e8aca60c2366946b564c38493818e3cd5123",
+        "test_hidden.py": "6a68c7459b6526cb4e859cf052a0e962c4c848cdc991a317948f70d7bfacc611",
+        "test_public.py": "9e3d5a90641eec9d5062485ae7f46f357bfe8f3a2f7f7b70e8ad4865bbb6edb7"
+      },
+      "approved_baseline": "8267c611f530fb2fe7a751047ab0e822da4b8d51eed3c1bdeb702af0cc398598",
+      "approved_config": "a95da80e742604b13d440f52dc7b3121cf482d95dfd808661cca726169b54733"
+    }
+  },
+  "product": "cff5a3653d821b524e7b85a9b65c7868739207d8d7975894a7bfd2ed778038ee"
+}

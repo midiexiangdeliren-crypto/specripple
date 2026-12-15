@@ -1,0 +1,9 @@
+{
+  "commit": "432471ab7da6582374070352d83e093224af715e",
+  "files": {
+    "BRIEF.md": "b055b222579704e85faa9a101a8cecace67fa4310454a0c4b34cc5eb2e95920d",
+    "PROTOCOL.md": "1309d21dee25e1737b954028c8534aaf62f80fc4efc6801ca87ac3c3beaf4f3e",
+    "news_sqlite_compat.py": "4c3669d5f87da639879af13310d0ed79cdce25331478e2eedfb1fd506df80d10",
+    "reviewer/test_news_architecture.py": "212feeae598d61b28f2bbf5e79f4417f44c2439eb0d0725bf1f67d7db4f8704f"
+  }
+}

@@ -1,0 +1,3 @@
+# First available booking window
+
+Implement `first_slot(window, busy, duration)`, returning the start of the earliest free slot of the requested duration or None when it does not fit. The window and busy entries are pairs of integer minutes representing half-open intervals. The busy list may be unsorted, overlapping, contain duplicate entries or extend outside the window. Busy entries with exactly equal ends are empty. A busy entry whose start is greater than its end is invalid, even outside the window. Raise ValueError for an invalid busy entry, a reversed window, or non-positive duration. An empty window contains no slot. A slot may end exactly at the next busy start or the window end. Do not mutate the busy list.

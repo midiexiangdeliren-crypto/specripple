@@ -1,0 +1,7 @@
+F.                                                                       [100%]
+================================== FAILURES ===================================
+E   app.core.errors.AppError: 末步诊断需回答全部 3 道题后再提交
+<USER_HOME>\WorkBuddy\AIplatform-specripple-pilot\shared\backend\app\services\training.py:995: app.core.errors.AppError: 末步诊断需回答全部 3 道题后再提交
+=========================== short test summary info ===========================
+FAILED backend\tests\integration\test_confusion_matrix_training_flow.py::test_confusion_matrix_seed_to_evaluation_flow
+1 failed, 1 passed in 1.66s

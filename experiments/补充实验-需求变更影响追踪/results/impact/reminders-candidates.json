@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "roots": [
+    "REQ-001"
+  ],
+  "candidates": {
+    "REQ-002": {
+      "state": "unconfirmed",
+      "note": "",
+      "at": "2026-12-06"
+    },
+    "TASK-001": {
+      "state": "unconfirmed",
+      "note": "",
+      "at": "2026-12-06"
+    },
+    "TASK-002": {
+      "state": "unconfirmed",
+      "note": "",
+      "at": "2026-12-06"
+    }
+  }
+}

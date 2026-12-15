@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "The answer is recorded (Clarifications, FR-001) and the checklist still passes 14/14 — no state changes, since rejecting a negative starting amount aligns with the strict-rejection philosophy and FR-007's never-negative guarantee now only concerns rule application.\n\nScanning for remaining ambiguity, one high-impact item remains. This will be the fifth and final question.\n\n**Question:** How should a fixed-amount discount that is not a whole minor unit (e.g., 3.333) be handled, given FR-008 requires fixed amounts to be whole minor units? (FR-008)\n\n**Why it matters:** FR-008 states fixed amounts must themselves be whole minor units but does not say what happens when they are not — rejecting versus rounding decides both the input-validation test set and whether an unrequested rounding silently changes the caller's price.\n\n**Recommended:** Option A — Reject it. The spec's established philosophy is to reject rules that cannot be applied as written; rounding a caller-supplied fixed amount would hide an input error and contradict the \"taken exactly as specified\" wording in FR-008.\n\n| Option | Description |\n|--------|-------------|\n| A | Reject a fixed amount that is not a whole minor unit (DiscountError) |\n| B | Round it half up to 2 decimal places before applying |\n| C | Accept it as-is and carry the fractional value through the computation |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

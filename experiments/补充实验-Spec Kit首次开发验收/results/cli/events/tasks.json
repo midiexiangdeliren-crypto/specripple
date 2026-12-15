@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Extension Hooks\n\nNo `.specify/extensions.yml` found — no pre/post hooks registered; skipped silently.\n\n## Completion Report\n\n**Generated**: `specs/001-feature/tasks.md` (template structure from `.specify/templates/tasks-template.md`)\n\n**Total tasks**: 16\n- Setup: 2 (T001–T002)\n- Foundational: 1 (T003 — row validation helper, cited to `data-model.md` Event fields)\n- US1 (P1, MVP): 4 (T004–T007)\n- US2 (P2): 2 (T008–T009)\n- US3 (P2): 2 (T010–T011)\n- US4 (P1): 3 (T012–T014)\n- Polish: 2 (T015–T016)\n\n**Parallel opportunities**: T001∥T002, T004∥T005 (US1 tests); all test tasks touch only `tests/test_summarize.py` while all implementation tasks are strictly sequential on the single file `app.py` (per plan.md structure decision).\n\n**Independent test criteria**: each story's phase carries its spec.md Independent Test plus the mapped quickstart.md scenarios S1–S12.\n\n**Suggested MVP scope**: User Story 1 only (Phases 1–3) — windowed per-user/per-kind counting, validated via T007's pytest run and the quickstart smoke check.\n\n**Format validation**: all 16 tasks use the checklist format `- [ ] Txxx [P?] [USx?] Description with file path`; user-story tasks carry story labels; setup/foundational/polish tasks do not.\n\n**Constraint honored**: this session only authored `specs/001-feature/tasks.md`; `app.py` is unchanged.",
+  "returncode": 0
+}

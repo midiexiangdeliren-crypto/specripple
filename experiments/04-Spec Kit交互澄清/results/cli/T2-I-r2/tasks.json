@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "tasks.md generated at `specs/001-feature/tasks.md`.\n\n**Completion Report**\n\n- **Total tasks**: 16\n- **Per story**: Setup 2 · Foundational 2 · US1 (P1) 4 · US2 (P2) 3 · US3 (P3) 3 · Polish 2\n- **Parallel opportunities**: T001/T002 (setup); test groups T005/T009/T012 can be written independently per story\n- **Independent test criteria**:\n  - US1: single capped rule → amount 10000, 20%, cap 1000 → (9000, 1000)\n  - US2: A (10%, cap 500) then B (10%, uncapped) on 10000 → discounts 500, 950; final 8550; reversed order differs (SC-003)\n  - US3: each invalid case (negative amount, bad rate, non-minor-unit fixed, negative cap, unknown kind) raises `DiscountError` with no partial application (SC-002)\n- **Suggested MVP scope**: Phase 1 + 2 + User Story 1 (single capped-rule application)\n- **Format validation**: ALL tasks follow `- [ ] [TaskID] [P?] [Story?] Description with file path` — checkboxes, sequential IDs (T001–T016), story labels only in story phases, exact file paths everywhere\n- **Constrained-field citations**: `data-model.md` `Rule.kind`, `Rule.value`, `Rule.cap` cited in T003, T004, T006\n- Extension hooks: `.specify/extensions.yml` does not exist — skipped per skill rules. Spec and code untouched.",
+  "returncode": 0
+}

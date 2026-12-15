@@ -1,0 +1,14 @@
+{
+  "US1": {
+    "status": "gap",
+    "evidence": "US1 requires a group class to cost 3 credits per seat. tests/test_public.py contains only test_two_private_seats; there is no test exercising kind='group'. Additionally, app.py:2 sets the group rate to 2, not 3, so no existing test could even assert the 3-credit-per-seat behavior."
+  },
+  "US2": {
+    "status": "gap",
+    "evidence": "US2 requires a single 2-credit evening fee per group booking regardless of seat count. tests/test_public.py has no test passing evening=True, so the evening surcharge is untested. Moreover app.py:3 always adds 0 (the expression '(0 if evening and kind == \"group\" else 0)' can never yield 2), so the behavior required by US2 is neither implemented nor covered."
+  },
+  "US3": {
+    "status": "covered",
+    "evidence": "US3 requires a daytime private class at 8 credits per seat, with two seats costing 16. test_two_private_seats in tests/test_public.py asserts credits('private', seats=2) == 16, which matches app.py's rate of 8 per private seat multiplied by 2 seats, covering the stated acceptance scenario."
+  }
+}

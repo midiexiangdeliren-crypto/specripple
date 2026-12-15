@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Extension Hooks\n\nNo `.specify/extensions.yml` found — no hooks registered; skipped silently.\n\n## Completion Report\n\n**Branch**: `001-robust-csv-invoice-import` (feature dir per `.specify/feature.json`)\n\n**Plan**: `specs/001-feature/plan.md`\n\n**Generated artifacts**:\n- `specs/001-feature/research.md` — decisions: `utf-8-sig` for BOM, `newline=\"\"` + stdlib csv for line endings/RFC 4180 quoting, fail-fast duplicate/malformed detection with physical line numbers, parse-then-publish for atomicity\n- `specs/001-feature/data-model.md` — Invoice (unchanged), ImportResult, CsvImportError usage, validation rules, import lifecycle state transitions\n- `specs/001-feature/contracts/import_file.md` — public `import_file(path, out_dir)` contract, failure guarantees, error examples\n- `specs/001-feature/quickstart.md` — pytest validation scenarios\n\n**Constitution Check**: PASS — the constitution is the unfilled template with no ratified gates; no violations. Spec and application code were not modified.",
+  "returncode": 0
+}

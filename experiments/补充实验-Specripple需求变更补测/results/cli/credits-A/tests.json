@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Wrote `tests/test_change.py` — the only file changed. Other files untouched.\n\nScenarios covered (the two audit gaps):\n\n- **US1** (group = 3 credits/seat, incl. one person): `test_group_single_seat` (seats=1 → 3), `test_group_multiple_seats` (seats=4 → 12)\n- **US2** (evening group adds a single 2-credit fee per booking regardless of seats): `test_evening_group_single_seat` (1 seat → 5), `test_evening_group_multiple_seats_single_fee` (4 seats → 14)\n\nNote per spec vs. current code: `app.py:2` still sets the group rate to 2 (US1 expects 3) and `app.py:3` always adds 0 for the evening fee (US2 expects +2), so these tests will fail against the current implementation — they encode the spec'd behavior. US3 was already covered by the existing `test_two_private_seats` and was not re-tested here.",
+  "returncode": 0
+}

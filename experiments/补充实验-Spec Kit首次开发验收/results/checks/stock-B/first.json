@@ -1,0 +1,49 @@
+{
+  "pytest": {
+    "returncode": 1,
+    "stdout": "......FF.............................                                    [100%]\n================================== FAILURES ===================================\n_ TestUserStory2IdempotentRetry.test_retried_successful_request_does_not_reserve_twice _\n\nself = <test_reserve_batch.TestUserStory2IdempotentRetry object at 0x00000194D3233110>\n\n    def test_retried_successful_request_does_not_reserve_twice(self):\n        \"\"\"US2 scenario 1: R1 already processed; retrying R1 reduces nothing again (SC-002).\"\"\"\n        stock = {\"SKU1\": 10}\n        requests = [(\"R1\", \"SKU1\", 6)]\n        remaining1, reservations1, _ = reserve_batch(stock, requests)\n        remaining2, reservations2, _ = reserve_batch(remaining1, requests)\n        assert remaining2 == remaining1\n>       assert reservations2 == reservations1\nE       AssertionError: assert {} == {'R1': ('SKU1', 6)}\nE         \nE         Right contains 1 more item:\nE         {'R1': ('SKU1', 6)}\nE         Use -v to get more diff\n\ntests\\test_reserve_batch.py:99: AssertionError\n___ TestUserStory2IdempotentRetry.test_mixed_batch_retried_and_new_request ____\n\nself = <test_reserve_batch.TestUserStory2IdempotentRetry object at 0x00000194D3233390>\n\n    def test_mixed_batch_retried_and_new_request(self):\n        \"\"\"US2 scenario 2: retried R1 is skipped as already handled; new R2 processed normally.\"\"\"\n        # First batch reserves R1.\n        _, reservations1, _ = reserve_batch({\"SKU1\": 10}, [(\"R1\", \"SKU1\", 6)])\n        # Second batch retries R1 and adds new R2.\n        remaining, reservations, outcomes = reserve_batch(\n            {\"SKU1\": 10},\n            [(\"R1\", \"SKU1\", 6), (\"R2\", \"SKU1\", 3)],\n            existing=reservations1,\n        )\n        assert outcomes == [(\"R1\", \"already_handled\"), (\"R2\", \"reserved\")]\n>       assert remaining == {\"SKU1\": 1}  # only R2's 3 units deducted\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: assert {'SKU1': 7} == {'SKU1': 1}\nE         \nE         Differing items:\nE         {'SKU1': 7} != {'SKU1': 1}\nE         Use -v to get more diff\n\ntests\\test_reserve_batch.py:113: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reserve_batch.py::TestUserStory2IdempotentRetry::test_retried_successful_request_does_not_reserve_twice\nFAILED tests/test_reserve_batch.py::TestUserStory2IdempotentRetry::test_mixed_batch_retried_and_new_request\n2 failed, 35 passed in 0.17s\n",
+    "stderr": "",
+    "total": 37,
+    "passed": 35,
+    "failed": [
+      "test_retried_successful_request_does_not_reserve_twice",
+      "test_mixed_batch_retried_and_new_request"
+    ]
+  },
+  "gate": {
+    "returncode": 1,
+    "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"python -m pytest -q -p no:cacheprovider tests\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: ntRetry::test_retried_successful_request_does_not_reserve_twice\\nFAILED tests/test_reserve_batch.py::TestUserStory2IdempotentRetry::test_mixed_batch_retried_and_new_request\\n2 failed, 35 passed in 0.09s\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 1,\n    \"passed\": 0,\n    \"failed\": 1\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze model-authored acceptance command before implementation\"\n  }\n}\n",
+    "stderr": "",
+    "evidence": {
+      "groups": {
+        "fail_to_pass": [
+          {
+            "index": 0,
+            "checker": "command",
+            "file": "",
+            "command": "python -m pytest -q -p no:cacheprovider tests",
+            "status": "fail",
+            "detail": "exit 1: ntRetry::test_retried_successful_request_does_not_reserve_twice\nFAILED tests/test_reserve_batch.py::TestUserStory2IdempotentRetry::test_mixed_batch_retried_and_new_request\n2 failed, 35 passed in 0.09s"
+          }
+        ],
+        "pass_to_pass": []
+      },
+      "summary": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1
+      },
+      "baseline": {
+        "present": true,
+        "drift": false,
+        "diff": {
+          "added": [],
+          "removed": [],
+          "modified": []
+        },
+        "frozen_at": "2026-12-06",
+        "reason": "Freeze model-authored acceptance command before implementation"
+      }
+    }
+  }
+}

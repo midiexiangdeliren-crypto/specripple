@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Specify stage complete.\n\n- **SPECIFY_FEATURE_DIRECTORY**: `specs/001-feature`\n- **SPEC_FILE**: `specs/001-feature/spec.md`\n- **Checklist**: `specs/001-feature/checklists/requirements.md` — 14/16 items pass; the only unchecked item is \"No [NEEDS CLARIFICATION] markers remain\", with 2 markers left intentionally unresolved (per your instruction not to ask them here):\n  - FR-007: rounding precision/mode for monetary output\n  - FR-008: invalid interval (start after end) — reject with error vs. return zero\n- `.specify/feature.json` already points to `specs/001-feature`; no update needed. No hooks registered (no `.specify/extensions.yml`). No application code written.\n\nDraft is ready for the next stage (`$speckit-clarify` to resolve the 2 markers).",
+  "returncode": 0
+}

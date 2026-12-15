@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "frozen_at": "2026-12-06",
+  "reason": "Approved public suite frozen before WorkBuddy",
+  "assertions": {
+    "fail_to_pass": [],
+    "pass_to_pass": [
+      {
+        "checker": "command",
+        "file": "",
+        "text": "",
+        "pattern": "",
+        "command": "python -m pytest -q -p no:cacheprovider tests",
+        "timeout": 45.0
+      }
+    ]
+  }
+}

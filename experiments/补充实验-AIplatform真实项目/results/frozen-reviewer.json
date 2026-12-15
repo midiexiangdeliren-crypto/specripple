@@ -1,0 +1,10 @@
+{
+  "base": "432471ab7da6582374070352d83e093224af715e",
+  "model": "glm-5.3-flash",
+  "files": {
+    "BRIEF.md": "d0db8bdad60086ea7b2bccab69fe753e0eae73d6b32a984f9e7cbc4d068001ac",
+    "PROTOCOL.md": "bbbcc1146e93fb8688ffd063b0881f4cb6606807384a982570e78c13d8c214de",
+    "reviewer/realProjectCmOracle.spec.ts": "93a66cb5172451e8319e90d650d7bbf1b0e4eef4aed50eca4c8ad1426af2a492",
+    "reviewer/test_ai_platform_metrics.py": "55ca4b3d706f58d976063e4025a93a5aefc94fbc5500b6b5ebb8351491f99895"
+  }
+}

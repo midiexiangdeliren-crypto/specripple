@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Draft complete.\n\n- **SPECIFY_FEATURE_DIRECTORY**: `specs/001-feature`\n- **SPEC_FILE**: `specs/001-feature/spec.md`\n- **Checklist**: `specs/001-feature/checklists/requirements.md` — 15/16 items pass; CHK005 intentionally open (3 [NEEDS CLARIFICATION] markers, within the max-3 limit)\n\nUnresolved choices marked for clarification (not asked, per instructions):\n\n1. **Duplicate-id policy** (FR-006 / US2 scenario 2): reject all rows of a duplicated id, keep first, or keep last?\n2. **Malformed-row policy** (Edge Cases): fail the whole import on wrong field count, or skip the row and continue with a report?\n3. **Failure granularity** (FR-008): how structural problems abort the import vs. per-row reporting.\n\nNotes:\n\n- No `.specify/extensions.yml` exists, so pre/post hooks were skipped silently; `.specify/feature.json` already points to `specs/001-feature` and was left unchanged.\n- The constitution file is an unfilled template and imposed no additional constraints.\n- The brief's `import_file(path, out_dir)` is recorded as the import operation's named contract only — no application code was written.\n\nReady for the next stage (`$speckit-clarify`) to resolve the three markers.",
+  "returncode": 0
+}

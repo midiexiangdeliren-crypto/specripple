@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Reviewed the delivery against BRIEF.md, the frozen SPEC.md, `tests/test_proration.py`, and `original-tests/test_proration.py`.\n\nFindings — implementation in `src/pricing/proration.py` matches all requirements:\n\n- FR-001/002: day counts use `(end - start).days` real calendar diffs (`proration.py:37,41`); periods of 28–31 days verified by `test_month_length_day_counts`.\n- FR-003: clamping to `[period_start, period_end)` with half-open semantics (`proration.py:39-41`).\n- FR-004: clamped chargeable days ≤ period days, so the result can never exceed `monthly` (`test_enclosing_interval_full_amount` confirms 300/300).\n- FR-005: `ROUND_HALF_UP` quantization to whole units (`proration.py:43-44`).\n- FR-006/009: reversed and zero-length periods raise descriptive `ProrationError` (`proration.py:21-30`).\n- FR-007: reversed interval raises before clamping, even when clamping would hide it (`proration.py:31-35`).\n- FR-008: zero-overlap and boundary-touching intervals yield 0 via the `max(..., 0)` guard (`proration.py:41`), matching the clarified half-open edge-case behavior.\n\nOriginal regression tests (`test_full_period_returns_the_monthly_amount`, `test_half_of_january`) also pass under this implementation: 3100×15/31 = 1500 exactly. No mismatches or regressions found; no edits required.\n\nSTATUS: DONE",
+  "returncode": 0
+}

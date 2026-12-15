@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Specify stage complete.\n\n- `SPECIFY_FEATURE_DIRECTORY`: `specs/001-feature`\n- `SPEC_FILE`: `specs/001-feature/spec.md`\n- Checklist: `specs/001-feature/checklists/requirements.md` — all items pass except \"No [NEEDS CLARIFICATION] markers remain\" (intentional)\n\nUnresolved choices marked in the spec (max 3 respected, left unanswered per instructions):\n1. **Rounding mode/precision** for fractional monetary discounts (edge case + FR-008)\n\nNo extensions.yml present, so hooks were skipped. No application code written. Ready for the clarify phase.",
+  "returncode": 0
+}

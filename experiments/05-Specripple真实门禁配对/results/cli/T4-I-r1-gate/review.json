@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. The delivery matched the spec except for one regression in line-number diagnostics, now fixed in `src/pricing/importer.py`:\n\n**Mismatch found and fixed** — `_parse_file` seeded `prev_line = 0` and derived `start_line = prev_line + 1`, so the first data row was reported as line 1 instead of line 2 (fails `test_t013_unknown_currency_reports_line` and `test_t013_wrong_field_count_reports_line`). It also used `reader.line_num` (physical lines), so a record after a quoted embedded-newline record was numbered 5 where the frozen test expects 4 (`test_us3_duplicate_lines_correct_with_quoted_newline`: header = line 1, each logical record = next line number). Replaced the tracking with `enumerate(reader, start=2)` (src/pricing/importer.py:59), which satisfies all line-number assertions including \"lines 3, 7\" and \"lines 2, 4\".\n\n**Verified against SPEC.md / BRIEF.md** (all in importer.py only):\n- FR-001/002/010: `utf-8-sig` + `newline=\"\"` handles BOM, CRLF/LF identically\n- FR-003: stdlib `csv` reader gives RFC 4180 quoting\n- FR-004/009: duplicate ids fail-fast citing second occurrence with all occurrence line numbers; unique ids return `duplicates={}`\n- FR-005: `import_file(path, out_dir)` present\n- FR-006/007/013: full parse before any write, `mkdir` only on success, temp-then-`os.replace` publish\n- FR-008/011: first malformed row aborts with its line number\n- FR-012: header-only yields empty result; zero-byte raises `CsvImportError` line 1\n- `load_invoices` behavior unchanged (original regression suite PASS is consistent with the source)\n\nNo changes made to tests, docs, or configuration.\n\nSTATUS: DONE",
+  "returncode": 0
+}

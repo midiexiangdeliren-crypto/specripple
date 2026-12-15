@@ -1,0 +1,99 @@
+{
+  "passed": 33,
+  "total": 56,
+  "failed": [
+    {
+      "name": "test_oversized_fixed_discount_rejected_not_clipped",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_second_rule_unaffordable_rejected_not_clipped_or_skipped",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_unaffordable_first_rule_beats_invalid_second_rule",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rules_rejected[rule5]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rules_rejected[rule6]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rules_rejected[rule14]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rules_rejected[rule15]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rules_rejected[rule16]",
+      "message": "TypeError: conversion from Fraction to Decimal is not supported"
+    },
+    {
+      "name": "test_invalid_terms_stay_invalid_when_capped_or_balance_is_zero",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[amount2]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[100.5]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[True]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[False]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[nan]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[inf]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[100]",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'"
+    },
+    {
+      "name": "test_invalid_starting_amount_rejected_even_with_no_rules[None]",
+      "message": "TypeError: '<' not supported between instances of 'NoneType' and 'int'"
+    },
+    {
+      "name": "test_malformed_entries_rejected_positionally",
+      "message": "AttributeError: 'int' object has no attribute 'kind'"
+    },
+    {
+      "name": "test_zero_starting_amount_valid",
+      "message": "AssertionError: assert (0, []) == (0, [('', 0), ('', 0)])"
+    },
+    {
+      "name": "test_balance_exhaustion_does_not_bypass_later_rules",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_fractional_percent_and_integral_normalization",
+      "message": "pricing.discounts.DiscountError: invalid cap: 120.0"
+    },
+    {
+      "name": "test_tuple_rules_follow_rule_semantics",
+      "message": "AttributeError: 'tuple' object has no attribute 'kind'"
+    },
+    {
+      "name": "test_inputs_not_mutated_on_success_or_failure",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    }
+  ],
+  "status": "fail"
+}

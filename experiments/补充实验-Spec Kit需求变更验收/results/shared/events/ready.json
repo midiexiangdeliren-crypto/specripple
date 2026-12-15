@@ -1,0 +1,36 @@
+{
+  "returncode": 1,
+  "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"python -m pytest -q -p no:cacheprovider tests\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: FAILED tests/test_change.py::TestEmptyKinds::test_empty_list_and_tuple_equivalent\\nFAILED tests/test_change.py::TestEmptyKinds::test_empty_kinds_is_not_unfiltered_behavior\\n23 failed, 25 passed in 0.18s\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 1,\n    \"passed\": 0,\n    \"failed\": 1\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Approved change tests and prior passing regression tests\"\n  }\n}\n",
+  "stderr": "",
+  "evidence": {
+    "groups": {
+      "fail_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "python -m pytest -q -p no:cacheprovider tests",
+          "status": "fail",
+          "detail": "exit 1: FAILED tests/test_change.py::TestEmptyKinds::test_empty_list_and_tuple_equivalent\nFAILED tests/test_change.py::TestEmptyKinds::test_empty_kinds_is_not_unfiltered_behavior\n23 failed, 25 passed in 0.18s"
+        }
+      ],
+      "pass_to_pass": []
+    },
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Approved change tests and prior passing regression tests"
+    }
+  }
+}

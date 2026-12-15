@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Speckit-plan is complete.\n\n**Branch**: `001-feature` | **Plan**: `specs/001-feature/plan.md`\n\n**Generated artifacts**:\n- `specs/001-feature/plan.md` — summary, technical context, constitution check (template constitution = no gates), project structure\n- `specs/001-feature/research.md` — decisions: inclusive day counting, single clamp, one half-up rounding to minor units, actual calendar-day period length\n- `specs/001-feature/data-model.md` — Billing Period / Requested Interval / Prorated Charge entities and derived day counts\n- `specs/001-feature/contracts/proration.md` — material contract: unchanged `prorate()` signature with corrected semantics (clamping, inclusive days, zero for non-overlap/inverted intervals, no exceptions)\n- `specs/001-feature/quickstart.md` — 10 hand-calculated validation scenarios including the sum invariant and leap-year case\n\n**Key finding**: the existing `src/pricing/proration.py:21-22` uses half-open `[start, end)` day counting and never clamps — this is what the plan corrects. No spec or application code was modified; hooks were skipped (no `.specify/extensions.yml`).",
+  "returncode": 0
+}

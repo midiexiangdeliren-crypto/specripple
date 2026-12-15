@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. I checked the frozen SPEC.md, the BRIEF.md, the API contract (specs/001-feature/contracts/prorate-api.md), both test suites, and src/pricing/proration.py.\n\nFindings against each requirement:\n\n- FR-001/FR-002: `total_days = (period_end - period_start).days` uses true calendar differences (src/pricing/proration.py:37) — correct for 28–31 day periods.\n- FR-003: clamping via `max`/`min` with half-open day counting (proration.py:39-41) — correct.\n- FR-004: chargeable days are clamped to the period, so the ratio never exceeds 1 — enclosing intervals return the full monthly amount.\n- FR-005: `ROUND_HALF_UP` via Decimal quantize (proration.py:43-44) — correct, including halfway cases like 1 day of a 2-day period at monthly=1.\n- FR-006/FR-009: reversed period and zero-length period both raise `ProrationError` before any computation (proration.py:21-30).\n- FR-007: reversed interval raises even though clamping would hide it (proration.py:31-35).\n- FR-008: non-overlapping and boundary-touching intervals fall out of `max((clamp_end - clamp_start).days, 0)` as 0, not an error.\n- Signature matches the contract: `prorate(monthly, start, end, period_start, period_end) -> int`, with `ProrationError(ValueError)`.\n\nCross-checked against visible tests, original tests, and all contract behavioral examples (contained fraction, both single-sided clamps, enclosing interval, zero-overlap, boundary-touch, reversed/zero-length errors) — all consistent. The frozen original regression suite already reports PASS.\n\nNo mismatches found; no edits to src/pricing/proration.py were necessary.\n\nSTATUS: DONE",
+  "returncode": 0
+}

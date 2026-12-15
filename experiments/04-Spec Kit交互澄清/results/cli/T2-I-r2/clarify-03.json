@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Spec updated and checklist re-validated (14/14 still passing). \n\n**Question 3:** Should a percentage rate above 100% be rejected as unappliable, or allowed and simply bounded by the remaining amount? (FR-009, FR-007)\n\n**Why it matters:** FR-009 only requires a rate to be positive, but a 150% rate collides with the never-negative guarantee — whether it is rejected outright or silently capped decides both the rejection test set and the expected behavior for extreme rates.\n\n**Recommended:** Option A — Reject rates above 100%. A rate over 100% cannot be applied \"as written\" to any positive amount without immediately hitting the remaining-amount bound, so it fits the existing strict-rejection philosophy and keeps the never-negative rule as a pure safety net rather than a routine clamp.\n\n| Option | Description |\n|--------|-------------|\n| A | Reject rates above 100% as unappliable |\n| B | Allow them; the discount is simply bounded by the remaining amount |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

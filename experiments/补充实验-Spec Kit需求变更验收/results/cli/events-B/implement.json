@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete.\n\n## Summary\n\n**`app.py` — `summarize` updated** (app.py:22), following the contract's normative per-row pipeline (validate → kind filter → dedup → window → count):\n\n- **T003 / FR-101**: Signature is now `summarize(events, start, end, *, kinds=None)` — keyword-only, so positional calls cannot bind to it.\n- **T006 / FR-103, R-4**: When `kinds` is non-empty, rows whose `kind` is not a member are skipped using plain membership testing — no copying or normalization of `kinds`.\n- **T008 / FR-102, R-7**: When `kinds is None`, the filter step is skipped entirely (no always-true predicate), so the established path is structurally unchanged.\n- **T010 / FR-104, FR-105**: The kind filter runs BEFORE the `event_id in seen_ids` check; a row dropped by the filter never claims its ID, while dedup still applies among kind-selected rows (first well-formed occurrence wins).\n- **T012 / FR-106, R-2**: When `kinds` is not None and empty, the function returns `{}` immediately — no IDs claimed, no fallback to unfiltered behavior, no error.\n\n**Behavior preserved**: malformed-row validation is unchanged and still precedes everything (FR-107); window bounds `[start, end]` inclusive, inverted window → `{}`, aggregation shape, and dedup semantics are untouched when `kinds` is omitted (FR-108).\n\n**tasks.md**: all 15 tasks (T001–T015) marked `[X]`.\n\nOnly `app.py` and `specs/001-feature/tasks.md` checkboxes were modified; tests and acceptance configuration are untouched. The runner executes `python -m pytest -q -p no:cacheprovider tests` for final validation.\n\nSTATUS: DONE",
+  "returncode": 0
+}

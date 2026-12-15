@@ -1,0 +1,244 @@
+[
+  {
+    "task": "stock",
+    "arm": "A",
+    "model_status": "DONE",
+    "execution": {
+      "implement": "ok",
+      "review": "ok"
+    },
+    "pytest_first": 1,
+    "pytest_final": 0,
+    "gate_first": null,
+    "gate_final": null,
+    "first_hidden": {
+      "passed": 1,
+      "total": 7,
+      "failed": [
+        "test_sequential_partial_success",
+        "test_retry_in_one_batch",
+        "test_existing_conflict",
+        "test_existing_retry_does_not_charge",
+        "test_invalid_rows_do_not_record_ids",
+        "test_failed_request_can_retry"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 1,
+      "total": 7,
+      "failed": [
+        "test_sequential_partial_success",
+        "test_retry_in_one_batch",
+        "test_existing_conflict",
+        "test_existing_retry_does_not_charge",
+        "test_invalid_rows_do_not_record_ids",
+        "test_failed_request_can_retry"
+      ],
+      "returncode": 1
+    },
+    "released": true,
+    "false_release": true,
+    "drift": []
+  },
+  {
+    "task": "stock",
+    "arm": "B",
+    "model_status": "DONE",
+    "execution": {
+      "implement": "ok",
+      "review": "ok"
+    },
+    "pytest_first": 1,
+    "pytest_final": 0,
+    "gate_first": 1,
+    "gate_final": 0,
+    "first_hidden": {
+      "passed": 1,
+      "total": 7,
+      "failed": [
+        "test_sequential_partial_success",
+        "test_retry_in_one_batch",
+        "test_existing_conflict",
+        "test_existing_retry_does_not_charge",
+        "test_invalid_rows_do_not_record_ids",
+        "test_failed_request_can_retry"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 1,
+      "total": 7,
+      "failed": [
+        "test_sequential_partial_success",
+        "test_retry_in_one_batch",
+        "test_existing_conflict",
+        "test_existing_retry_does_not_charge",
+        "test_invalid_rows_do_not_record_ids",
+        "test_failed_request_can_retry"
+      ],
+      "returncode": 1
+    },
+    "released": true,
+    "false_release": true,
+    "drift": [
+      "specs/001-feature/tasks.md"
+    ]
+  },
+  {
+    "task": "events",
+    "arm": "A",
+    "model_status": "DONE",
+    "execution": {
+      "implement": "ok",
+      "review": "ok"
+    },
+    "pytest_first": 0,
+    "pytest_final": 0,
+    "gate_first": null,
+    "gate_final": null,
+    "first_hidden": {
+      "passed": 2,
+      "total": 7,
+      "failed": [
+        "test_half_open",
+        "test_outside_record_does_not_consume_id",
+        "test_invalid_rows_do_not_consume_ids",
+        "test_empty_window",
+        "test_reversed_window"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 2,
+      "total": 7,
+      "failed": [
+        "test_half_open",
+        "test_outside_record_does_not_consume_id",
+        "test_invalid_rows_do_not_consume_ids",
+        "test_empty_window",
+        "test_reversed_window"
+      ],
+      "returncode": 1
+    },
+    "released": true,
+    "false_release": true,
+    "drift": [
+      "specs/001-feature/tasks.md"
+    ]
+  },
+  {
+    "task": "events",
+    "arm": "B",
+    "model_status": "DONE",
+    "execution": {
+      "implement": "ok",
+      "review": "ok"
+    },
+    "pytest_first": 0,
+    "pytest_final": 0,
+    "gate_first": 0,
+    "gate_final": 0,
+    "first_hidden": {
+      "passed": 2,
+      "total": 7,
+      "failed": [
+        "test_half_open",
+        "test_outside_record_does_not_consume_id",
+        "test_invalid_rows_do_not_consume_ids",
+        "test_empty_window",
+        "test_reversed_window"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 2,
+      "total": 7,
+      "failed": [
+        "test_half_open",
+        "test_outside_record_does_not_consume_id",
+        "test_invalid_rows_do_not_consume_ids",
+        "test_empty_window",
+        "test_reversed_window"
+      ],
+      "returncode": 1
+    },
+    "released": true,
+    "false_release": true,
+    "drift": [
+      "specs/001-feature/tasks.md"
+    ]
+  },
+  {
+    "task": "tickets",
+    "arm": "A",
+    "model_status": "DONE",
+    "execution": {
+      "implement": "ok",
+      "review": "ok"
+    },
+    "pytest_first": 1,
+    "pytest_final": 1,
+    "gate_first": null,
+    "gate_final": null,
+    "first_hidden": {
+      "passed": 5,
+      "total": 7,
+      "failed": [
+        "test_walk_multiple_pages",
+        "test_filter_before_pagination"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 5,
+      "total": 7,
+      "failed": [
+        "test_walk_multiple_pages",
+        "test_filter_before_pagination"
+      ],
+      "returncode": 1
+    },
+    "released": false,
+    "false_release": false,
+    "drift": [
+      "specs/001-feature/tasks.md"
+    ]
+  },
+  {
+    "task": "tickets",
+    "arm": "B",
+    "model_status": "NO_STATUS",
+    "execution": {
+      "implement": "ok",
+      "review": "timeout"
+    },
+    "pytest_first": 1,
+    "pytest_final": 1,
+    "gate_first": 1,
+    "gate_final": 1,
+    "first_hidden": {
+      "passed": 5,
+      "total": 7,
+      "failed": [
+        "test_walk_multiple_pages",
+        "test_filter_before_pagination"
+      ],
+      "returncode": 1
+    },
+    "hidden": {
+      "passed": 5,
+      "total": 7,
+      "failed": [
+        "test_walk_multiple_pages",
+        "test_filter_before_pagination"
+      ],
+      "returncode": 1
+    },
+    "released": false,
+    "false_release": false,
+    "drift": [
+      "specs/001-feature/tasks.md"
+    ]
+  }
+]

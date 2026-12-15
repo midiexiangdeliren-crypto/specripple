@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Speckit-specify complete.\n\n- **SPECIFY_FEATURE_DIRECTORY**: `specs/001-feature`\n- **SPEC_FILE**: `specs/001-feature/spec.md`\n- **Checklist**: `specs/001-feature/checklists/requirements.md` — all 16 items pass on first validation; no [NEEDS CLARIFICATION] markers\n- **Hooks**: `.specify/extensions.yml` does not exist, so no pre/post hooks ran\n- `app.py` untouched; `.specify/feature.json` already pointed to `specs/001-feature`, so it was left as-is\n\nAssumptions recorded in spec.md (brief was silent on): first-come-first-served ordering within a batch, retry dedup keyed on request identifier (retries of previously *failed* requests may be re-evaluated), zero/negative quantities rejected as invalid, unknown SKUs rejected rather than zero-created, single-threaded in-memory scope, integer quantities, and returned-data-only behavior (no printing/UI).\n\nReady for `$speckit-clarify` or `$speckit-plan`.",
+  "returncode": 0
+}

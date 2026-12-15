@@ -1,0 +1,11 @@
+{
+  "passed": 0,
+  "total": 1,
+  "failed": [
+    {
+      "name": "Desktop.spec coding.实验相关.核心实验.10-AI自拟门禁复查.results.frozen-gates.test_g01",
+      "message": "collection failure"
+    }
+  ],
+  "status": "invalid"
+}

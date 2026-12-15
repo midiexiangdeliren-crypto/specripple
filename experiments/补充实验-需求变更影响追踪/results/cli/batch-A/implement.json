@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implemented FR-001 per tasks.md:\n\n- T001: Affected files confirmed per impact analysis (worker/batch_lookup.py, tests, gateway/limits.json, examples/sdk_limits.json, docs/api/reference.md, web/locales/en/lookup.json).\n- T002: Batch lookup limit raised 50 → 75 in all six places; test boundary updated to accept 75 / reject 76.\n- T003: Review-only files kept unchanged — single-search cap (`worker/search.py`, `gateway/limits.json:single_search_max`, pagination locale, docs sentence) and quotas untouched. Pytest runs externally per the runner.\n\nAll tasks marked `[X]`; no extensions.yml or checklists present.\n\nSTATUS: DONE",
+  "returncode": 0
+}

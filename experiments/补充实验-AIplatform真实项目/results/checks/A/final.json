@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "frontend": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-specripple-pilot/A/frontend\n\n ✓ src/components/sandbox/cmMetricsAcceptance.spec.ts (4 tests) 6ms\n ✓ src/components/sandbox/confusionMatrix.spec.ts (14 tests) 40ms\n\n Test Files  2 passed (2)\n      Tests  18 passed (18)\n   Start at  19:01:17\n   Duration  486ms (transform 77ms, setup 0ms, collect 120ms, tests 47ms, environment 0ms, prepare 227ms)\n\n",
+      "stderr": ""
+    },
+    "backend": {
+      "code": 0,
+      "stdout": "...........................................                              [100%]\n43 passed in 1.67s\n",
+      "stderr": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 typecheck\n> vue-tsc --noEmit\n\n",
+      "stderr": ""
+    }
+  }
+}

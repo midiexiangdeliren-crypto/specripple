@@ -1,0 +1,27 @@
+{
+  "artifacts": {
+    ".specify/feature.json": "fdc57bd80da12ee1a30a6805dbc545f34d43643f85a757d76f21f5b1f1e6deda",
+    "BRIEF.md": "343b0d3a4d2fe70ad84be548fecb8b8bbf410cb657f4b2204582bfc4f84d8019",
+    "ACCEPTANCE.json": "52f8cff40906cb211a47cadca37dc1d57062c2c775a2ada24c3c768665d26f5e",
+    "backend/news_sqlite_compat.py": "4c3669d5f87da639879af13310d0ed79cdce25331478e2eedfb1fd506df80d10",
+    "backend/tests/test_durable_news_acceptance.py": "974ac7356fba9a8850bfaf8f15e4299a5e7f2363808e7748991bb8f1c0f04489",
+    "specs/001-durable-news/data-model.md": "3c7706fe4f3d5815360f060dd2c302fcd654665924041307c557824e9cd8b324",
+    "specs/001-durable-news/plan.md": "6747f80b1d1f0ce45cb03cf2e9457a1101a57f20875dbbc3012fe0e32bd679e0",
+    "specs/001-durable-news/quickstart.md": "6ebf670d5febafd00938f2246d763c97ed45145f7cda640bee04c77a9afb1c42",
+    "specs/001-durable-news/research.md": "732a65ea740d68b5994d3778ebc5b3e68def9397db2c40afaebbbeb0461f2bf2",
+    "specs/001-durable-news/spec.md": "c63dd82c570733910d36e9df7304fdd88729f642fd381b4a74ee21409f1c5376",
+    "specs/001-durable-news/tasks.md": "7440a530ca79c89686b0a50a77660525756198d76200d319ba305231300d0e75",
+    "specs/001-durable-news/checklists/requirements.md": "97c4bde928c4456a98bd9812b0dec083805aa1d4be5e64414d5eb444e25f769b",
+    "specs/001-durable-news/contracts/sync-status.md": "ba3a7ad8e945d44bb29a945e1bd6b059dfcf9f5504c975a61d9a745c8ec62ad1"
+  },
+  "checks": {
+    "new_backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_durable_news_acceptance.py",
+    "old_backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_schedule.py",
+    "frontend_tests": "npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts",
+    "frontend_types": "npm.cmd --prefix frontend run typecheck",
+    "deployment": "docker-compose --env-file .env.example config --no-interpolate --quiet"
+  },
+  "baseline": {
+    ".specmap/assertions-baseline.json": "9c974db5fa0a7a3c607b4698f88c125c148dfe34a0e13b81737bb7def9082d49"
+  }
+}

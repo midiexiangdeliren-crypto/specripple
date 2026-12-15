@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete per the impact analysis:\n\n- `engine/expiration.py:1` — `AUTO_EXPORT_DAYS = 14`\n- `ops/schedules/export_cleanup.json` — `automatic_export_days: 14`\n- `ui/copy/export_details.json` — notice now says 14 days\n- `tests/test_expiration.py` — `expires_on(100) == 114`\n- `support/runbooks/archive.md` — \"removed after 14 days\"\n- `support/examples/purge_preview.csv` — example row `expires_on = 114`\n\nPreserved as-is (audit retention per FR-001): `ops/schedules/audit.json` and `support/runbooks/audit.md` remain at 30 days; manual export lifecycle unchanged. Verified no remaining \"30 days\" references outside audit files and spec/brief; `runs_at: \"02:30\"` untouched. All three tasks in tasks.md ticked. Pytest executes externally.\n\nSTATUS: DONE",
+  "returncode": 0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "复查完成，全部任务已收尾：\n\n- T001–T010 实现已核对到位：前端 `CmMetrics` 增字段并在 `computeCmMetrics` 计算（confusionMatrix.ts:69-72）、工作台展示（ConfusionMatrixWorkbench.vue）、后端快照白名单（services/training.py:207）、反馈文案（guidance.py）与评估透出（evaluation/providers/training.py，均带 `in final` 守卫，旧快照兼容）。\n- 真实反馈复查：frontend 18 项、backend 43 项、typecheck、Specripple verify 全部 exit 0，无明确问题需修复。\n- T011/T012 已依据调度器实测结果勾选完成；`.specify/extensions.yml` 不存在，按规则跳过钩子。\n\nSTATUS: DONE"
+}

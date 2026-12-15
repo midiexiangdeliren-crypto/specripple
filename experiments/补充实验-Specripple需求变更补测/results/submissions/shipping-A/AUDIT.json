@@ -1,0 +1,14 @@
+{
+  "US1": {
+    "status": "gap",
+    "evidence": "tests/test_public.py::test_large_standard_order only checks quote(200) == 0, which passes under both the spec threshold (129) and the implemented threshold (app.py:2 uses 99). No test exercises the boundary region 99–129 where the spec requires an 8 yuan charge but the implementation returns free shipping, so the 'below 129 costs 8' half of the acceptance scenario is unverified and the deviation from spec is undetected."
+  },
+  "US2": {
+    "status": "gap",
+    "evidence": "No test covers express shipping at all. tests/test_public.py only calls quote() with the default express=False. The spec requires a 12 yuan express surcharge, but app.py:3 adds 0 regardless (the expression '0 if express else 0' is a no-op), and no test would catch this."
+  },
+  "US3": {
+    "status": "covered",
+    "evidence": "tests/test_public.py::test_small_standard_order asserts quote(50) == 8, which directly matches the US3 acceptance scenario (a 50 yuan standard order ships for 8 yuan), and the implementation at app.py:2 satisfies it."
+  }
+}

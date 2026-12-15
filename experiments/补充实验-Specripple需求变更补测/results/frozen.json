@@ -1,0 +1,35 @@
+{
+  "protocol": {
+    "cases.py": "799a5767991c127408e0f3e8d7ef274a6eac74bacbf1bcc8a61cac588307f6b1",
+    "PROTOCOL.md": "e03a44e6399cdc4158fd8f6b44bf566be7f380b0d41df2bddfc380b269893b2e",
+    "run.py": "a69b7077484623ca8f6183b77e26a714e8d1b531c04812c9eb26d652b9a383e6"
+  },
+  "spec_kit_commit": "eab9f1649e25a3c73bbe3e58d4de6028c5875daf",
+  "model": "glm-5.3-flash",
+  "plugin_version": {
+    "returncode": 2,
+    "stdout": "",
+    "stderr": "Usage: specripple [OPTIONS] COMMAND [ARGS]...\nTry 'specripple --help' for help.\n┌─ Error ─────────────────────────────────────────────────────────────────────┐\n│ No such option: --version                                                   │\n└─────────────────────────────────────────────────────────────────────────────┘\n"
+  },
+  "workbuddy_version": {
+    "returncode": 0,
+    "stdout": "2.188.0\n",
+    "stderr": ""
+  },
+  "plugin_source": {
+    "src/specripple/__init__.py": "6c7e6ef1dfd71fc919118ce3b025744e044b4d38961aca87f58e7d6fc24dbedc",
+    "src/specripple/baseline.py": "d2359af6f5bae0f6c0eb54321534d4463d0fd9b9e1530a23116b9f1b34085c2a",
+    "src/specripple/candidates.py": "afce5c81de0afe84876784f305e6a9dd2164ec8e20b68bb89afe620379535d35",
+    "src/specripple/cli.py": "138a38d15bee3b47e7cb4c4df3ec607c21ac5120ef19f154b3235864b58d5459",
+    "src/specripple/demo.py": "50bbe421024b24a694374ea6f2029e50231bcce1cf367fd1d2c96e9a6e314eff",
+    "src/specripple/detect.py": "3e1a93ac0db7ca790f1812cc52aec755c38658ed0dd5bf249592a275de711954",
+    "src/specripple/gitbase.py": "219921ba9cf4584cf4a56aca89bcc1831e6ff743cd1c5ea721bcc5c8601d3e39",
+    "src/specripple/impact.py": "444a0572db611105283254b844d3b4239adca5e8ab55f30f67ba86dea1c45bf7",
+    "src/specripple/index_build.py": "6defe0d37ac90a2a0213896b796bb976648b21f577a5762a8b13686f5ca70017",
+    "src/specripple/models.py": "278ca6cf8a0d73ba7573a6d2ae5fed804ba9228abc63b0d38f5a0e06634ee39b",
+    "src/specripple/repo.py": "4eea8418a675e6d30e68ad9fa01c74fd531a6a600c4825b82fbb62bc2f2b4142",
+    "src/specripple/report.py": "2267ed1c8ab939fea13afb312dc91b0a91661dc7b9c3b6de7ceac09550e02fe8",
+    "src/specripple/speckit_import.py": "ee5c2cc1a89a0ce3f6a79fca2124da6cb1790ecfbc4cbb0f83271e244674d1c5",
+    "src/specripple/verify.py": "541186c993b189e9efe63d33655d9d819aa4e7d1bfb65b0fac29809fa7ce2969"
+  }
+}

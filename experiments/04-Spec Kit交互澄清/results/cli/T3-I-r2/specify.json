@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Spec draft complete.\n\n- `SPECIFY_FEATURE_DIRECTORY`: `specs/001-feature` (already recorded in `.specify/feature.json`, unchanged)\n- `SPEC_FILE`: `specs/001-feature/spec.md`\n- Checklist: `specs/001-feature/checklists/requirements.md`\n\nSummary:\n- 3 user stories: contained-interval proration (P1), clamping overhanging intervals (P2), error handling for reversed boundaries (P3), plus edge cases.\n- 8 functional requirements covering calendar-day ratios, clamping, half-up rounding, and descriptive errors.\n- 3 `[NEEDS CLARIFICATION]` markers saved in the spec (at the limit): zero-overlap behavior, boundary-touching day semantics, and the dependent FR-008. Per stage instructions, these are marked only — not asked or answered here.\n- Checklist: all items pass except the clarification-dependent items, intentionally left unchecked for `$speckit-clarify`.\n\nNext stage: `$speckit-clarify` to resolve the marked questions, then `$speckit-plan`.",
+  "returncode": 0
+}

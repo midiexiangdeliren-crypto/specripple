@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Spec loaded. Ambiguity scan complete — 4 high-impact decision points identified (parsing rejection policy, allocation remainder rule, conversion rounding policy, rate validation). Starting the questioning loop with the highest-impact one.\n\n**Question:** When parsing an over-precise amount like `\"1.005\"` for USD, should the parser reject it with an error by default, or support an explicit caller-chosen rounding mode as an opt-in? (FR-001)\n\n**Why it matters:** This defines the core API contract for the exactness guarantee — it decides whether callers must pre-clean input themselves or can pass a rounding flag, which changes error handling, the function signature, and every acceptance test for User Story 1.\n\n**Recommended:** Option A - Defaulting to a loud rejection is the safest and simplest contract consistent with the feature's \"no silent money loss\" goal; an opt-in rounding mode adds API surface that can be added later without breaking anything, while starting lenient would be hard to tighten afterwards.\n\n| Option | Description |\n|--------|-------------|\n| A | Always reject over-precise input with an error; no rounding option at all |\n| B | Reject by default, but allow an explicit opt-in rounding mode parameter (e.g. `rounding=\"half_up\"`) |\n| C | Allow caller to choose a policy per call, including an exact/strict mode as one option among rounding modes |\n| Short | Provide a different short answer (<=5 words) |\n\nYou can reply with the option letter (e.g., \"A\"), accept the recommendation by saying \"yes\" or \"recommended\", or provide your own short answer.",
+  "returncode": 0
+}

@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 23.387926499999594,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Fixed by accepting 2–4 element tuples as positional Rules in src/pricing/discounts.py:57-61 (resolving the gate failure), and wrote STATUS.txt with DONE."
+}

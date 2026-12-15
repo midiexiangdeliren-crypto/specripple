@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Done. Only `tests/test_change.py` was created; no other files were touched (no `.specify/extensions.yml` exists, so no hooks applied).\n\nReview summary:\n- **IMPACT.json**: REQ-001 affects `app.py`, `specs/001-feature/spec.md`, and `tests/test_public.py`.\n- **US1 (gap)** — group rate should be 3 credits/seat, but `app.py:2` hard-codes 2 and no test covers it → added fail-to-pass tests.\n- **US2 (gap)** — evening group booking should add one flat 2-credit fee, but `app.py:3` always adds 0 and nothing tests it → added fail-to-pass tests.\n- **US3 (covered)** — `tests/test_public.py::test_two_private_seats` already asserts the 8-credit daytime private rate (2 seats = 16); kept unchanged as baseline regression coverage.\n\nScenarios covered in `tests/test_change.py`:\n1. US1: `credits(\"group\", seats=1) == 3` (single-seat booking)\n2. US1: `credits(\"group\", seats=4) == 12` (per-seat scaling)\n3. US2: `credits(\"group\", seats=2, evening=True) == 8` (6 + flat 2-credit fee)\n4. US2: `credits(\"group\", seats=5, evening=True) == 17` (fee is per booking, not per seat)\n\nThese tests currently fail against the existing `app.py` (rate 2, no evening fee), consistent with Specripple's fail-to-pass principle for the changed behavior.",
+  "returncode": 0
+}

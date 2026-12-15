@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Created `tests/test_change.py` covering the two scenarios AUDIT.json marked as gap:\n\n**US1 (gap)** — standard-shipping threshold boundary per spec (129 yuan):\n- `test_standard_order_below_threshold_costs_8` — `quote(100) == 8` (spec: below 129 costs 8; this exercises the 99–129 region the audit flagged as unverified)\n- `test_standard_order_at_threshold_ships_free` — `quote(129) == 0`\n\n**US2 (gap)** — express surcharge:\n- `test_express_order_pays_surcharge` — `quote(50, express=True) == 20` (8 base + 12 surcharge)\n- `test_express_large_order_pays_surcharge_only` — `quote(200, express=True) == 12` (surcharge applies on free-shipping base)\n\nUS3 was already covered by the existing suite, so no test was added for it.\n\nNote: these tests are written against the spec's public API (`quote(subtotal, express=False)` in app.py). Given the audit evidence, the express tests and the 100-yuan test will currently fail against `app.py` (threshold 99, express surcharge is a no-op) — which is exactly the deviation the audit detected. No other files were changed.",
+  "returncode": 0
+}

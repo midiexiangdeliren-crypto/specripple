@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "所有交付物已完成。按约定未运行任何测试（由调度器执行），未修改已有源码与测试，仅使用文件工具。\n\n## 交付摘要\n\n**Spec Kit 工件**（`specs/001-durable-news/`，`.specify/feature.json` 已指向该目录）：\n\n| 文件 | 内容 |\n|------|------|\n| `spec.md` | 3 个用户故事（P1 队列接线、P1 Worker 迁出部署、P2 状态展示）、11 条 FR、边界情况、假设 |\n| `checklists/requirements.md` | 规格质量清单，全部通过 |\n| `plan.md` | 技术上下文、项目结构、本地替身策略 |\n| `research.md` | 5 项决策：自研 PG 队列表、租约/重试参数、北京业务日期口径、SQLite 替身、compose 复用镜像 |\n| `data-model.md` | `aip_content.industry_news_jobs` 字段、唯一键 `(tenant_id, business_date)`、状态迁移 |\n| `contracts/sync-status.md` | `GET /industry-news/sync-status` envelope 契约 |\n| `quickstart.md` | 8 个验收场景清单 |\n| `tasks.md` | 18 个任务按故事组织；测试任务 T005/T008/T012 已标记完成，实现任务保持未勾选 |\n\n**新增验收测试** `backend/tests/test_durable_news_acceptance.py`（8 个公开用例，全部使用本地替身）：\n\n- `test_worker_service_defined_and_api_loop_removed` — compose `industry-news-worker` 服务 + main.py 迁出（文件级断言）\n- `test_enqueue_daily_job_dedupes_by_tenant_and_business_date` — 北京业务日期去重\n- `test_claim_job_is_exclusive_and_returns_lease_token` — 互斥领取、租约令牌、过期重领\n- `test_finish_job_settles_success_and_rejects_stale_lease` — 成功/旧租约/已结束结算\n- `test_failed_job_retries_then_reaches_terminal_failure` — 15 分钟重试、3 次上限、第三次租约到期终止失败\n- `test_worker_cycle_claims_commits_then_syncs_and_finishes` — 领取事务先提交再同步（已加 `_fetch_feeds` 桩，杜绝真实网络）\n- `test_sync_status_endpoint_states_and_tenant_isolation` — envelope、状态、租户隔离\n- `test_news_routes_unaffected_when_status_query_fails` — 状态查询失败时列表照常\n\n**失败语义**：`app.services.industry_news_jobs` 未实现时，队列/Worker/状态用例通过 `pytest.fail` 在测试阶段失败（不污染收集）；部署用例因 compose/main.py 未改而断言失败。原版测试未触碰，收集不受影响。\n\nSTATUS: DONE"
+}

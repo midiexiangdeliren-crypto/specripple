@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete. Summary of changes to `app.py` (only file edited):\n\n- **T002/T007** — signature extended to `reserve_batch(stock, requests, existing=None, *, minimum_stock=None)` (keyword-only, so positional passing raises `TypeError`); up-front validation before session reconstruction or request processing: every floor must be a non-negative `int` (booleans rejected), else `ValueError` with no outcomes and no state change. `None`/`{}` mean no floors; the caller's mapping is never mutated (app.py:79-93).\n- **T005** — sufficiency check amended to `quantity > working_stock[sku] or working_stock[sku] - quantity < floor` where `floor = minimum_stock.get(sku, 0)`; reuses the existing `INSUFFICIENT_STOCK` outcome, evaluated against the working stock after all earlier checks (`invalid_request`/`unknown_sku`/`already_handled`) and after prior requests in the batch. With no floor the condition reduces to the original comparison, so the no-floor path is a strict no-op (app.py:139-145).\n- **T009** — module and function docstrings document `minimum_stock` per contracts/api.md; no runtime change to the omission path.\n\nTasks T001–T009 ticked in specs/001-feature/tasks.md. T010 (the quickstart validation run `python -c \"from app import reserve_batch\"` plus full pytest) is left unticked because test execution is performed by the runner; the code change is complete against the frozen test configuration (floor honored, floor breach, zero floor, locked SKU, inert floor for absent SKU, up-front ValueError for negative/fractional/boolean/non-integer floors, keyword-only, backward compatibility).\n\nSTATUS: DONE",
+  "returncode": 0
+}

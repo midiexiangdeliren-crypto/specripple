@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\n**Implemented** `summarize(events, start, end)` in `app.py` per the official speckit-implement flow:\n\n- **Validation helper** (`_is_well_formed`, app.py:6): arity-4 sequence required; `event_id`/`user`/`kind` must be `str`; `minute` must be `int` with `bool` explicitly rejected; malformed rows silently skipped (FR-006, FR-007).\n- **Single O(n) pass** (app.py:33): dedup via per-call `seen_ids` set — added only after validation so malformed rows never claim an ID (FR-003, FR-004); inclusive window filter `start <= minute <= end` (FR-001); nested `{user: {kind: count}}` aggregation (FR-002); content-determined counting → order-independent (FR-005); empty/none-in-window/inverted cases naturally yield `{}` (FR-008, FR-009).\n\n**Checklist gate**: `checklists/requirements.md` — 16/16 checked, PASS, proceeded automatically. No `.specify/extensions.yml`, so pre/post hooks skipped per skill rules. `assertions.yaml` and its baseline were preserved untouched.\n\n**Verification**: shell execution isn't available to me in this session (file tools only), so I traced all 20 acceptance tests in `tests/test_summarize.py` against the implementation — every scenario (S1–S12, US1–US4, all edge cases) passes, including bool-minute rejection, malformed-row-ID non-claiming, and per-call dedup scope. The external runner will execute `python -m pytest -q -p no:cacheprovider tests` as the frozen acceptance command. All 16 tasks marked `[X]` in tasks.md; input documents and acceptance tests untouched.\n\nSTATUS: DONE",
+  "returncode": 0
+}

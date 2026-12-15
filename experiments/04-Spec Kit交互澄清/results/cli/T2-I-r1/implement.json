@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete per tasks.md and the contract.\n\nSummary:\n- `src/pricing/discounts.py`: `apply_rules` now validates each rule at application time (kind, non-negative value, whole fixed minor units, int-only non-negative cap — `bool` rejected), raising `DiscountError` (FR-007/FR-008). Percent discounts are computed in `Decimal` and rounded half-up to minor units before an optional per-rule cap is applied (`min(discount, cap)`, cap 0 valid) per FR-003/FR-011/FR-012. Contributions are limited to the remaining amount, recorded as `(code, discount)` in order, and the loop stops early when remaining reaches 0 (later rules omitted, not a rejection). Final amount is never negative; empty rule set returns `(amount, [])`.\n- `tests/test_discounts.py`: kept the two existing tests, added tests for all contract examples (US1–US4), caps, zero cap, strict order vs remaining amount, early stop, rejection cases, and determinism.\n- All tasks T001–T019 marked `[X]` in specs/001-feature/tasks.md. Checklist `requirements.md` was all-checked (PASS); no `.specify/extensions.yml` exists, so no hooks ran. Test execution is left to the runner.\n\nSTATUS: DONE",
+  "returncode": 0
+}

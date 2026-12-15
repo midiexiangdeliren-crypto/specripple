@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "复查完成。对照调度器实测结果逐项核对：\n\n- **US1/US2（API 去同步化 + 独立 Worker）**：`backend/app/main.py` 已无 `run_daily_industry_news_sync` 引用；`backend/app/news/worker.py:17-22` 入口复用调度循环；`docker-compose.yml` 的 `news-worker` 服务使用 `python -m app.news.worker` — 与验收断言一致。\n- **US3（互斥前移）**：`backend/app/services/industry_news_sync.py` 中 advisory xact lock 先于抓取，未获锁 rollback 后返回 0，锁键不变。\n- **US4（异常/取消恢复）**：worker 不吞 CancelledError，直接委托既有循环。\n- **测试反馈**：legacy 34 passed、新架构 6 passed（含新增验收测试）、frontend 5 passed、compose config exit 0 — 全绿。\n- T013 由调度器完成，可在 tasks.md 标记为 [X]，其余任务均已勾选；schema、API 路由与 upsert 幂等逻辑未动（FR-009 保持）。\n\n迁移完成，无遗留问题。\n\nSTATUS: DONE"
+}

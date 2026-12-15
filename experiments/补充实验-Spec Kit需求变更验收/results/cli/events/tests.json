@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Test-first authoring is complete. Created only `tests/test_change.py`; `app.py`, `tests/test_summarize.py`, and all spec files are untouched. (Per the environment setup, test execution is left to the Windows adapter.)\n\nSummary of `tests/test_change.py` — 24 pytest cases mapped to the spec:\n\n- **FR-101 signature** (`TestSignature`): `kinds` accepted as a keyword; passing it positionally raises `TypeError` (keyword-only check).\n- **US1 / FR-103** (`TestKindFiltering`): non-empty `kinds` counts only selected kinds; users with only unselected kinds absent; list/tuple behave like a set; kinds compose with the window; inverted window still yields `{}`; malformed rows still skipped before filtering (FR-107).\n- **US2 / FR-102** (`TestKindsOptionalPreservesBehavior`): omitted vs explicit `kinds=None` identical, dedup/window/malformed tolerance all preserved (SC-101).\n- **US3 / FR-104–105** (`TestFilterBeforeDedup`): unselected-kind occurrence never claims its ID against a later selected-kind occurrence (SC-103, both orders, cross-user variant); dedup still applies among selected kinds.\n- **US4 / FR-106** (`TestEmptyKinds`): `kinds=set()`/`[]`/`()` return `{}` with no error and do not fall back to unfiltered behavior (SC-104).\n\nAgainst the current (old) production code, every case that passes `kinds` will fail with `TypeError` — the required test-first outcome. The `kinds=None`/omitted cases mirror the established contract and should pass both before and after implementation, so backward compatibility stays verified throughout TDD.",
+  "returncode": 0
+}

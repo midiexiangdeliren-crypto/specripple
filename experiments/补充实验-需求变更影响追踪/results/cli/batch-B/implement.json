@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "FR-001 implemented per the impact analysis. Changes:\n\n- `worker/batch_lookup.py:1` — `BATCH_LIMIT = 75`\n- `gateway/limits.json` — `batch_lookup_max: 75` (`single_search_max` kept at 50)\n- `tests/test_batch_lookup.py` — allowed 75, rejected 76\n- `docs/api/reference.md` — batch lookup sentence now 75 (single-search kept at 50)\n- `examples/sdk_limits.json` — `maximum_records: 75`\n- `web/locales/en/lookup.json` — `batch_help` now says 75 (`single_search_help` unchanged)\n\nUnchanged as required: `worker/search.py`, `web/locales/en/pagination.json`, `docs/api/quotas.md` (webhook-subscription limits only, unrelated). No `.specify/extensions.yml`, so no hooks ran. All tasks marked `[X]`; pytest runs externally per the runner setup.\n\nSTATUS: DONE",
+  "returncode": 0
+}

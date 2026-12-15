@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "speckit-plan complete. No extension hooks exist (`.specify/extensions.yml` absent), so hooks were skipped; the constitution is an unfilled template with no active gates.\n\n## Completion Report\n\n- **Branch**: `001-feature`\n- **Plan**: `specs/001-feature/plan.md`\n\n**Generated artifacts**:\n- `specs/001-feature/plan.md` — technical context (pure Python 3 stdlib, single-module in `app.py`), constitution check (pass), project structure\n- `specs/001-feature/research.md` — Phase 0: 7 decisions resolving window semantics, malformed-row rules, global first-occurrence dedup, order independence, empty-result handling, O(n) performance\n- `specs/001-feature/data-model.md` — Phase 1: Event / Window / Summary entities with validation rules and aggregation pseudocode\n- `specs/001-feature/contracts/summarize.md` — the public API contract of `summarize(events, start, end)` → `{user: {kind: count}}`, with behavior rules mapped to FR-001..FR-009 and examples\n- `specs/001-feature/quickstart.md` — smoke check, pytest run instructions, 12 validation scenarios (S1–S12) covering all user stories, edge cases, and SC-001..SC-005\n\n**Constraint honored**: `app.py` is unchanged — the design documents the target contract for the later `$speckit-implement` phase; `tasks.md` is not created in this stage.",
+  "returncode": 0
+}

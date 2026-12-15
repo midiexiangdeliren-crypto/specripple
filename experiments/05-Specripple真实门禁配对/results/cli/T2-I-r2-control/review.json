@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Reviewed BRIEF.md, SPEC.md, the contract (`specs/001-feature/contracts/discounts.md`), visible tests, and original tests against `src/pricing/discounts.py`.\n\nVerification of the implementation against each requirement:\n\n- FR-001: negative starting amount rejected before any rule application (discounts.py:28-29); upfront `_validate` of all rules ensures whole-operation rejection with no partial application (matches test_rejection_is_whole_operation_no_partial_application).\n- FR-002: strict supplied-order application, each rule acting on the running amount (discounts.py:55-65).\n- FR-003/FR-006/FR-007: discount bounded by cap then remaining amount; zero cap valid and reports 0; final amount never negative (discounts.py:61-64).\n- FR-004: per-rule `(code, discount)` pairs returned in order.\n- FR-005/FR-009: percent outside 0..100 inclusive rejected, non-positive fixed rejected, fixed not a whole minor unit rejected (`_is_whole_minor_unit`), negative cap rejected, unknown kind rejected.\n- FR-008: percentage discount rounded half up to a whole minor unit at application time via `quantize(ROUND_HALF_UP)` (discounts.py:57-58); the rounded value feeds the running amount and reported discount. Hand-checked edge cases: 999×10% → 100 then 899×10% → 90; 5×10% → 1 half-up; cap equal to raw discount; duplicate rules each applied in position.\n\nThe contract's type shape (`DiscountError`, frozen `Rule` with `kind`/`value`/`cap`/`code`, `apply_rules(amount, rules) -> (int, list[(code, int)])`) matches exactly. All 20 visible tests and both original tests trace to correct behavior by inspection. No mismatches found; no edits were needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

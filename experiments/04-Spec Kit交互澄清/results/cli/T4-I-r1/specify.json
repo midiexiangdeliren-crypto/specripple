@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Specify stage complete.\n\n- `SPECIFY_FEATURE_DIRECTORY`: `specs/001-feature`\n- `SPEC_FILE`: `specs/001-feature/spec.md`\n- Checklist: `specs/001-feature/checklists/requirements.md`\n\nSummary:\n- 4 user stories (P1: robust parsing & atomic output; P2: RFC 4180 quoting, duplicate-id line-number reporting), edge cases, FR-001..FR-010, SC-001..SC-006, assumptions. The unmodified BRIEF.md request is preserved in the spec's Input line.\n- Validation: all items pass except \"No [NEEDS CLARIFICATION] markers remain\" — 3 markers intentionally left unresolved per stage instructions (output-dir auto-creation, empty/header-only file handling, malformed-row policy). Marked in the checklist notes for `$speckit-clarify`.\n- No `.specify/extensions.yml` present, so hooks were skipped. `feature.json` already points to `specs/001-feature`; no application code written.\n\nReady for `$speckit-clarify`.",
+  "returncode": 0
+}

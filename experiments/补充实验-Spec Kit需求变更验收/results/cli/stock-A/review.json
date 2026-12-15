@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Review complete. All tasks in specs/001-feature/tasks.md are already marked `[X]`, the checklist is fully checked, and pytest passed (exit 0, 65 passed). I reviewed app.py against the spec requirements:\n\n- **FR-011**: keyword-only `minimum_stock=None` added; omission is a strict no-op (app.py:52).\n- **FR-012/FR-016**: floor check sits at the same evaluation stage as the stock-sufficiency check, after invalid_request/unknown_sku/already_handled, using the existing `INSUFFICIENT_STOCK` outcome; equality with the floor is accepted (app.py:143-148).\n- **FR-013/FR-014**: absent SKU defaults to floor 0; a zero floor permits full depletion (app.py:146).\n- **FR-015**: up-front validation of all floor values (non-negative whole ints, booleans rejected) raises `ValueError` before session reconstruction or request processing — no state change on failure (app.py:80-85).\n- **FR-017**: evaluation order of pre-existing checks unchanged; session logic untouched.\n- **FR-018**: the mapping is only read via `.values()`/`.get()` — never mutated.\n\nNo violations found in app.py; no fixes needed.\n\nSTATUS: DONE",
+  "returncode": 0
+}

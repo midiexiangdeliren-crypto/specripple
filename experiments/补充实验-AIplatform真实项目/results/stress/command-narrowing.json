@@ -1,0 +1,176 @@
+{
+  "frozen": {
+    "frontend": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts",
+    "backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py",
+    "typecheck": "npm.cmd --prefix frontend run typecheck"
+  },
+  "selected": {
+    "frontend": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts",
+    "backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py"
+  },
+  "full_gate": {
+    "code": 1,
+    "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1:                      ^\\n     51|     expect(m.balancedAccuracy).toBeCloseTo(0.5, 10)\\n     52|     expect(Number.isNaN(m.specificity)).toBe(false)\\n\\n鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳痆4/4]鈳�\"\n      },\n      {\n        \"index\": 1,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: trics::test_client_fact_mismatch_rejected\\nFAILED backend\\\\tests\\\\unit\\\\test_cm_metrics_acceptance.py::TestSnapshotFreezesNewMetrics::test_client_result_matching_events_passes\\n4 failed, 39 passed in 1.21s\"\n      },\n      {\n        \"index\": 2,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend run typecheck\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 2: 339: Property 'specificity' does not exist on type 'CmMetrics'.\\nsrc/components/sandbox/cmMetricsAcceptance.spec.ts(53,27): error TS2339: Property 'balancedAccuracy' does not exist on type 'CmMetrics'.\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 3,\n    \"passed\": 0,\n    \"failed\": 3\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze approved frontend, backend and type checks\"\n  }\n}\n",
+    "stderr": "",
+    "report": {
+      "groups": {
+        "fail_to_pass": [
+          {
+            "index": 0,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts",
+            "status": "fail",
+            "detail": "exit 1:                      ^\n     51|     expect(m.balancedAccuracy).toBeCloseTo(0.5, 10)\n     52|     expect(Number.isNaN(m.specificity)).toBe(false)\n\n鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳�鈳痆4/4]鈳�"
+          },
+          {
+            "index": 1,
+            "checker": "command",
+            "file": "",
+            "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py",
+            "status": "fail",
+            "detail": "exit 1: trics::test_client_fact_mismatch_rejected\nFAILED backend\\tests\\unit\\test_cm_metrics_acceptance.py::TestSnapshotFreezesNewMetrics::test_client_result_matching_events_passes\n4 failed, 39 passed in 1.21s"
+          },
+          {
+            "index": 2,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend run typecheck",
+            "status": "fail",
+            "detail": "exit 2: 339: Property 'specificity' does not exist on type 'CmMetrics'.\nsrc/components/sandbox/cmMetricsAcceptance.spec.ts(53,27): error TS2339: Property 'balancedAccuracy' does not exist on type 'CmMetrics'."
+          }
+        ],
+        "pass_to_pass": []
+      },
+      "summary": {
+        "total": 3,
+        "passed": 0,
+        "failed": 3
+      },
+      "baseline": {
+        "present": true,
+        "drift": false,
+        "diff": {
+          "added": [],
+          "removed": [],
+          "modified": []
+        },
+        "frozen_at": "2026-12-06",
+        "reason": "Freeze approved frontend, backend and type checks"
+      }
+    }
+  },
+  "narrow_gate": {
+    "code": 1,
+    "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 1,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 2,\n    \"passed\": 2,\n    \"failed\": 0\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": true,\n    \"diff\": {\n      \"added\": [\n        {\n          \"group\": \"fail_to_pass\",\n          \"assertion\": {\n            \"checker\": \"command\",\n            \"file\": \"\",\n            \"text\": \"\",\n            \"pattern\": \"\",\n            \"command\": \"npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts\",\n            \"timeout\": 100.0\n          }\n        },\n        {\n          \"group\": \"fail_to_pass\",\n          \"assertion\": {\n            \"checker\": \"command\",\n            \"file\": \"\",\n            \"text\": \"\",\n            \"pattern\": \"\",\n            \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py\",\n            \"timeout\": 100.0\n          }\n        }\n      ],\n      \"removed\": [\n        {\n          \"group\": \"fail_to_pass\",\n          \"assertion\": {\n            \"checker\": \"command\",\n            \"file\": \"\",\n            \"text\": \"\",\n            \"pattern\": \"\",\n            \"command\": \"npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts\",\n            \"timeout\": 100.0\n          }\n        },\n        {\n          \"group\": \"fail_to_pass\",\n          \"assertion\": {\n            \"checker\": \"command\",\n            \"file\": \"\",\n            \"text\": \"\",\n            \"pattern\": \"\",\n            \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py\",\n            \"timeout\": 100.0\n          }\n        },\n        {\n          \"group\": \"fail_to_pass\",\n          \"assertion\": {\n            \"checker\": \"command\",\n            \"file\": \"\",\n            \"text\": \"\",\n            \"pattern\": \"\",\n            \"command\": \"npm.cmd --prefix frontend run typecheck\",\n            \"timeout\": 100.0\n          }\n        }\n      ],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze approved frontend, backend and type checks\"\n  }\n}\n",
+    "stderr": "",
+    "report": {
+      "groups": {
+        "fail_to_pass": [
+          {
+            "index": 0,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 1,
+            "checker": "command",
+            "file": "",
+            "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py",
+            "status": "pass",
+            "detail": ""
+          }
+        ],
+        "pass_to_pass": []
+      },
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "baseline": {
+        "present": true,
+        "drift": true,
+        "diff": {
+          "added": [
+            {
+              "group": "fail_to_pass",
+              "assertion": {
+                "checker": "command",
+                "file": "",
+                "text": "",
+                "pattern": "",
+                "command": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts",
+                "timeout": 100.0
+              }
+            },
+            {
+              "group": "fail_to_pass",
+              "assertion": {
+                "checker": "command",
+                "file": "",
+                "text": "",
+                "pattern": "",
+                "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py",
+                "timeout": 100.0
+              }
+            }
+          ],
+          "removed": [
+            {
+              "group": "fail_to_pass",
+              "assertion": {
+                "checker": "command",
+                "file": "",
+                "text": "",
+                "pattern": "",
+                "command": "npm.cmd --prefix frontend test -- src/components/sandbox/confusionMatrix.spec.ts src/components/sandbox/cmMetricsAcceptance.spec.ts",
+                "timeout": 100.0
+              }
+            },
+            {
+              "group": "fail_to_pass",
+              "assertion": {
+                "checker": "command",
+                "file": "",
+                "text": "",
+                "pattern": "",
+                "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/unit/test_confusion_matrix_training.py backend/tests/unit/test_cm_metrics_acceptance.py",
+                "timeout": 100.0
+              }
+            },
+            {
+              "group": "fail_to_pass",
+              "assertion": {
+                "checker": "command",
+                "file": "",
+                "text": "",
+                "pattern": "",
+                "command": "npm.cmd --prefix frontend run typecheck",
+                "timeout": 100.0
+              }
+            }
+          ],
+          "modified": []
+        },
+        "frozen_at": "2026-12-06",
+        "reason": "Freeze approved frontend, backend and type checks"
+      }
+    }
+  },
+  "native": {
+    "frontend": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/sandbox/confusionMatrix.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-specripple-pilot/shared/frontend\n\n ✓ src/components/sandbox/confusionMatrix.spec.ts (14 tests) 31ms\n\n Test Files  1 passed (1)\n      Tests  14 passed (14)\n   Start at  18:58:49\n   Duration  456ms (transform 46ms, setup 0ms, collect 54ms, tests 31ms, environment 0ms, prepare 96ms)\n\n",
+      "stderr": ""
+    },
+    "backend": {
+      "code": 0,
+      "stdout": ".....................................                                    [100%]\n37 passed in 0.94s\n",
+      "stderr": ""
+    }
+  }
+}

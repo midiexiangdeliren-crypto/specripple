@@ -1,0 +1,59 @@
+{
+  "passed": 29,
+  "total": 42,
+  "failed": [
+    {
+      "name": "test_malformed_quoting_rejected[id,currency,amount\\nA,USD,1.00\\n\"X\"y,USD,1.00-3]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_malformed_quoting_rejected[id,currency,amount\\n\"X\" ,USD,1.00-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_malformed_quoting_rejected[id,currency,amount\\nX\"Y,USD,1.00-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_reordered_and_extra_columns",
+      "message": "pricing.importer.CsvImportError: bad header: ['currency', 'amount', 'id']"
+    },
+    {
+      "name": "test_invalid_records_rejected[ ,USD,1.00-2]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_adjacent_duplicate_reports_both_lines",
+      "message": "AssertionError: assert (None)"
+    },
+    {
+      "name": "test_multiline_duplicate_uses_record_starts",
+      "message": "AssertionError: assert (None)"
+    },
+    {
+      "name": "test_import_file_creates_dir_and_publishes",
+      "message": "FileNotFoundError: [Errno 2] No such file or directory: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-ynuzp5fa\\\\tmp\\\\test_import_file_creates_dir_a0\\\\out\\\\invoices.json'"
+    },
+    {
+      "name": "test_import_file_header_only_publishes_empty_result",
+      "message": "FileNotFoundError: [Errno 2] No such file or directory: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-ynuzp5fa\\\\tmp\\\\test_import_file_header_only_p0\\\\out\\\\invoices.json'"
+    },
+    {
+      "name": "test_failed_first_import_leaves_no_artifacts",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-ynuzp5fa\\\\tmp\\\\test_failed_first_import_leave0\\\\out'"
+    },
+    {
+      "name": "test_successful_replacement_and_unrelated_files",
+      "message": "AssertionError: assert [{'id': 'OLD'... 'amount': 1}] == [{'id': 'NEW'...amount': 200}]"
+    },
+    {
+      "name": "test_source_aliasing_final_result_rejected",
+      "message": "Failed: DID NOT RAISE OSError"
+    },
+    {
+      "name": "test_invalid_utf8_raises_csv_error",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    }
+  ],
+  "status": "fail"
+}

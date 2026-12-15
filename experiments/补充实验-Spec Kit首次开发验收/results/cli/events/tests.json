@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Test authoring complete.\n\n**Deliverable**: `tests/test_summarize.py` — 20 runnable pytest tests with direct assertions against the public `app.summarize` API, mapping quickstart scenarios S1–S12 and contract examples:\n\n- **US1 (T004/T005)**: inclusive bounds at minutes 0/10 vs. out-of-window 15; per-user per-kind counts; absent users omitted (FR-009); empty input → `{}`; inverted window (S10) and single-minute window `start == end` (S11)\n- **US2 (T008)**: sorted vs. shuffled arrival → identical `json.dumps(summary, sort_keys=True)` (SC-002); late-arriving earlier-timestamp event counted\n- **US3 (T010)**: same ID repeated N times counts once (SC-004); distinct IDs with identical content both count; duplicate ID with differing content — first well-formed occurrence wins; global (not per-user/kind) dedup scope; per-call scope\n- **US4 (T012)**: malformed rows of every kind — wrong arity (3/5 elements), non-str `event_id`/`user`/`kind`, non-int `minute` (`True`, `\"5\"`, `5.0`) — skipped with no exception; all-malformed batch → `{}` (SC-003); malformed first occurrence never claims its ID\n\n**Status**: This is test-first development — every test will fail against the current `app.py` stub (`NotImplementedError` at app.py:3). `app.py`, spec.md, plan.md, and tasks.md are all unchanged. One limitation: this session's toolset has no shell tool, so I could not execute `python -m pytest tests/ -v` myself; the Windows adapter should run that from the repo root to confirm the stub fails as expected. The next session can implement `summarize` (T003, T006, T009, T011, T013) to turn the suite green.",
+  "returncode": 0
+}

@@ -1,0 +1,111 @@
+{
+  "passed": 37,
+  "total": 63,
+  "failed": [
+    {
+      "name": "test_zero_amount_with_zero_valued_rules",
+      "message": "AssertionError: assert (0, []) == (0, [('', 0), ('', 0)])"
+    },
+    {
+      "name": "test_reconciliation_invariants",
+      "message": "AssertionError: assert 0 == 2"
+    },
+    {
+      "name": "test_uncapped_fixed_exceeding_balance_rejected",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_cap_larger_than_balance_does_not_rescue",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_failure_on_second_rule_no_partial_result",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_failure_after_balance_reaches_zero",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_first_failing_position_wins",
+      "message": "AssertionError: assert ('BAD' in 'percentage out of range: 101')"
+    },
+    {
+      "name": "test_positive_deduction_against_zero_rejected",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_discount_error_is_value_error",
+      "message": "Failed: DID NOT RAISE ValueError"
+    },
+    {
+      "name": "test_invalid_rule_definitions_rejected[rule9]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rule_definitions_rejected[rule10]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_rule_definitions_rejected[rule20]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_definition_at_zero_balance_rejected",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[True]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[False]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[amount3]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[10.5]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[100]",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'"
+    },
+    {
+      "name": "test_invalid_amounts_rejected[None]",
+      "message": "TypeError: '<' not supported between instances of 'NoneType' and 'int'"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[None]",
+      "message": "TypeError: 'NoneType' object is not iterable"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[nope]",
+      "message": "AttributeError: 'str' object has no attribute 'kind'. Did you mean: 'find'?"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[42]",
+      "message": "TypeError: 'int' object is not iterable"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[<genexpr>]",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[rules4]",
+      "message": "AttributeError: 'tuple' object has no attribute 'kind'"
+    },
+    {
+      "name": "test_unsupported_rule_containers_rejected[rules5]",
+      "message": "AttributeError: 'str' object has no attribute 'kind'. Did you mean: 'find'?"
+    },
+    {
+      "name": "test_inputs_unchanged_on_success_and_failure",
+      "message": "Failed: DID NOT RAISE DiscountError"
+    }
+  ],
+  "status": "fail"
+}

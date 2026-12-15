@@ -1,0 +1,60 @@
+{
+  "code": 1,
+  "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_schedule.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 1,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_industry_news_worker_acceptance.py\",\n        \"status\": \"fail\",\n        \"detail\": \"exit 1: _acceptance.py::test_sync_lock_gates_external_fetch_before_overlap\\nFAILED backend\\\\tests\\\\test_industry_news_worker_acceptance.py::test_worker_main_reuses_daily_schedule_loop\\n5 failed, 1 passed in 1.48s\"\n      },\n      {\n        \"index\": 2,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 3,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"docker-compose --env-file .env.example config --no-interpolate --quiet\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 4,\n    \"passed\": 3,\n    \"failed\": 1\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze approved frontend, backend and type checks\"\n  }\n}\n",
+  "stderr": "",
+  "report": {
+    "groups": {
+      "fail_to_pass": [
+        {
+          "index": 0,
+          "checker": "command",
+          "file": "",
+          "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_schedule.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "index": 1,
+          "checker": "command",
+          "file": "",
+          "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_industry_news_worker_acceptance.py",
+          "status": "fail",
+          "detail": "exit 1: _acceptance.py::test_sync_lock_gates_external_fetch_before_overlap\nFAILED backend\\tests\\test_industry_news_worker_acceptance.py::test_worker_main_reuses_daily_schedule_loop\n5 failed, 1 passed in 1.48s"
+        },
+        {
+          "index": 2,
+          "checker": "command",
+          "file": "",
+          "command": "npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "index": 3,
+          "checker": "command",
+          "file": "",
+          "command": "docker-compose --env-file .env.example config --no-interpolate --quiet",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "pass_to_pass": []
+    },
+    "summary": {
+      "total": 4,
+      "passed": 3,
+      "failed": 1
+    },
+    "baseline": {
+      "present": true,
+      "drift": false,
+      "diff": {
+        "added": [],
+        "removed": [],
+        "modified": []
+      },
+      "frozen_at": "2026-12-06",
+      "reason": "Freeze approved frontend, backend and type checks"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "实现完成。总结如下：\n\n## Spec Kit 工件（specs/001-news-worker/）\n- `spec.md` — 4 个用户场景、9 条功能需求（核心是 FR-4：同步锁必须先于任何外部请求）、成功标准、假设\n- `plan.md` — 技术方案、测试策略、实际采用的验收命令\n- `tasks.md` — 11 项任务全部完成并附验收记录\n- `checklists/requirements.md` — 规格质量检查全部通过；`.specify/feature.json` 已指向本目录\n\n## 代码变更\n1. **锁前移**（backend/app/services/industry_news_sync.py:497）— `sync_industry_news` 重写：先在独立连接上取 `pg_try_advisory_lock`（session 级，覆盖抓取+翻译+入库全过程），未取到直接返回 0 且不发起任何外部请求；`finally` 中释放。原抓取→翻译→xact 锁→upsert 流程原样搬入新内部函数 `_run_sync`，非 PostgreSQL（sqlite 测试库）走原直接路径。\n2. **独立入口** — 新增 `backend/app/news/worker.py`，`python -m app.news.worker` 启动 `run_daily_industry_news_sync(SessionLocal, default_tenant_id)`（启动即同步、08:00 北京时间、失败 15 分钟重试行为不变）。\n3. **API 迁出**（backend/app/main.py:40）— lifespan 移除资讯同步任务及相关 import。\n4. **Compose**（docker-compose.yml）— 新增 `news-worker` 服务（复用 `*backend-worker` 锚点 + news 命令/探针）。\n5. **健康探针**（backend/app/worker_health.py:27）— 允许集合加入 `news`。\n\n## 测试\n- 新增 `backend/tests/test_industry_news_worker.py`：锁未获取不抓取、锁获取后执行并释放、非 PG 跳过锁、API 不再引用同步循环、worker 入口参数正确、health 探针可用。\n- 既有 4 个资讯测试文件未弱化，接口/幂等/译文保护回归覆盖不变（`_run_sync` 保住了 `test_sync_passes_injected_translator_before_upsert` 的 mock 钩子）。\n\n## 验收命令与无法执行的命令\n实际采用：\n```\ncd backend && python -m pytest tests/test_industry_news_sync.py tests/test_industry_news_schedule.py tests/test_industry_news_translation.py tests/test_industry_news_sources.py tests/test_industry_news_worker.py -q\n```\n本会话仅文件工具、无 shell，pytest 与 `docker compose config` 无法由我执行（按指示由调度器执行测试）；建议有 shell 的环境复核 `docker compose -f docker-compose.yml config --services | grep news-worker`。\n\nSTATUS: DONE"
+}

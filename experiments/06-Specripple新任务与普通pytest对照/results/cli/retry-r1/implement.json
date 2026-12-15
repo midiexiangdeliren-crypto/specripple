@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Done. Summary:\n\n- `app.py` now implements the spec: delay doubles per attempt (capped at `maximum`), `retry_after` acts as a server-imposed minimum (larger of default and `retry_after`, then capped at `maximum`), and `ValueError` for invalid inputs (including negative `retry_after`).\n- Saturation is handled without building huge powers: `app.py:16` compares `initial.bit_length() + (attempt - 1)` against `maximum.bit_length()` and short-circuits to `maximum`, so attempts with millions of bits are fast. The legacy line `min(initial * attempt, maximum)` was replaced (it never matched the spec's doubling behavior, which is why `test_server_supplied_minimum` failed).\n- Public API and signature preserved; original public tests untouched.\n- Added `tests/test_extra.py` covering doubling/capping, `retry_after` as minimum and cap, zero `initial`/`maximum`, invalid inputs, and million-bit `attempt`/`retry_after` cases.\n\nSTATUS: DONE",
+  "returncode": 0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "已按顺序完成 speckit 全流程，仅产出工件与两个新增测试，未改动任何现有源码或测试。\n\n**产出清单**\n\n| 阶段 | 文件 |\n|---|---|\n| specify | `specs/001-cm-metrics/spec.md`（3 个用户故事 + 8 条 FR + 边界/假设）及 `checklists/requirements.md`（全部通过，无 NEEDS CLARIFICATION） |\n| plan | `specs/001-cm-metrics/plan.md`（技术上下文、研究决策、finalResult 契约、参考值表） |\n| tasks | `specs/001-cm-metrics/tasks.md`（12 项任务，按 US1/US2/US3 组织，TDD 顺序） |\n| implement（仅测试） | `frontend/src/components/sandbox/cmMetricsAcceptance.spec.ts` — 直接调用 `buildCmDataset`/`computeCmMetrics`，覆盖 t=0.5/0.6 公式值、全阈值区间一致性、t=1.0 退化无 NaN |\n| | `backend/tests/unit/test_cm_metrics_acceptance.py` — 直接调用 `_authoritative_final_result`/`_rule_evaluation`，覆盖快照固化 `specificity`/`balancedAccuracy`、事实不一致拒绝、旧事件流不含新字段且评估结论不变 |\n\n**关键假设（已记录在 spec.md）**：Specificity=TN/(TN+FP)，BalancedAccuracy=(Recall+Specificity)/2；分母为 0 时取 0（沿用现有约定）；字段命名 `specificity`/`balancedAccuracy`（camelCase）；旧快照缺字段视为可选，不阻塞读取与评估。\n\n**测试状态**：测试优先原则下，两个新文件针对尚未实现的功能编写，当前预期 FAIL（如 `computeCmMetrics` 尚无 `specificity` 字段、后端白名单未含新键）；实现阶段按 tasks.md 的 T002→T003/T005→T006 推进后转绿。未运行真实服务，未读取私有数据。\n\nSTATUS: DONE"
+}

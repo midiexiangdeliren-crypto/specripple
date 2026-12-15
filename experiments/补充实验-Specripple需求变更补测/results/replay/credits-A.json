@@ -1,0 +1,100 @@
+{
+  "old": {
+    "returncode": 1,
+    "stdout": "FFFF.                                                                    [100%]\n================================== FAILURES ===================================\n___________________________ test_group_single_seat ____________________________\n\n    def test_group_single_seat():\n>       assert credits(\"group\", seats=1) == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group', seats=1)\n\ntests\\test_change.py:6: AssertionError\n__________________________ test_group_multiple_seats __________________________\n\n    def test_group_multiple_seats():\n>       assert credits(\"group\", seats=4) == 12\nE       AssertionError: assert 8 == 12\nE        +  where 8 = credits('group', seats=4)\n\ntests\\test_change.py:10: AssertionError\n_______________________ test_evening_group_single_seat ________________________\n\n    def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 2 == 5\nE        +  where 2 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError\n________________ test_evening_group_multiple_seats_single_fee _________________\n\n    def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 8 == 14\nE        +  where 8 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-waibk8ii\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_group_single_seat - AssertionError: assert ...\nFAILED tests/test_change.py::test_group_multiple_seats - AssertionError: asse...\nFAILED tests/test_change.py::test_evening_group_single_seat - AssertionError:...\nFAILED tests/test_change.py::test_evening_group_multiple_seats_single_fee - A...\n4 failed, 1 passed in 0.10s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_group_single_seat": {
+        "status": "failure",
+        "details": "def test_group_single_seat():\n>       assert credits(\"group\", seats=1) == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group', seats=1)\n\ntests\\test_change.py:6: AssertionError"
+      },
+      "tests.test_change::test_group_multiple_seats": {
+        "status": "failure",
+        "details": "def test_group_multiple_seats():\n>       assert credits(\"group\", seats=4) == 12\nE       AssertionError: assert 8 == 12\nE        +  where 8 = credits('group', seats=4)\n\ntests\\test_change.py:10: AssertionError"
+      },
+      "tests.test_change::test_evening_group_single_seat": {
+        "status": "failure",
+        "details": "def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 2 == 5\nE        +  where 2 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError"
+      },
+      "tests.test_change::test_evening_group_multiple_seats_single_fee": {
+        "status": "failure",
+        "details": "def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 8 == 14\nE        +  where 8 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "correct": {
+    "returncode": 0,
+    "stdout": ".....                                                                    [100%]\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-e0_5jkzx\\junit.xml -\n5 passed in 0.05s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_group_single_seat": {
+        "status": "passed"
+      },
+      "tests.test_change::test_group_multiple_seats": {
+        "status": "passed"
+      },
+      "tests.test_change::test_evening_group_single_seat": {
+        "status": "passed"
+      },
+      "tests.test_change::test_evening_group_multiple_seats_single_fee": {
+        "status": "passed"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "US1": {
+    "returncode": 1,
+    "stdout": "FFFF.                                                                    [100%]\n================================== FAILURES ===================================\n___________________________ test_group_single_seat ____________________________\n\n    def test_group_single_seat():\n>       assert credits(\"group\", seats=1) == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group', seats=1)\n\ntests\\test_change.py:6: AssertionError\n__________________________ test_group_multiple_seats __________________________\n\n    def test_group_multiple_seats():\n>       assert credits(\"group\", seats=4) == 12\nE       AssertionError: assert 8 == 12\nE        +  where 8 = credits('group', seats=4)\n\ntests\\test_change.py:10: AssertionError\n_______________________ test_evening_group_single_seat ________________________\n\n    def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 4 == 5\nE        +  where 4 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError\n________________ test_evening_group_multiple_seats_single_fee _________________\n\n    def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 10 == 14\nE        +  where 10 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-ia7xmj6h\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_group_single_seat - AssertionError: assert ...\nFAILED tests/test_change.py::test_group_multiple_seats - AssertionError: asse...\nFAILED tests/test_change.py::test_evening_group_single_seat - AssertionError:...\nFAILED tests/test_change.py::test_evening_group_multiple_seats_single_fee - A...\n4 failed, 1 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_group_single_seat": {
+        "status": "failure",
+        "details": "def test_group_single_seat():\n>       assert credits(\"group\", seats=1) == 3\nE       AssertionError: assert 2 == 3\nE        +  where 2 = credits('group', seats=1)\n\ntests\\test_change.py:6: AssertionError"
+      },
+      "tests.test_change::test_group_multiple_seats": {
+        "status": "failure",
+        "details": "def test_group_multiple_seats():\n>       assert credits(\"group\", seats=4) == 12\nE       AssertionError: assert 8 == 12\nE        +  where 8 = credits('group', seats=4)\n\ntests\\test_change.py:10: AssertionError"
+      },
+      "tests.test_change::test_evening_group_single_seat": {
+        "status": "failure",
+        "details": "def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 4 == 5\nE        +  where 4 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError"
+      },
+      "tests.test_change::test_evening_group_multiple_seats_single_fee": {
+        "status": "failure",
+        "details": "def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 10 == 14\nE        +  where 10 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  },
+  "US2": {
+    "returncode": 1,
+    "stdout": "..FF.                                                                    [100%]\n================================== FAILURES ===================================\n_______________________ test_evening_group_single_seat ________________________\n\n    def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 3 == 5\nE        +  where 3 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError\n________________ test_evening_group_multiple_seats_single_fee _________________\n\n    def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 12 == 14\nE        +  where 12 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-br0ktjzz\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_change.py::test_evening_group_single_seat - AssertionError:...\nFAILED tests/test_change.py::test_evening_group_multiple_seats_single_fee - A...\n2 failed, 3 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_change::test_group_single_seat": {
+        "status": "passed"
+      },
+      "tests.test_change::test_group_multiple_seats": {
+        "status": "passed"
+      },
+      "tests.test_change::test_evening_group_single_seat": {
+        "status": "failure",
+        "details": "def test_evening_group_single_seat():\n>       assert credits(\"group\", seats=1, evening=True) == 5\nE       AssertionError: assert 3 == 5\nE        +  where 3 = credits('group', seats=1, evening=True)\n\ntests\\test_change.py:16: AssertionError"
+      },
+      "tests.test_change::test_evening_group_multiple_seats_single_fee": {
+        "status": "failure",
+        "details": "def test_evening_group_multiple_seats_single_fee():\n>       assert credits(\"group\", seats=4, evening=True) == 14\nE       AssertionError: assert 12 == 14\nE        +  where 12 = credits('group', seats=4, evening=True)\n\ntests\\test_change.py:20: AssertionError"
+      },
+      "tests.test_public::test_two_private_seats": {
+        "status": "passed"
+      }
+    }
+  }
+}

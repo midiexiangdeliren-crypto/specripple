@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 65.54561840000679,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Review complete: all spec scenarios in specs/001-exact-multi-currency/spec.md trace correctly through src/pricing/money.py with no edits needed, and STATUS.txt contains DONE."
+}

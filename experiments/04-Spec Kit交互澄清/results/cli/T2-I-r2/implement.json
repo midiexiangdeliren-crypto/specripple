@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "All tasks T001–T016 are complete and marked `[X]` in tasks.md.\n\nSummary of the implementation in `src/pricing/discounts.py`:\n- `Rule` (frozen dataclass: `kind`, `value`, `cap`, `code`) and `DiscountError(ValueError)` per the contract.\n- Up-front validation in `apply_rules` (src/pricing/discounts.py:38): negative starting amount, unknown kind, percent value outside 0–100, non-positive or non-whole-minor-unit fixed value, negative cap — all raise `DiscountError` identifying the offending rule's position/code before any discount is applied (whole-operation rejection, no partial application).\n- Strict in-order application (FR-002): percent discounts computed as `current * value / 100`, rounded HALF_UP to a whole minor unit per rule (FR-008); fixed discounts taken exactly; each discount bounded by the rule's cap (0 valid) and the remaining amount (FR-003/FR-007).\n- Returns `(final_amount, [(code, discount), ...])` in application order.\n\nTests in `tests/test_discounts.py` preserve both existing tests and add coverage for all quickstart scenarios 1–9: cap-bound/below-cap/uncapped single rules, fixed rules, cap-equal/zero-cap/remaining-amount bounds, strict order, order sensitivity, empty rules, duplicates, rounding propagation (999 → 100 then 899 → 90; 0.5 rounds up to 1), and all rejection cases including no-partial-application checks.\n\nChecklist gate: `checklists/requirements.md` 15/15 checked → PASS. No `.specify/extensions.yml` → no extension hooks to run. Per the harness setup, test execution is left to the runner (`python -m pytest tests/test_discounts.py -v` from repo root; pytest config already sets `pythonpath = [\"src\"]`).\n\nSTATUS: DONE",
+  "returncode": 0
+}

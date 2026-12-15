@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implemented the SPEC in app.py:\n\n- Exponential backoff: delay doubles per attempt after the first, with an early saturation check so attempts with a million+ bits never build huge intermediate powers (app.py:9-14).\n- `retry_after` treated as a server-imposed minimum: final result is `max(default, retry_after)` then capped at `maximum` (app.py:17-19).\n- Validation preserved (attempt ≥ 1, non-negative inputs, ValueError), plus non-negative check for `retry_after`.\n- Signature and public API unchanged; existing tests untouched.\n\nAdded tests/test_extra.py covering doubling, capping, retry_after min/cap interplay, zero inputs, invalid inputs, and a huge-attempt saturation case.\n\nSTATUS: DONE",
+  "returncode": 0
+}

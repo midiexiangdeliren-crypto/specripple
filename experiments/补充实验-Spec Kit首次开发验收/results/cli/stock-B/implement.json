@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete.\n\n## Summary\n\n- **app.py** — implemented `reserve_batch(stock, requests, existing=None)` per contracts/api.md and data-model.md state transitions:\n  - Copies `stock` and `existing` into fresh dicts (FR-007 input purity, FR-010 preservation)\n  - Per-request evaluation in input order: `invalid_request` (empty SKU, zero/negative/non-integer quantity) → `unknown_sku` → `already_handled` (only ids with successful reservations) → `insufficient_stock` (no partial reservation) → `reserved` (deduct + record)\n  - No overselling (stock never negative), first-come-first-served, one outcome per request in input order\n- **tasks.md** — all 15 tasks marked `[X]`\n- Checklists passed, no extension hooks registered, `assertions.yaml` untouched; acceptance tests (`tests/test_reserve_batch.py`) left intact\n- Test execution (frozen command `python -m pytest -q -p no:cacheprovider tests`) is left to the runner per the Windows adapter\n\nSTATUS: DONE",
+  "returncode": 0
+}

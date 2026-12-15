@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "## Completion Report\n\n**Branch**: `001-feature` | **Plan**: `specs/001-feature/plan.md`\n\nGenerated artifacts:\n- `specs/001-feature/plan.md` — technical context, constitution check (template constitution, no gates), structure\n- `specs/001-feature/research.md` — decisions on minor-unit rounding, validate-then-apply rejection, cap/remaining bounding, result shape\n- `specs/001-feature/data-model.md` — `Rule` entity constraints and application state\n- `specs/001-feature/contracts/discounts.md` — `apply_rules` / `Rule` / `DiscountError` public API contract\n- `specs/001-feature/quickstart.md` — pytest validation scenarios mapping to spec acceptance criteria\n\nKey plan points: keep the existing signature `apply_rules(amount: int, rules: list[Rule]) -> tuple[int, list[tuple[str, int]]]` in `src/pricing/discounts.py:21`; validate all rules (rate 0–100, positive whole-minor-unit fixed amounts, non-negative caps, non-negative amount) before applying; round percentage discounts HALF_UP to whole minor units per rule; bound each discount by cap and remaining amount. No extension hooks present; spec and application code untouched.",
+  "returncode": 0
+}

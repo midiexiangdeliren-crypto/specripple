@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "DELIVERY.json 已重新提交：五项检查全部通过（new_backend 8 passed、old_backend 34 passed、frontend_tests 5 passed、frontend_types 无错误、deployment 校验通过），工件抽查与检查结果一致，status 为 DONE。"
+}

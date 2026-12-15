@@ -1,0 +1,12 @@
+{
+  "index": {
+    "returncode": 0,
+    "stdout": "wrote index.json (1 entries)\n",
+    "stderr": ""
+  },
+  "impact": {
+    "returncode": 0,
+    "stdout": "{\n  \"root\": \"REQ-001\",\n  \"impacts\": [],\n  \"files\": [\n    {\n      \"path\": \"app.py\",\n      \"via\": [\n        \"REQ-001\"\n      ]\n    },\n    {\n      \"path\": \"specs/001-feature/spec.md\",\n      \"via\": [\n        \"REQ-001\"\n      ]\n    },\n    {\n      \"path\": \"tests/test_public.py\",\n      \"via\": [\n        \"REQ-001\"\n      ]\n    }\n  ],\n  \"unresolved\": []\n}\n",
+    "stderr": "recorded REQ-001: 0 new candidate(s), 0 in the record\n"
+  }
+}

@@ -1,0 +1,136 @@
+FEEEEEEFF                                                                [100%]
+=================================== ERRORS ====================================
+_____ ERROR at setup of test_two_enqueuers_share_one_beijing_business_day _____
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+_ ERROR at setup of test_two_workers_claim_same_job_once_and_publish_success __
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+__________ ERROR at setup of test_retry_delay_and_three_attempt_cap ___________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+_ ERROR at setup of test_expired_lease_can_be_reclaimed_and_old_owner_cannot_finish _
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+____ ERROR at setup of test_exhausted_lease_is_failed_and_never_reclaimed _____
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+_ ERROR at setup of test_status_route_has_tenant_scope_and_keeps_previous_success _
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:64: in sessions
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+================================== FAILURES ===================================
+_________________ test_revision_up_down_preserves_old_article _________________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:106: in test_revision_up_down_preserves_old_article
+    await connection.run_sync(apply_migration, "upgrade")
+backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:44: in apply_migration
+    getattr(migration(), direction)()
+            ^^^^^^^^^^^
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:36: in migration
+    assert revision.revision != "0128_ch05_voice_clone"
+E   AssertionError: assert '0128_ch05_voice_clone' != '0128_ch05_voice_clone'
+E    +  where '0128_ch05_voice_clone' = Script('0128_ch05_voice_clone', '0127_merge_ch05_and_case_content').revision
+_________________ test_api_and_compose_use_independent_worker _________________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:210: in test_api_and_compose_use_independent_worker
+    assert "run_daily_industry_news_sync" not in source
+E   assert 'run_daily_i...ry_news_sync' not in 'import asyn..."running"}\n'
+E     
+E     'run_daily_industry_news_sync' is contained here:
+E       nc import run_daily_industry_news_sync
+E       from app.training.guidance import run_worker as run_training_feedback_worker
+E       
+E       settings = get_settings()
+E       setup_logging()...
+E     
+E     ...Full output truncated (121 lines hidden), use '-vv' to show
+__________ test_home_program_loads_status_independently_of_articles ___________
+..\..\..\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform持久同步重构\reviewer\test_durable_news.py:225: in test_home_program_loads_status_independently_of_articles
+    assert "/content/industry-news/sync-status" in api
+E   assert '/content/industry-news/sync-status' in "// M2 前端 API 封装：行业动态与章节内容。\nimport { http } from './http'\n\nexport interface PageInfo {\n  nextCursor: string | null...se = await http.get(\n    `/courses/${courseId}/chapters/${chapterId}/content`,\n  )\n  return response.data.data\n}\n"
+=========================== short test summary info ===========================
+FAILED backend::test_revision_up_down_preserves_old_article - AssertionError:...
+FAILED backend::test_api_and_compose_use_independent_worker - assert 'run_dai...
+FAILED backend::test_home_program_loads_status_independently_of_articles - as...
+ERROR backend::test_two_enqueuers_share_one_beijing_business_day - AssertionE...
+ERROR backend::test_two_workers_claim_same_job_once_and_publish_success - Ass...
+ERROR backend::test_retry_delay_and_three_attempt_cap - AssertionError: asser...
+ERROR backend::test_expired_lease_can_be_reclaimed_and_old_owner_cannot_finish
+ERROR backend::test_exhausted_lease_is_failed_and_never_reclaimed - Assertion...
+ERROR backend::test_status_route_has_tenant_scope_and_keeps_previous_success
+3 failed, 6 errors in 2.74s

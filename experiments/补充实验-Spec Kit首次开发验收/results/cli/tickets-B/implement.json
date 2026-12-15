@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Completion report:\n\n## Completion Report\n\n**Implementation**: `app.py` — `list_tickets(tickets, limit, after=None, status=None)` implemented per contract:\n- Sort key `(-priority, created_minute, ticket_id)` ascending (priority desc, older first, ID tie-break) — deterministic, no reliance on input order\n- Opaque URL-safe base64 cursor encoding the last ticket's sort key `{\"p\",\"c\",\"t\"}`; malformed cursors (bad base64/JSON/shape) raise `ValueError`\n- Keyset pagination (`row_key > cursor_key`) — position-based, so a deleted cursor ticket resumes safely and new arrivals cause no duplicates\n- Status filter applied before sort/pagination; unmatched status returns `([], None)`\n- Default page size 20 when `limit` is `None`; `limit < 1` raises `ValueError`; next cursor emitted only when rows remain\n- Pure function — caller's list never mutated\n\n**Tasks**: All implementation and test-authoring tasks (T001–T009, T011–T013, T015–T017, T020) marked `[X]` in tasks.md. Test-execution tasks (T010, T014, T018, T019) are left for the runner, since this session has no shell execution — per instructions, tests run outside this session against the frozen `assertions.yaml` acceptance config, which was left untouched. Existing acceptance tests in `tests/test_list_tickets.py` were preserved intact; no input documents modified. `.specify/extensions.yml` does not exist, so extension hooks were skipped.\n\nSTATUS: DONE",
+  "returncode": 0
+}

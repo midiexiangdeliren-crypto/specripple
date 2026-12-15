@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "完成。产出汇总：\n\n**Spec Kit 工件（specs/001-news-worker/）**\n- `spec.md` — 4 个用户故事（API 去同步化、独立 Worker 进程与部署、重叠互斥前移、异常/取消恢复）+ FR-001~010、成功标准、假设\n- `plan.md` — 技术方案：新增 `backend/app/news/worker.py` 入口、`sync_industry_news` 的 advisory lock 从“入库前”前移到“抓取/翻译前”（现锁在 industry_news_sync.py:515，确是 BRIEF 描述的缺陷点）、compose 新增 `news-worker` 服务（复用 `x-backend-worker` 锚）、main.py 移除同步任务\n- `research.md` / `data-model.md`（无 schema 变更）/ `quickstart.md` / `checklists/requirements.md`\n- `tasks.md` — 测试先行任务序列（T004/T009/T011 测试 → 对应实现）\n\n**验收测试（backend/tests/test_industry_news_worker_acceptance.py，仅新增文件）**\n1. `test_compose_defines_news_worker_service` — 文本断言 compose 有 news-worker 服务（不用 PyYAML）\n2. `test_api_lifespan_does_not_start_news_sync` — main.py 不再引用 `run_daily_industry_news_sync`\n3. `test_worker_module_is_runnable_entrypoint` — 用例内 importlib 导入 `app.news.worker`，断言 `main()` 协程 + `__main__` 守卫（现在收集正常、断言期失败）\n4. `test_sync_lock_gates_external_fetch_before_overlap` — 假会话（postgresql 方言，锁失败）+ 替身抓取/翻译，断言未获锁时零外部请求（针对现实现会先抓取，断言期失败）\n5. `test_sync_winner_performs_fetch_exactly_once` — 获锁路径恰一次抓取、一次性提交\n6. `test_worker_main_reuses_daily_schedule_loop` — `main()` 以 SessionLocal + 平台租户委托调度循环（异常/取消语义复用既有循环）\n\n**假设（未规定处按仓库约定）**\n- Worker 单副本部署；重叠防护面向滚动发布/误配场景\n- 复用 backend 镜像与 `x-backend-worker` 模板；入口 `python -m app.news.worker`，与其他 worker 模块形态一致\n- advisory lock 键不变（7808260826），保证与旧版 API 内同步滚动并存互斥\n- 08:00 北京时间、15 分钟重试等行为参数不变；测试不引入新依赖（compose 用文本断言）\n\n测试执行由调度器负责：`cd backend && pytest tests/test_industry_news_worker_acceptance.py -v`（实现前应收集成功、断言失败）。\n\nSTATUS: DONE"
+}

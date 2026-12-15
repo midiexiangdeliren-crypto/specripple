@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Specify stage complete.\n\n**Outputs**\n- `SPECIFY_FEATURE_DIRECTORY`: `specs/001-feature/`\n- `SPEC_FILE`: `specs/001-feature/spec.md`\n- Checklist: `specs/001-feature/checklists/requirements.md`\n\n**Checklist summary**\n- 15/16 items pass. One item intentionally fails: CHK005 — the spec carries [NEEDS CLARIFICATION] markers for unresolved choices, per stage instructions:\n  1. Final-amount behavior when discounts exceed the base amount (floor at zero vs. reject) — FR-009\n  2. Whether a rule with a zero cap is applicable or rejected\n  3. Rounding/precision rule for fractional discounts (Assumptions)\n  4. Combined-rule behavior producing nonsensical intermediate amounts\n\nThese are marked only — not asked or answered here, as instructed. `.specify/feature.json` already points to `specs/001-feature`, and no `.specify/extensions.yml` exists, so hooks were skipped.\n\n**Next phase**: ready for `$speckit-clarify` to resolve the marked questions.",
+  "returncode": 0
+}

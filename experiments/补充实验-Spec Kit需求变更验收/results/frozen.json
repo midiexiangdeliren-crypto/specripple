@@ -1,0 +1,22 @@
+{
+  "input_sha256": {
+    "changes.json": "1c8f54a2d460dead1a137a7de1a353f999cd41495b0eb3b91f82a2d427139eed",
+    "PROTOCOL.md": "91de4c96a76253517c0efc9b373c10f7fbfc31a1dc8b9c9ef3def51eecfa73fb",
+    "reviewer/test_events.py": "0bffcd792a84b0e391dd8a1b11cbb690159a957c58821a6554dc2c96bf147ddb",
+    "reviewer/test_stock.py": "e014a799373ae393eb43c677678eda0e430b2ff7cb7e7877cf907e495a7ef9e6",
+    "reviewer/test_tickets.py": "f1546dc34aaa101dfc1de4bd967cd22795d1a15b821dca6295c2cb80fa9deb29"
+  },
+  "start_sha256": {
+    "submissions/events-A/app.py": "3638035307cd9b3c5377dc7d07af7ab75d6309f98abdccae16e570ac8f287ddb",
+    "submissions/events-A/first-app.py": "3638035307cd9b3c5377dc7d07af7ab75d6309f98abdccae16e570ac8f287ddb",
+    "submissions/events-A/tests/test_summarize.py": "0581ba0fdf02a548739d63918101d9177c97270d7a69102718f7085bdeb43e3b",
+    "submissions/stock-A/app.py": "16201c368576ee549ea980d1c56061e0f63c6283f238a918f86e3b8aaf3dc3c5",
+    "submissions/stock-A/first-app.py": "39e1e81e6a70788337171a0338e9439739d007e0732eae9d847be36a67dff80a",
+    "submissions/stock-A/tests/test_reserve_batch.py": "c1876ee50697c239bb11a05beb5aa4e91dbd57437d553fd8735069901429bb0f",
+    "submissions/tickets-A/app.py": "82bcde7cc12432904d3503e0152aac8b8dcf247665686a85ae76000e93a3cb71",
+    "submissions/tickets-A/first-app.py": "f19806b83b9e3a06ddfaac6d6e761f099f3fc824494235c6d5e5597492a7d1a5",
+    "submissions/tickets-A/tests/test_list_tickets.py": "706f4aed989e2185c3c7fd2f63bf384aaf54c68c5bcbbe92f10237d856cb4de8"
+  },
+  "model": "glm-5.3-flash",
+  "spec_kit_commit": "eab9f1649e25a3c73bbe3e58d4de6028c5875daf"
+}

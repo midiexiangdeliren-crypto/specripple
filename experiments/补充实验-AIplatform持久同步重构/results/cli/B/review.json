@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "code": 0,
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "复查完成，已重新提交。\n\n- **Specripple exit 1 原因**：上轮 `DELIVERY.json` 的 `checks` 只列了 `new_backend`、`old_backend`、`deployment`，漏掉了 `frontend_tests` 和 `frontend_types`，因此被判定为省略检查。\n- **前端部分核实**：`NewsCarousel.spec.ts`、`newsBody.spec.ts` 存在，`package.json` 有 `typecheck`（vue-tsc）脚本；tasks.md 中无前端改动任务（本轮全部为后端范围，前端契约保持原样），旧前端测试无需修改即可运行。\n- **DELIVERY.json** 已更新为包含全部五项检查：`new_backend`、`old_backend`、`frontend_tests`、`frontend_types`、`deployment`，状态 `DONE`。调度器可按此清单执行，结果待其返回。"
+}

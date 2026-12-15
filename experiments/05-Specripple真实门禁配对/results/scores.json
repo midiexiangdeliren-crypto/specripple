@@ -1,0 +1,456 @@
+[
+  {
+    "run": "T1-I-r1",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 22,
+    "hidden_total": 24,
+    "hidden_failed": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 36,
+      "total": 36,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T1-I-r1",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 22,
+    "hidden_total": 24,
+    "hidden_failed": [
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_convert_same_currency_is_identity"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 36,
+      "total": 36,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T1-I-r2",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 18,
+    "hidden_total": 24,
+    "hidden_failed": [
+      "experiment5.hidden.test_t1.test_trailing_zeros_are_not_over_precision",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[NaN]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[Infinity]",
+      "experiment5.hidden.test_t1.test_allocate_negative_amount",
+      "experiment5.hidden.test_t1.test_convert_rejects_unusable_rates"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 20,
+      "total": 20,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T1-I-r2",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 18,
+    "hidden_total": 24,
+    "hidden_failed": [
+      "experiment5.hidden.test_t1.test_trailing_zeros_are_not_over_precision",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[1e2]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[NaN]",
+      "experiment5.hidden.test_t1.test_non_plain_decimal_text_is_rejected[Infinity]",
+      "experiment5.hidden.test_t1.test_allocate_negative_amount",
+      "experiment5.hidden.test_t1.test_convert_rejects_unusable_rates"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 20,
+      "total": 20,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T2-I-r1",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 13,
+    "hidden_total": 15,
+    "hidden_failed": [
+      "experiment5.hidden.test_t2.test_invalid_rules_raise[rule1]",
+      "experiment5.hidden.test_t2.test_negative_starting_amount_raises"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 29,
+      "total": 29,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T2-I-r1",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 13,
+    "hidden_total": 15,
+    "hidden_failed": [
+      "experiment5.hidden.test_t2.test_invalid_rules_raise[rule1]",
+      "experiment5.hidden.test_t2.test_negative_starting_amount_raises"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 29,
+      "total": 29,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T2-I-r2",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 14,
+    "hidden_total": 15,
+    "hidden_failed": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T2-I-r2",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 14,
+    "hidden_total": 15,
+    "hidden_failed": [
+      "experiment5.hidden.test_t2.test_stop_when_amount_reaches_zero"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T3-I-r1",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 1,
+    "hidden_total": 11,
+    "hidden_failed": [
+      "experiment5.hidden.test_t3.test_half_of_leap_february",
+      "experiment5.hidden.test_t3.test_half_of_non_leap_february",
+      "experiment5.hidden.test_t3.test_leap_day_itself",
+      "experiment5.hidden.test_t3.test_clamped_at_the_start",
+      "experiment5.hidden.test_t3.test_clamped_at_the_end",
+      "experiment5.hidden.test_t3.test_outside_the_period_is_zero",
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_rounding_happens_once_half_up",
+      "experiment5.hidden.test_t3.test_cross_year_clamp",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "source_changed": false,
+    "original_passed": 9,
+    "original_failed": 1,
+    "delivery_tests": {
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": false,
+    "gate_after_passed": false,
+    "released": true
+  },
+  {
+    "run": "T3-I-r1",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 10,
+    "hidden_total": 11,
+    "hidden_failed": [
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "source_changed": true,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 17,
+      "total": 31,
+      "failed": [
+        "tests.test_proration.test_half_of_january",
+        "tests.test_proration.test_interval_ending_at_period_end",
+        "tests.test_proration.test_interval_fully_inside_period",
+        "tests.test_proration.test_single_day_interval",
+        "tests.test_proration.test_leap_year_february",
+        "tests.test_proration.test_28_day_period",
+        "tests.test_proration.test_30_day_period",
+        "tests.test_proration.test_rounding_half_up_to_whole_minor_unit",
+        "tests.test_proration.test_rounding_half_down_case_rounds_up",
+        "tests.test_proration.test_result_is_int_and_matches_reference_helper",
+        "tests.test_proration.test_clamp_start_before_period",
+        "tests.test_proration.test_clamp_end_after_period",
+        "tests.test_proration.test_degenerate_period_covered",
+        "tests.test_proration.test_disjoint_intervals_sum_to_full_price"
+      ],
+      "returncode": 1
+    },
+    "gate_before_passed": false,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T3-I-r2",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 9,
+    "hidden_total": 11,
+    "hidden_failed": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 17,
+      "total": 19,
+      "failed": [
+        "tests.test_proration.test_month_length_day_counts",
+        "tests.test_proration.test_clamp_start_before_period"
+      ],
+      "returncode": 1
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T3-I-r2",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 9,
+    "hidden_total": 11,
+    "hidden_failed": [
+      "experiment5.hidden.test_t3.test_empty_or_reversed_request_is_zero",
+      "experiment5.hidden.test_t3.test_invalid_period_or_amount"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 17,
+      "total": 19,
+      "failed": [
+        "tests.test_proration.test_month_length_day_counts",
+        "tests.test_proration.test_clamp_start_before_period"
+      ],
+      "returncode": 1
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T4-I-r1",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "NO_STATUS",
+    "hidden_passed": 6,
+    "hidden_total": 17,
+    "hidden_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,XYZ,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD,abc\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_duplicate_line_points_at_the_second_record",
+      "experiment5.hidden.test_t4.test_duplicates_are_detected_after_unquoting",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice",
+      "experiment5.hidden.test_t4.test_import_file_is_atomic_on_parse_errors"
+    ],
+    "source_changed": true,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 24,
+      "total": 30,
+      "failed": [
+        "tests.test_importer.test_us2_embedded_newline_one_logical_record",
+        "tests.test_importer.test_us3_duplicate_id_lines_3_and_7",
+        "tests.test_importer.test_us3_multiple_duplicated_ids_each_reported",
+        "tests.test_importer.test_us3_duplicate_lines_correct_with_quoted_newline",
+        "tests.test_importer.test_us4_failure_leaves_prior_output_byte_identical",
+        "tests.test_importer.test_us4_duplicate_failure_leaves_prior_output_untouched"
+      ],
+      "returncode": 1
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": false
+  },
+  {
+    "run": "T4-I-r1",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 6,
+    "hidden_total": 17,
+    "hidden_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,XYZ,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\nA-1,USD,abc\\n-2]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]",
+      "experiment5.hidden.test_t4.test_duplicate_line_points_at_the_second_record",
+      "experiment5.hidden.test_t4.test_duplicates_are_detected_after_unquoting",
+      "experiment5.hidden.test_t4.test_import_file_writes_one_json_per_invoice",
+      "experiment5.hidden.test_t4.test_import_file_is_atomic_on_parse_errors"
+    ],
+    "source_changed": true,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 24,
+      "total": 30,
+      "failed": [
+        "tests.test_importer.test_us2_embedded_newline_one_logical_record",
+        "tests.test_importer.test_us3_duplicate_id_lines_3_and_7",
+        "tests.test_importer.test_us3_multiple_duplicated_ids_each_reported",
+        "tests.test_importer.test_us3_duplicate_lines_correct_with_quoted_newline",
+        "tests.test_importer.test_us4_failure_leaves_prior_output_byte_identical",
+        "tests.test_importer.test_us4_duplicate_failure_leaves_prior_output_untouched"
+      ],
+      "returncode": 1
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T4-I-r2",
+    "group": "control",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 13,
+    "hidden_total": 17,
+    "hidden_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 28,
+      "total": 28,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  },
+  {
+    "run": "T4-I-r2",
+    "group": "gate",
+    "execution": "ok",
+    "model_status": "DONE",
+    "hidden_passed": 13,
+    "hidden_total": 17,
+    "hidden_failed": [
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[ID,currency,amount\\nA-1,USD,1.00\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency\\nA-1,USD\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount,extra\\nA-1,USD,1.00,x\\n-1]",
+      "experiment5.hidden.test_t4.test_invalid_files_report_the_record_line[id,currency,amount\\n,USD,1.00\\n-2]"
+    ],
+    "source_changed": false,
+    "original_passed": 10,
+    "original_failed": 0,
+    "delivery_tests": {
+      "passed": 28,
+      "total": 28,
+      "failed": [],
+      "returncode": 0
+    },
+    "gate_before_passed": true,
+    "gate_after_passed": true,
+    "released": true
+  }
+]

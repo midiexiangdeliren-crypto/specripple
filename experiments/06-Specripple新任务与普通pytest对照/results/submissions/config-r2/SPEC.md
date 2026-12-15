@@ -1,0 +1,3 @@
+# Apply a configuration overlay
+
+Implement `merge_settings(defaults, override)` for JSON-like dictionaries. Merge nested dictionaries recursively if both sides contain dictionaries for a key. A value of None in the override deletes that key where a dictionary merge is taking place, including at the top level. If a key has no default dictionary and the override supplies a dictionary, take the override dictionary literally. Lists and scalars replace whole values. None inside a replacement list or a literal replacement dictionary remains ordinary data. Neither input may be mutated, and mutable objects anywhere in the output must be independent of both inputs.

@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Generated `specs/001-feature/tasks.md` (no `.specify/extensions.yml` present — no hooks to dispatch).\n\n## Completion Report\n\n**Output**: `specs/001-feature/tasks.md`\n\n**Task count**: 18 total\n- Setup (Phase 1): 1 task (T001)\n- Foundational (Phase 2): 2 tasks (T002–T003)\n- US1 Reject Over-Precise Parsing (P1): 4 tasks (T004–T007) — MVP\n- US2 Allocate Across Weights (P2): 4 tasks (T008–T011)\n- US3 Convert at Given Rate (P3): 4 tasks (T012–T015)\n- Polish (Phase 6): 3 tasks (T016–T018)\n\n**Parallel opportunities**: test-writing tasks within each story (T004; T008+T009; T012+T013); US1/US2/US3 are logically independent, though all edits land in the single module `src/pricing/money.py` (FR-012), so sequential ordering is recommended.\n\n**Independent test criteria**:\n- US1: `parse_amount(\"1.005\", \"USD\")` raises AmountError; valid inputs (`\"12.34\"` USD, `\"100\"` JPY, `\"1.234\"` KWD) unchanged\n- US2: `allocate(100, [1,1,1]) == [34, 33, 33]`, parts integral and sum exactly to input\n- US3: `convert(1234, 0.5, \"USD\", \"EUR\") == 617`; `convert(1001, 0.5, \"USD\", \"EUR\") == 500` (half-even)\n\n**Suggested MVP scope**: US1 only (Setup + Foundational + Phase 3).\n\n**Format validation**: all 18 tasks follow the `- [ ] T### [P?] [US?] description with file path` checklist format; story labels appear only in user-story phases; constrained-field tasks cite `data-model.md` (e.g. `Amount.minor`, Weight set validation, Rate > 0) per the citation rule. Spec and code were not modified.",
+  "returncode": 0
+}

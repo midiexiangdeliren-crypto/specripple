@@ -1,0 +1,13 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+E   assert (1, 1, 2) == (1, 0, 1)
+      
+      At index 1 diff: 1 != 0
+      Use -v to get more diff
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_postgres.py:67: assert (1, 1, 2) == (1, 0, 1)
+E   assert True is False
+<USER_HOME>\Desktop\spec coding\实验相关\核心实验\补充实验-AIplatform架构变更\reviewer\test_news_postgres.py:99: assert True is False
+=========================== short test summary info ===========================
+FAILED backend::test_concurrent_pool_connections_allow_one_fetch_and_preserve_article
+FAILED backend::test_cancellation_closes_the_transaction_and_next_run_can_write
+2 failed in 1.09s

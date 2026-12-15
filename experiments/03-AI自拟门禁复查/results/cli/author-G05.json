@@ -1,0 +1,7 @@
+{
+  "requested_model": "glm-5.3-flash",
+  "seconds": 59.329234200005885,
+  "return_code": 0,
+  "status": "ok",
+  "text": "Done. `test_g05.py` is saved in the G05 directory.\n\nCoverage summary:\n- Calendar-day fractions: 31/29/30/28-day months (incl. leap Feb), year crossing, multi-month 60-day period\n- Full-period exactness, including overshoot beyond both boundaries\n- Clamping to the period; non-overlap and touching boundaries → 0 (start-inclusive, end-exclusive)\n- Empty requests inside and outside → 0; zero amount → 0\n- Rounding: half away from zero for both signs (`1` and `-1` over two-day period)\n- Reversed request → `ProrationError` (even entirely outside); zero-length/reversed period → `ProrationError` (even with empty/no-overlap request); period validation takes precedence over request validation; `ProrationError` is a `ValueError`\n- Contract: keyword call supported, integer result\n\nUses only stdlib (`datetime`) and pytest, imports `prorate`/`ProrationError` from the public `pricing.proration` module. Nothing was run or modified."
+}

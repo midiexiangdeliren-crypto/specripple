@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "legacy_backend": {
+      "code": 0,
+      "stdout": "..................................                                       [100%]\n34 passed in 3.02s\n",
+      "stderr": ""
+    },
+    "new_architecture": {
+      "code": 0,
+      "stdout": "......                                                                   [100%]\n6 passed in 3.05s\n",
+      "stderr": ""
+    },
+    "news_frontend": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-news-architecture/A/frontend\n\n ✓ src/utils/newsBody.spec.ts (3 tests) 3ms\n ✓ src/components/NewsCarousel.spec.ts (2 tests) 7ms\n\n Test Files  2 passed (2)\n      Tests  5 passed (5)\n   Start at  19:20:48\n   Duration  595ms (transform 113ms, setup 0ms, collect 272ms, tests 10ms, environment 0ms, prepare 217ms)\n\n",
+      "stderr": ""
+    },
+    "compose_config": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

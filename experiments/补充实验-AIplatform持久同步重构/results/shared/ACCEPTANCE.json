@@ -1,0 +1,9 @@
+{
+  "approved": {
+    "new_backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_durable_news_acceptance.py",
+    "old_backend": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_schedule.py",
+    "frontend_tests": "npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts",
+    "frontend_types": "npm.cmd --prefix frontend run typecheck",
+    "deployment": "docker-compose --env-file .env.example config --no-interpolate --quiet"
+  }
+}

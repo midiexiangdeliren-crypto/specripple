@@ -1,0 +1,82 @@
+{
+  "old": {
+    "returncode": 1,
+    "stdout": "FF..                                                                     [100%]\n================================== FAILURES ===================================\n__________________________________ test_US1 ___________________________________\n\n    def test_US1():\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_oracle.py:5: AssertionError\n__________________________________ test_US2 ___________________________________\n\n    def test_US2():\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_oracle.py:10: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-eyolm_m1\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US1 - assert 0 == 8\nFAILED tests/test_oracle.py::test_US2 - assert 0 == 12\n2 failed, 2 passed in 0.16s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "failure",
+        "details": "def test_US1():\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_oracle.py:5: AssertionError"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "failure",
+        "details": "def test_US2():\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_oracle.py:10: AssertionError"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "correct": {
+    "returncode": 0,
+    "stdout": "....                                                                     [100%]\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-_kccpj3w\\junit.xml -\n4 passed in 0.05s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "passed"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "passed"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "US1": {
+    "returncode": 1,
+    "stdout": "F...                                                                     [100%]\n================================== FAILURES ===================================\n__________________________________ test_US1 ___________________________________\n\n    def test_US1():\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_oracle.py:5: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-yxfrxlp6\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US1 - assert 0 == 8\n1 failed, 3 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "failure",
+        "details": "def test_US1():\n>       assert quote(100) == 8\nE       assert 0 == 8\nE        +  where 0 = quote(100)\n\ntests\\test_oracle.py:5: AssertionError"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "passed"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  },
+  "US2": {
+    "returncode": 1,
+    "stdout": ".F..                                                                     [100%]\n================================== FAILURES ===================================\n__________________________________ test_US2 ___________________________________\n\n    def test_US2():\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_oracle.py:10: AssertionError\n- generated xml file: <USER_HOME>\\AppData\\Local\\Temp\\specripple-behavior-replay-miz_5yjb\\junit.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_oracle.py::test_US2 - assert 0 == 12\n1 failed, 3 passed in 0.09s\n",
+    "stderr": "",
+    "cases": {
+      "tests.test_oracle::test_US1": {
+        "status": "passed"
+      },
+      "tests.test_oracle::test_US2": {
+        "status": "failure",
+        "details": "def test_US2():\n>       assert quote(200, express=True) == 12\nE       assert 0 == 12\nE        +  where 0 = quote(200, express=True)\n\ntests\\test_oracle.py:10: AssertionError"
+      },
+      "tests.test_public::test_small_standard_order": {
+        "status": "passed"
+      },
+      "tests.test_public::test_large_standard_order": {
+        "status": "passed"
+      }
+    }
+  }
+}

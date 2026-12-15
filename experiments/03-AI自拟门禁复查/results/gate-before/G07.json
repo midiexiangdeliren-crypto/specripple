@@ -1,0 +1,19 @@
+{
+  "passed": 39,
+  "total": 42,
+  "failed": [
+    {
+      "name": "test_failed_first_import_leaves_no_artifacts",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-7rxnvnwf\\\\tmp\\\\test_failed_first_import_leave0\\\\out'"
+    },
+    {
+      "name": "test_source_aliasing_final_result_rejected",
+      "message": "assert False"
+    },
+    {
+      "name": "test_invalid_utf8_raises_csv_error",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    }
+  ],
+  "status": "fail"
+}

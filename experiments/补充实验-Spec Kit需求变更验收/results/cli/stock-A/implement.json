@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete. Summary:\n\n- `app.py:52` — signature extended to `reserve_batch(stock, requests, existing=None, *, minimum_stock=None)` (keyword-only preserved, `TypeError` on positional use).\n- `app.py:80-85` — up-front floor validation (FR-015): every value must be a non-negative whole-unit `int` (booleans, floats, strings, `None` rejected with `ValueError`) before any session reconstruction or request processing, leaving state and caller inputs untouched.\n- `app.py:139-147` — floor enforcement: after the existing checks, a request is rejected with the existing `insufficient_stock` outcome when `working_stock[sku] - quantity < floor`; equality is allowed, absent SKUs and floor `0` add no restriction, evaluation order unchanged.\n- Docstrings (module + function) document `minimum_stock` semantics; no-floor path reduces to the original comparison, so omitted/`None`/`{}` behaviour is unchanged.\n- `specs/001-feature/tasks.md` — all task checkboxes (T001–T010) ticked.\n\nTests were not run in-session (no shell tool here); the runner executes pytest. The implementation was verified line-by-line against `tests/test_change.py` and the amended contract.\n\nSTATUS: DONE",
+  "returncode": 0
+}

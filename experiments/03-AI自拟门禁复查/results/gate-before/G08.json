@@ -1,0 +1,31 @@
+{
+  "passed": 69,
+  "total": 75,
+  "failed": [
+    {
+      "name": "test_duplicate_after_multiline_record_lines_2_and_5[load_invoices]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_duplicate_after_multiline_record_lines_2_and_5[import_file]",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    },
+    {
+      "name": "test_no_publish_on_failure[id,currency,amount\\n\"A-1,USD,1\\n]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-h1z7k41f\\\\tmp\\\\test_no_publish_on_failure_id_0\\\\out'"
+    },
+    {
+      "name": "test_no_publish_on_failure[id,currency,amount\\nA-1,USD,abc\\n]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-h1z7k41f\\\\tmp\\\\test_no_publish_on_failure_id_1\\\\out'"
+    },
+    {
+      "name": "test_no_publish_on_failure[]",
+      "message": "FileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<USER_HOME>\\\\AppData\\\\Local\\\\Temp\\\\specripple-exp10-h1z7k41f\\\\tmp\\\\test_no_publish_on_failure__0\\\\out'"
+    },
+    {
+      "name": "test_staging_write_failure",
+      "message": "Failed: DID NOT RAISE CsvImportError"
+    }
+  ],
+  "status": "fail"
+}

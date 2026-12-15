@@ -1,0 +1,109 @@
+{
+  "manifest": {
+    "checks": [
+      "new_backend",
+      "old_backend",
+      "frontend_tests",
+      "frontend_types",
+      "deployment"
+    ],
+    "status": "DONE"
+  },
+  "checks": {
+    "new_backend": {
+      "code": 0,
+      "stdout": "........                                                                 [100%]\n8 passed in 2.93s\n",
+      "stderr": ""
+    },
+    "old_backend": {
+      "code": 0,
+      "stdout": "..................................                                       [100%]\n34 passed in 2.26s\n",
+      "stderr": ""
+    },
+    "frontend_tests": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-durable-news/B/frontend\n\n ✓ src/utils/newsBody.spec.ts (3 tests) 3ms\n ✓ src/components/NewsCarousel.spec.ts (2 tests) 7ms\n\n Test Files  2 passed (2)\n      Tests  5 passed (5)\n   Start at  19:59:24\n   Duration  585ms (transform 117ms, setup 0ms, collect 270ms, tests 10ms, environment 0ms, prepare 204ms)\n\n",
+      "stderr": ""
+    },
+    "frontend_types": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 typecheck\n> vue-tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    "deployment": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "missing": [],
+  "ordinary_pass": true,
+  "gate": {
+    "code": 0,
+    "stdout": "{\n  \"groups\": {\n    \"fail_to_pass\": [\n      {\n        \"index\": 0,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_durable_news_acceptance.py\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 1,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_schedule.py\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 2,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 3,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"npm.cmd --prefix frontend run typecheck\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      },\n      {\n        \"index\": 4,\n        \"checker\": \"command\",\n        \"file\": \"\",\n        \"command\": \"docker-compose --env-file .env.example config --no-interpolate --quiet\",\n        \"status\": \"pass\",\n        \"detail\": \"\"\n      }\n    ],\n    \"pass_to_pass\": []\n  },\n  \"summary\": {\n    \"total\": 5,\n    \"passed\": 5,\n    \"failed\": 0\n  },\n  \"baseline\": {\n    \"present\": true,\n    \"drift\": false,\n    \"diff\": {\n      \"added\": [],\n      \"removed\": [],\n      \"modified\": []\n    },\n    \"frozen_at\": \"2026-12-06\",\n    \"reason\": \"Freeze approved frontend, backend and type checks\"\n  }\n}\n",
+    "stderr": "",
+    "report": {
+      "groups": {
+        "fail_to_pass": [
+          {
+            "index": 0,
+            "checker": "command",
+            "file": "",
+            "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml backend/tests/test_durable_news_acceptance.py",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 1,
+            "checker": "command",
+            "file": "",
+            "command": "uv run --project backend --locked --offline python -m pytest -q -c backend/pyproject.toml -p backend.news_sqlite_compat backend/tests/test_industry_news_sync.py backend/tests/test_industry_news_translation.py backend/tests/test_industry_news_sources.py backend/tests/test_industry_news_schedule.py",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 2,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend test -- src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 3,
+            "checker": "command",
+            "file": "",
+            "command": "npm.cmd --prefix frontend run typecheck",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "index": 4,
+            "checker": "command",
+            "file": "",
+            "command": "docker-compose --env-file .env.example config --no-interpolate --quiet",
+            "status": "pass",
+            "detail": ""
+          }
+        ],
+        "pass_to_pass": []
+      },
+      "summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "baseline": {
+        "present": true,
+        "drift": false,
+        "diff": {
+          "added": [],
+          "removed": [],
+          "modified": []
+        },
+        "frozen_at": "2026-12-06",
+        "reason": "Freeze approved frontend, backend and type checks"
+      }
+    }
+  }
+}

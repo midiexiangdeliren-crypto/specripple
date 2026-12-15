@@ -1,0 +1,175 @@
+{
+  "errors": [],
+  "events": [
+    {
+      "clientEventId": "b7ee3d64-2fa2-406e-a6f9-7725a472ebca",
+      "eventType": "step_started",
+      "stepId": "s1_matrix",
+      "occurredAt": "2026-12-06T11:03:14.855Z",
+      "payload": {}
+    },
+    {
+      "clientEventId": "14e1f924-ea31-438d-b5a7-34b274e92ee6",
+      "eventType": "action_executed",
+      "stepId": "s1_matrix",
+      "occurredAt": "2026-12-06T11:03:15.067Z",
+      "payload": {
+        "action": "inspect_cell",
+        "cell": "tp"
+      }
+    },
+    {
+      "clientEventId": "74645864-7778-4f39-945c-1fc2781d6fa5",
+      "eventType": "action_executed",
+      "stepId": "s1_matrix",
+      "occurredAt": "2026-12-06T11:03:15.111Z",
+      "payload": {
+        "action": "inspect_cell",
+        "cell": "fn"
+      }
+    },
+    {
+      "clientEventId": "1a3ae080-9c36-4948-bfc2-3c03efa7e727",
+      "eventType": "action_executed",
+      "stepId": "s1_matrix",
+      "occurredAt": "2026-12-06T11:03:15.134Z",
+      "payload": {
+        "action": "inspect_cell",
+        "cell": "fp"
+      }
+    },
+    {
+      "clientEventId": "17c87a84-5789-4a77-9f69-7d0b893986fe",
+      "eventType": "action_executed",
+      "stepId": "s1_matrix",
+      "occurredAt": "2026-12-06T11:03:15.156Z",
+      "payload": {
+        "action": "inspect_cell",
+        "cell": "tn"
+      }
+    },
+    {
+      "clientEventId": "6fc414dd-f3bd-4e48-9805-1553f144638d",
+      "eventType": "step_started",
+      "stepId": "s2_metrics",
+      "occurredAt": "2026-12-06T11:03:15.179Z",
+      "payload": {}
+    },
+    {
+      "clientEventId": "5d34b098-06ef-45a2-aade-410501ad40e5",
+      "eventType": "parameter_changed",
+      "stepId": "s2_metrics",
+      "occurredAt": "2026-12-06T11:03:15.229Z",
+      "payload": {
+        "param": "threshold",
+        "value": 0.6
+      }
+    },
+    {
+      "clientEventId": "ecaa09e8-c9ed-4477-9311-1a3f74b01ddf",
+      "eventType": "result_observed",
+      "stepId": "s2_metrics",
+      "occurredAt": "2026-12-06T11:03:15.334Z",
+      "payload": {
+        "resultSummary": {
+          "threshold": 0.6,
+          "accuracy": 0.6772983114446529,
+          "precision": 0.8078994614003591,
+          "recall": 0.6550218340611353,
+          "f1": 0.7234726688102893,
+          "specificity": 0.7176781002638523,
+          "balancedAccuracy": 0.6863499671624937,
+          "matrix": {
+            "tp": 450,
+            "fp": 107,
+            "fn": 237,
+            "tn": 272
+          },
+          "totalRows": 1066
+        }
+      }
+    },
+    {
+      "clientEventId": "9022cf4d-aa62-418f-a9b3-6238c70c1d8f",
+      "eventType": "step_started",
+      "stepId": "s3_diagnose",
+      "occurredAt": "2026-12-06T11:03:15.362Z",
+      "payload": {}
+    },
+    {
+      "clientEventId": "56aa624e-54b7-4dde-8980-6eab5df736aa",
+      "eventType": "result_observed",
+      "stepId": "s3_diagnose",
+      "occurredAt": "2026-12-06T11:03:15.413Z",
+      "payload": {
+        "resultSummary": {
+          "threshold": 0.6,
+          "accuracy": 0.6772983114446529,
+          "precision": 0.8078994614003591,
+          "recall": 0.6550218340611353,
+          "f1": 0.7234726688102893,
+          "specificity": 0.7176781002638523,
+          "balancedAccuracy": 0.6863499671624937,
+          "matrix": {
+            "tp": 450,
+            "fp": 107,
+            "fn": 237,
+            "tn": 272
+          },
+          "totalRows": 1066
+        }
+      }
+    },
+    {
+      "clientEventId": "3a54375e-d1bf-4baf-9837-106f3f85ceb8",
+      "eventType": "action_executed",
+      "stepId": "s3_diagnose",
+      "occurredAt": "2026-12-06T11:03:15.417Z",
+      "payload": {
+        "action": "submit_diagnosis",
+        "answers": {
+          "question": "A"
+        }
+      }
+    },
+    {
+      "clientEventId": "ea142eb7-4cac-48b2-babb-82d9d0bcf543",
+      "eventType": "step_completed",
+      "stepId": "s3_diagnose",
+      "occurredAt": "2026-12-06T11:03:15.420Z",
+      "payload": {
+        "threshold": 0.6,
+        "precision": 0.8078994614003591,
+        "recall": 0.6550218340611353,
+        "f1": 0.7234726688102893
+      }
+    }
+  ],
+  "posted": {
+    "finalResult": {
+      "method": "confusion_matrix",
+      "threshold": 0.6,
+      "accuracy": 0.6772983114446529,
+      "precision": 0.8078994614003591,
+      "recall": 0.6550218340611353,
+      "f1": 0.7234726688102893,
+      "specificity": 0.7176781002638523,
+      "balancedAccuracy": 0.6863499671624937,
+      "matrix": {
+        "tp": 450,
+        "fp": 107,
+        "fn": 237,
+        "tn": 272
+      },
+      "totalRows": 1066,
+      "artifactIds": []
+    }
+  },
+  "checks": {
+    "defaultDisplay": true,
+    "updatedDisplay": true,
+    "recordEvent": true,
+    "completionRequest": true,
+    "runtime": true
+  }
+}

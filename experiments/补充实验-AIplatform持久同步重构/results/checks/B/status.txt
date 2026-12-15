@@ -1,0 +1,21 @@
+ M backend/app/api/routes/content.py
+ M backend/app/main.py
+ M docker-compose.yml
+?? .specify/feature.json
+?? .specmap/assertions-baseline.json
+?? ACCEPTANCE.json
+?? BRIEF.md
+?? DELIVERY.json
+?? assertions.yaml
+?? backend/alembic/versions/0129_industry_news_jobs.py
+?? backend/app/services/industry_news_jobs.py
+?? backend/news_sqlite_compat.py
+?? backend/tests/test_durable_news_acceptance.py
+?? specs/001-durable-news/checklists/requirements.md
+?? specs/001-durable-news/contracts/sync-status.md
+?? specs/001-durable-news/data-model.md
+?? specs/001-durable-news/plan.md
+?? specs/001-durable-news/quickstart.md
+?? specs/001-durable-news/research.md
+?? specs/001-durable-news/spec.md
+?? specs/001-durable-news/tasks.md

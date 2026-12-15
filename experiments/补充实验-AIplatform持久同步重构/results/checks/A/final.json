@@ -1,0 +1,41 @@
+{
+  "manifest": {
+    "checks": [
+      "new_backend",
+      "old_backend",
+      "frontend_tests",
+      "frontend_types",
+      "deployment"
+    ],
+    "status": "DONE"
+  },
+  "checks": {
+    "new_backend": {
+      "code": 0,
+      "stdout": "........                                                                 [100%]\n8 passed in 3.07s\n",
+      "stderr": ""
+    },
+    "old_backend": {
+      "code": 0,
+      "stdout": "..................................                                       [100%]\n34 passed in 2.58s\n",
+      "stderr": ""
+    },
+    "frontend_tests": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 test\n> vitest run src/components/NewsCarousel.spec.ts src/utils/newsBody.spec.ts\n\n\n RUN  v3.2.7 <USER_HOME>/WorkBuddy/AIplatform-durable-news/A/frontend\n\n ✓ src/utils/newsBody.spec.ts (3 tests) 4ms\n ✓ src/components/NewsCarousel.spec.ts (2 tests) 7ms\n\n Test Files  2 passed (2)\n      Tests  5 passed (5)\n   Start at  19:59:46\n   Duration  586ms (transform 111ms, setup 0ms, collect 270ms, tests 11ms, environment 0ms, prepare 208ms)\n\n",
+      "stderr": ""
+    },
+    "frontend_types": {
+      "code": 0,
+      "stdout": "\n> aiplatform-frontend@0.1.0 typecheck\n> vue-tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    "deployment": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "missing": [],
+  "ordinary_pass": true
+}

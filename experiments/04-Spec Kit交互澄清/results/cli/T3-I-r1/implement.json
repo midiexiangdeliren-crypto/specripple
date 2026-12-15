@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Implementation complete.\n\n- Checklist gate: `checklists/requirements.md` — 16/16 checked → PASS.\n- `src/pricing/proration.py`: rewrote `prorate` per contracts/proration.md — clamps the requested interval to `[max(start, period_start), min(end, period_end)]`, counts days inclusively (`+ 1`) on both interval and period, rounds once with `ROUND_HALF_UP` to an int of minor units. Zero charge for non-overlap, inverted interval, `monthly == 0`, degenerate/uncovered 1-day period, and `period_start > period_end`; no exceptions raised, `ProrationError` retained but unused. Signature unchanged; `money.py` untouched.\n- `tests/test_proration.py`: kept the two original test names, added a `round_half_up` reference helper and coverage for all 10 quickstart scenarios plus rounding half-up cases, clamping invariants (I2), sum invariant (SC-003 / I1), and 28/29/30/31-day + leap-year periods (SC-004).\n- Note: the old `test_half_of_january` encoded the buggy half-open convention (research.md R1 flags it); under the clarified inclusive rule I preserved its intent and 1500 expectation using the quickstart scenario 2 dates (1/1–1/15 of a 1/1–1/31 period).\n- All tasks T001–T015 marked `[X]` in tasks.md. No `.specify/extensions.yml` present, so hooks were skipped.\n\nSTATUS: DONE",
+  "returncode": 0
+}

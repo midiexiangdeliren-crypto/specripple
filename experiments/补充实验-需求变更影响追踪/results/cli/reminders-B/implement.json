@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Verification confirms all remaining \"24\" occurrences are intentionally out of scope: `cancel_cutoff_hours` (FR-001 forbids changing cancellation limits), cancellation handbook cutoff, legacy shipment template, and the roster shift cycle.\n\n## Summary\n\nImplemented FR-001 (default appointment reminder lead time 24h → 48h) per the impact analysis, updating all six affected files consistently:\n\n- `service/reminders.py:1` — `DEFAULT_LEAD_HOURS = 48`\n- `service/templates/appointment.txt:1` — \"48 hours before\"\n- `config/rollout_defaults.json:1` — `appointment_reminder_hours: 48` (cancel cutoff left at 24)\n- `handbook/customer/reminders.md:3` — \"remind you 48 hours before\"\n- `examples/schedule.json:1` — `default_send_hour: 152` (200 − 48)\n- `tests/test_reminders.py:5` — `test_default` expects 152; `test_explicit` (200, 8 → 192) unchanged\n\nPreserved unchanged: explicit `lead_hours` behavior, cancellation cutoff, shipment rules, staff roster. All three tasks marked `[X]` in tasks.md. pytest runs externally; extension hooks skipped (no `.specify/extensions.yml`).\n\nSTATUS: DONE",
+  "returncode": 0
+}

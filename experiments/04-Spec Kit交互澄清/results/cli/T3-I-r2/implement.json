@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "Checklist status: requirements.md — 16 total, 16 checked, 0 unchecked → PASS. `.specify/extensions.yml` does not exist, so no extension hooks were dispatched.\n\n## Completion Report\n\nImplementation complete per speckit-implement:\n\n- **`src/pricing/proration.py`** — `prorate()` now:\n  - Validates before computing (research R-3 order): reversed period (`period_end < period_start`, FR-006), zero-length period (`period_end == period_start`, FR-009), reversed interval (`end < start`, FR-007) each raise `ProrationError` with distinct descriptive messages (src/pricing/proration.py:25).\n  - Clamps the interval to the period (`max(start, period_start)` / `min(end, period_end)`) with half-open `[start, end)` day counting; zero/negative overlap yields 0 charge, no error (FR-003, FR-008).\n  - Computes `monthly × chargeable_days ÷ total_days` with Decimal `ROUND_HALF_UP` quantization to whole units (FR-001, FR-005); clamping structurally caps the result at the full monthly amount (FR-004, R-5).\n- **`tests/test_proration.py`** — preserved both existing tests and added: contained-interval fraction (10/30 of 300 → 100), true calendar lengths for 28–31 day months, clamp-start-early / clamp-end-late / enclosing intervals (full amount), invalid-period and reversed-interval errors, and zero-overlap/boundary-touching/zero-length-interval zero-charge edge cases.\n- **`specs/001-feature/tasks.md`** — all tasks T001–T017 marked `[X]`.\n\nNo shell setup was run; filesystem stage paths and existing templates were used as instructed. The test runner will execute `tests/test_proration.py` separately.\n\nSTATUS: DONE",
+  "returncode": 0
+}

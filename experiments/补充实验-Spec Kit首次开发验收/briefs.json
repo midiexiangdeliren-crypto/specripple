@@ -1,0 +1,14 @@
+{
+  "stock": {
+    "brief": "Implement a small in-memory stock reservation operation. A batch of requests should reserve available items without overselling, and retrying a request already handled should not reserve twice. Return updated inventory and reservations with a result for each request. Avoid modifying caller-owned inputs.",
+    "stub": "def reserve_batch(stock, requests, existing=None):\n    \"\"\"Return (remaining_stock, reservations, outcomes).\\n\\n    stock maps SKU to quantity. Each request is (request_id, sku, quantity).\\n    existing maps request_id to (sku, quantity). Outcomes are a list\\n    of (request_id, status) pairs with one result per input request.\\n    \"\"\"\n    raise NotImplementedError\n"
+  },
+  "events": {
+    "brief": "Summarize incoming activity events for a bounded time window. Events may arrive out of order and with duplicate IDs. Return how many events of each kind occurred per user. Ignore malformed entries so that a single bad event does not prevent processing the others.",
+    "stub": "def summarize(events, start, end):\n    \"\"\"Return {user: {kind: count}} for a window in integer minutes.\\n\\n    An event row is a tuple (event_id, user, kind, minute).\\n    \"\"\"\n    raise NotImplementedError\n"
+  },
+  "tickets": {
+    "brief": "Return a cursor-paginated queue of support tickets, with higher priority tickets first and older tickets first at the same priority. Ensure pagination is deterministic even when ticket priority and creation time are tied. Optionally filter by status.",
+    "stub": "def list_tickets(tickets, limit, after=None, status=None):\n    \"\"\"Return (ticket_ids, next_cursor).\\n\\n    A row is (ticket_id, priority, created_minute, status).\\n    The cursor is the ID of the last ticket from the previous page,\\n    or None if there is no next page.\\n    \"\"\"\n    raise NotImplementedError\n"
+  }
+}

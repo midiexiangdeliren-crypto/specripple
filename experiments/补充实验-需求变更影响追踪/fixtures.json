@@ -1,0 +1,44 @@
+{
+  "reminders": {
+    "brief": "For default appointment reminders, change the sending lead time from 24 hours to 48 hours. Customers should see and receive the same default lead time. Do not change explicitly configured customer schedules, appointment cancellation limits, or legacy shipment reminder rules.",
+    "files": [
+      ["service/reminders.py", "DEFAULT_LEAD_HOURS = 24\n\n\ndef send_at(start_hour, lead_hours=None):\n    return start_hour - (DEFAULT_LEAD_HOURS if lead_hours is None else lead_hours)\n", "DEFAULT_LEAD_HOURS = 48", "REQ-001"],
+      ["service/templates/appointment.txt", "We will send your reminder 24 hours before the appointment.\n", "48 hours", "REQ-002"],
+      ["config/rollout_defaults.json", "{\"appointment_reminder_hours\": 24, \"cancel_cutoff_hours\": 24}\n", "\"appointment_reminder_hours\":\\s*48", "REQ-002"],
+      ["handbook/customer/reminders.md", "# Appointment reminders\n\nBy default we remind you 24 hours before your visit. Specific reminder settings take precedence.\n", "48 hours", "TASK-001"],
+      ["examples/schedule.json", "{\"appointment_hour\": 200, \"default_send_hour\": 176, \"custom_lead_hours\": 8, \"custom_send_hour\": 192}\n", "\"default_send_hour\":\\s*152", "TASK-001"],
+      ["tests/test_reminders.py", "from service.reminders import send_at\n\n\ndef test_default():\n    assert send_at(200) == 176\n\n\ndef test_explicit():\n    assert send_at(200, 8) == 192\n", "send_at\\(200\\)\\s*==\\s*152", "TASK-002"],
+      ["handbook/customer/cancellation.md", "# Cancellation\n\nFree cancellation closes 24 hours before an appointment.\n", null, "REQ-002"],
+      ["service/templates/shipment.txt", "Shipment reminders are sent 24 hours before dispatch.\n", null, null],
+      ["handbook/staff/roster.md", "# Roster\n\nA full shift cycle lasts 24 hours.\n", null, null]
+    ]
+  },
+  "exports": {
+    "brief": "Make automatically generated exports expire after 14 days instead of 30 days. The stored expiration day and the time shown in the administration interface and documentation must agree. Manual exports should follow their previous lifecycle, and audit log retention stays as-is.",
+    "files": [
+      ["engine/expiration.py", "AUTO_EXPORT_DAYS = 30\n\n\ndef expires_on(created_day, automatic=True):\n    return created_day + AUTO_EXPORT_DAYS if automatic else None\n", "AUTO_EXPORT_DAYS = 14", "REQ-001"],
+      ["ops/schedules/export_cleanup.json", "{\"automatic_export_days\": 30, \"manual_export_days\": null, \"runs_at\": \"02:30\"}\n", "\"automatic_export_days\":\\s*14", "REQ-002"],
+      ["ui/copy/export_details.json", "{\"expiration_notice\": \"Automatic exports expire after 30 days.\", \"manual_notice\": \"Manual exports do not expire automatically.\"}\n", "14 days", "REQ-002"],
+      ["support/runbooks/archive.md", "# Export lifecycle\n\nAutomatic exports are removed after 30 days. Manual exports are deleted by their owners.\n", "14 days", "TASK-001"],
+      ["support/examples/purge_preview.csv", "created_day,automatic,expires_on\n100,true,130\n100,false,\n", "100,true,114", "TASK-001"],
+      ["tests/test_expiration.py", "from engine.expiration import expires_on\n\n\ndef test_automatic():\n    assert expires_on(100) == 130\n\n\ndef test_manual():\n    assert expires_on(100, False) is None\n", "expires_on\\(100\\)\\s*==\\s*114", "TASK-002"],
+      ["ops/schedules/audit.json", "{\"audit_retention_days\": 30}\n", null, "REQ-002"],
+      ["support/runbooks/audit.md", "# Audit log\n\nAudit logs are retained for 30 days.\n", null, null],
+      ["support/runbooks/restore.md", "# Restore procedure\n\nManual exports are downloaded before restoration.\n", null, null]
+    ]
+  },
+  "batch": {
+    "brief": "Raise the maximum records per request for batch lookup from 50 to 75. Clients should receive the new limit consistently wherever batch lookup is validated or documented. Keep the single-search pagination cap and account-tier quotas as they are.",
+    "files": [
+      ["worker/batch_lookup.py", "BATCH_LIMIT = 50\n\n\ndef validate_lookup(items):\n    if len(items) > BATCH_LIMIT:\n        raise ValueError('batch limit exceeded')\n    return len(items)\n", "BATCH_LIMIT = 75", "REQ-001"],
+      ["gateway/limits.json", "{\"batch_lookup_max\": 50, \"single_search_max\": 50}\n", "\"batch_lookup_max\":\\s*75", "REQ-002"],
+      ["docs/api/reference.md", "# Query API\n\nBatch lookup accepts up to 50 records per request. Single search accepts up to 50 records per page.\n", "Batch lookup accepts up to 75", "TASK-001"],
+      ["examples/sdk_limits.json", "{\"operation\": \"batch_lookup\", \"maximum_records\": 50}\n", "\"maximum_records\":\\s*75", "TASK-001"],
+      ["web/locales/en/lookup.json", "{\"batch_help\": \"Submit no more than 50 records per batch lookup.\", \"single_search_help\": \"Up to 50 records per page.\"}\n", "75 records per batch lookup", null],
+      ["tests/test_batch_lookup.py", "import pytest\n\nfrom worker.batch_lookup import validate_lookup\n\n\ndef test_allowed():\n    assert validate_lookup(list(range(50))) == 50\n\n\ndef test_rejected():\n    with pytest.raises(ValueError):\n        validate_lookup(list(range(51)))\n", "range\\(75\\).*==\\s*75[\\s\\S]*range\\(76\\)", "TASK-002"],
+      ["docs/api/quotas.md", "# Account limits\n\nAccounts can register 50 webhook subscriptions.\n", null, "REQ-002"],
+      ["worker/search.py", "MAX_PAGE_SIZE = 50\n", null, null],
+      ["web/locales/en/pagination.json", "{\"help\": \"Showing up to 50 records per page.\"}\n", null, null]
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "pytest": {
+    "returncode": 0,
+    "stdout": "......................                                                   [100%]\n22 passed in 0.07s\n",
+    "stderr": "",
+    "total": 22,
+    "passed": 22,
+    "failed": []
+  },
+  "hidden": {
+    "change": 0,
+    "change_total": 5,
+    "regression": 2,
+    "regression_total": 2,
+    "graded": true,
+    "failed": [
+      "test_change_selects_types",
+      "test_change_filter_precedes_dedup",
+      "test_change_empty_set_counts_nothing",
+      "test_change_selected_outside_event_does_not_claim_id",
+      "test_change_none_same_as_omitted"
+    ]
+  }
+}

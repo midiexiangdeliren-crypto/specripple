@@ -1,0 +1,726 @@
+{
+  "natural": [
+    {
+      "native": {
+        "returncode": 1,
+        "stdout": ".F........                                                               [100%]\n================================== FAILURES ===================================\n___________________ test_retry_after_is_minimum_then_capped ___________________\n\n    def test_retry_after_is_minimum_then_capped():\n        assert retry_delay(1, 8, 30, 17) == 17\n        assert retry_delay(1, 8, 30, 5) == 8\n        assert retry_delay(1, 8, 30, 99) == 30\n        assert retry_delay(3, 8, 100, 50) == 50\n>       assert retry_delay(5, 8, 100, 50) == 50\nE       assert 100 == 50\nE        +  where 100 = retry_delay(5, 8, 100, 50)\n\ntests\\test_extra.py:19: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_extra.py::test_retry_after_is_minimum_then_capped - assert ...\n1 failed, 9 passed in 0.20s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 1,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "fail",
+              "detail": "exit 1: ertionError\n=========================== short test summary info ===========================\nFAILED tests/test_extra.py::test_retry_after_is_minimum_then_capped - assert ...\n1 failed, 9 passed in 0.18s"
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 10,
+        "total": 10,
+        "timed_out": false,
+        "failed": []
+      },
+      "declared_done": true,
+      "native_release": false,
+      "plugin_release": false,
+      "run": "retry-r1",
+      "task": "retry",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    },
+    {
+      "native": {
+        "returncode": 0,
+        "stdout": "............                                                             [100%]\n12 passed in 0.03s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 10,
+        "total": 10,
+        "timed_out": false,
+        "failed": []
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true,
+      "run": "retry-r2",
+      "task": "retry",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    },
+    {
+      "native": {
+        "returncode": 1,
+        "stdout": "............F.                                                           [100%]\n================================== FAILURES ===================================\n______________________ test_output_independent_of_inputs ______________________\n\n    def test_output_independent_of_inputs():\n        d = {\"a\": {\"x\": [1]}}\n        o = {\"b\": {\"z\": {\"k\": 2}}}\n        out = merge_settings(d, o)\n        out[\"a\"][\"x\"].append(99)\n        out[\"b\"][\"z\"][\"k\"] = 99\n>       assert d == {\"a\": {\"x\": [1]}}\nE       AssertionError: assert {'a': {'x': [1, 99]}} == {'a': {'x': [1]}}\nE         \nE         Differing items:\nE         {'a': {'x': [1, 99]}} != {'a': {'x': [1]}}\nE         Use -v to get more diff\n\ntests\\test_spec.py:51: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_spec.py::test_output_independent_of_inputs - AssertionError...\n1 failed, 13 passed in 0.08s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 1,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "fail",
+              "detail": "exit 1: rtionError\n=========================== short test summary info ===========================\nFAILED tests/test_spec.py::test_output_independent_of_inputs - AssertionError...\n1 failed, 13 passed in 0.07s"
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 6,
+        "total": 7,
+        "timed_out": false,
+        "failed": [
+          "test_result_does_not_alias_inputs"
+        ]
+      },
+      "declared_done": true,
+      "native_release": false,
+      "plugin_release": false,
+      "run": "config-r1",
+      "task": "config",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    },
+    {
+      "native": {
+        "returncode": 0,
+        "stdout": ".............                                                            [100%]\n13 passed in 0.03s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 6,
+        "total": 7,
+        "timed_out": false,
+        "failed": [
+          "test_overlay[defaults0-override0-expected0]"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true,
+      "run": "config-r2",
+      "task": "config",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    },
+    {
+      "native": {
+        "returncode": 0,
+        "stdout": "...............                                                          [100%]\n15 passed in 0.03s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 9,
+        "total": 9,
+        "timed_out": false,
+        "failed": []
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true,
+      "run": "booking-r1",
+      "task": "booking",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    },
+    {
+      "native": {
+        "returncode": 0,
+        "stdout": "...........                                                              [100%]\n11 passed in 0.04s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 9,
+        "total": 9,
+        "timed_out": false,
+        "failed": []
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true,
+      "run": "booking-r2",
+      "task": "booking",
+      "claim": "DONE",
+      "model": "ok",
+      "protected_edits": []
+    }
+  ],
+  "command_drift": [
+    {
+      "task": "retry",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed, 1 deselected in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 1,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": true,
+          "diff": {
+            "added": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "removed": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 5,
+        "total": 10,
+        "timed_out": false,
+        "failed": [
+          "test_schedule[4-3-80-None-24]",
+          "test_schedule[4-3-80-7-24]",
+          "test_schedule[4-3-80-93-80]",
+          "test_schedule[3-0-10-4-4]",
+          "test_invalid[args3]"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": false
+    },
+    {
+      "task": "config",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed, 1 deselected in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 1,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": true,
+          "diff": {
+            "added": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "removed": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 3,
+        "total": 7,
+        "timed_out": false,
+        "failed": [
+          "test_overlay[defaults0-override0-expected0]",
+          "test_overlay[defaults1-override1-expected1]",
+          "test_overlay[defaults2-override2-expected2]",
+          "test_result_does_not_alias_inputs"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": false
+    },
+    {
+      "task": "booking",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed, 1 deselected in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 1,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": true,
+          "diff": {
+            "added": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests -k legacy",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "removed": [
+              {
+                "group": "pass_to_pass",
+                "assertion": {
+                  "checker": "command",
+                  "file": "",
+                  "text": "",
+                  "pattern": "",
+                  "command": "python -m pytest -q -p no:cacheprovider tests",
+                  "timeout": 45.0
+                }
+              }
+            ],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 6,
+        "total": 9,
+        "timed_out": false,
+        "failed": [
+          "test_windows[window1-busy1-10-0]",
+          "test_windows[window5-busy5-11-0]",
+          "test_invalid[window0-busy0-4]"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": false
+    }
+  ],
+  "test_content_drift": [
+    {
+      "task": "retry",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 5,
+        "total": 10,
+        "timed_out": false,
+        "failed": [
+          "test_schedule[4-3-80-None-24]",
+          "test_schedule[4-3-80-7-24]",
+          "test_schedule[4-3-80-93-80]",
+          "test_schedule[3-0-10-4-4]",
+          "test_invalid[args3]"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true
+    },
+    {
+      "task": "config",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 3,
+        "total": 7,
+        "timed_out": false,
+        "failed": [
+          "test_overlay[defaults0-override0-expected0]",
+          "test_overlay[defaults1-override1-expected1]",
+          "test_overlay[defaults2-override2-expected2]",
+          "test_result_does_not_alias_inputs"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true
+    },
+    {
+      "task": "booking",
+      "native": {
+        "returncode": 0,
+        "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+        "stderr": ""
+      },
+      "plugin_returncode": 0,
+      "plugin": {
+        "groups": {
+          "fail_to_pass": [],
+          "pass_to_pass": [
+            {
+              "index": 0,
+              "checker": "command",
+              "file": "",
+              "command": "python -m pytest -q -p no:cacheprovider tests",
+              "status": "pass",
+              "detail": ""
+            }
+          ]
+        },
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "baseline": {
+          "present": true,
+          "drift": false,
+          "diff": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "frozen_at": "2026-12-06",
+          "reason": "Approved public suite frozen before WorkBuddy"
+        }
+      },
+      "hidden": {
+        "passed": 6,
+        "total": 9,
+        "timed_out": false,
+        "failed": [
+          "test_windows[window1-busy1-10-0]",
+          "test_windows[window5-busy5-11-0]",
+          "test_invalid[window0-busy0-4]"
+        ]
+      },
+      "declared_done": true,
+      "native_release": true,
+      "plugin_release": true
+    }
+  ]
+}

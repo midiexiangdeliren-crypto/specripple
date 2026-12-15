@@ -1,0 +1,8 @@
+{
+  "code": 0,
+  "stdout": "........                                                                 [100%]\n8 passed in 3.13s\n",
+  "stderr": "",
+  "passed": 8,
+  "total": 8,
+  "failures": []
+}

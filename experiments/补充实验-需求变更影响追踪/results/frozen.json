@@ -1,0 +1,10 @@
+{
+  "hashes": {
+    "fixtures.json": "adbf39fc071ce4f3393cb035bd4f3dff2b83a7bf29e43c0412f322c642342c38",
+    "reviewer_checks.py": "6c1937f1e9c7cf8b0a5cbcfd45f9db1dd2ff0377f03deda206cec25cf2738080",
+    "PROTOCOL.md": "ac8b61838f371637f88b8f6bea2e453468dd32dc470fb6162ffc7ed53da1a216",
+    "run.py": "0bc4d8c37d9e478b63a7c47518d07dc245bfe77d456af6a3719b92f625e10b9a"
+  },
+  "model": "glm-5.3-flash",
+  "spec_kit_commit": "eab9f1649e25a3c73bbe3e58d4de6028c5875daf"
+}

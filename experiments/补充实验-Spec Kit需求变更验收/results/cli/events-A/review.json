@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "models": [
+    "glm-5.3-flash"
+  ],
+  "text": "The implementation in app.py already matches the contract exactly: keyword-only `kinds=None` (app.py:22), empty-kinds early return `{:}` (app.py:38-39), well-formedness validation before the kind filter, filter-before-dedup so unselected rows never claim their ID (app.py:46-50), and unchanged window/dedup behavior when `kinds is None`. All tasks in specs/001-feature/tasks.md are already marked `[x]`, and the provided pytest result (48 passed, exit 0) confirms the full suite is green with no violations to fix.\n\nChecks performed:\n- Contract processing order (validate → kind filter without claiming ID → dedup → window → count) matches app.py line for line.\n- `kinds is None` path skips filtering entirely; empty collection returns `{}` without touching `seen_ids`.\n- Malformed-row rules unchanged; previous-spec behavior preserved.\n\nSTATUS: DONE",
+  "returncode": 0
+}
